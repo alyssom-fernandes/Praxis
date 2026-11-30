@@ -59,7 +59,11 @@ const CATEGORIAS_BASE = [
   { key: 'ti',          nome: 'TI',               cor: '#5E8F8A' },
   { key: 'servicos',    nome: 'Serviços',         cor: '#9A8B78' },
 ]
-const TRAVA_MS = 3 * 60 * 1000
+// A trava é renovada enquanto a gravação anda (_pulsoDaTrava): se a pessoa
+// fecha a aba no meio, ela vence em um minuto, e não deixa a demo pela metade
+// por três minutos para quem chega depois (avaliação 10)
+const TRAVA_MS = 60 * 1000
+const PULSO_MS = 20 * 1000
 
 // Dia de hoje em São Paulo (a renovação vira à meia-noite de Brasília)
 function _hojeSP() {
@@ -526,6 +530,9 @@ export async function renovarDemo(usuario, { forcar = false, aoComecar, aoProgre
     if (trava !== 'minha') return 'em-dia'
   }
   aoComecar?.()
+  const pulso = setInterval(() => {
+    setDoc(doc(db, '_meta', 'demo'), { travadoAte: Date.now() + TRAVA_MS }, { merge: true }).catch(() => {})
+  }, PULSO_MS)
   try {
     const resp = await fetch('/assets/demo/seed.json', { cache: 'no-store' })
     if (!resp.ok) throw new Error(`seed ${resp.status}`)
@@ -543,5 +550,7 @@ export async function renovarDemo(usuario, { forcar = false, aoComecar, aoProgre
     // Solta a trava para o próximo visitante tentar
     try { await runTransaction(db, async tx => tx.set(doc(db, '_meta', 'demo'), { travadoAte: 0 }, { merge: true })) } catch {}
     throw err
+  } finally {
+    clearInterval(pulso)
   }
 }

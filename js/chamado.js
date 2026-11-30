@@ -166,7 +166,7 @@ function _proximoPasso(ch, acoes, papel) {
     case ST.ATENDIMENTO:
       tit = papel === 'prestador' ? t('svRegistreOQueFez') : tf('svTecnicoNoLocal', { hora: _hora(ch.chegada?.em) })
       txt = papel === 'prestador' ? t('svRegistreOQueFezTexto') : _textoPresenca(ch.chegada)
-      if (acoes.includes('fotos')) botoes.push(B('ch-fotos', 'btn-secondary', `${icone('camera', 16)}${t('svFotos')}`))
+      if (acoes.includes('fotos')) botoes.push(B('ch-fotos', 'btn-secondary', t('svFotos')))
       if (acoes.includes('extra')) botoes.push(B('ch-extra', 'btn-secondary', t('svPedirExtra')))
       if (acoes.includes('concluir')) botoes.push(B('ch-concluir', 'btn-primary', t('svConcluir')))
       // O extra pedido espera o gestor: o passo agora é dele
@@ -246,7 +246,7 @@ function _dados(ch) {
     [t('svPrestadora'), ch.fornecedorNome],
     [t('svUnidade'), ch.unidadeNome],
     ch.equipamentoRotulo ? [t('svEquipamento'), papelEquip(sessao.usuario) && ch.equipamentoId
-      ? `<a href="?tela=equipamento&id=${encodeURIComponent(ch.equipamentoId)}" data-navegar="equipamento" data-id="${esc(ch.equipamentoId)}">${esc(ch.equipamentoRotulo)}</a>` : esc(ch.equipamentoRotulo), true] : null,
+      ? `<a class="sv-link-dado" href="?tela=equipamento&id=${encodeURIComponent(ch.equipamentoId)}" data-navegar="equipamento" data-id="${esc(ch.equipamentoId)}">${esc(ch.equipamentoRotulo)}</a>` : esc(ch.equipamentoRotulo), true] : null,
     ch.tipo !== 'visita' ? [t('svQuemPediu'), ch.solicitanteNome] : null,
     ch.tecnicoNome ? [t('svTecnicoRot'), ch.tecnicoNome] : null,
   ].filter(Boolean)
@@ -546,7 +546,7 @@ function _abrirConcluir() {
   document.getElementById('cc-rel').value = r?.relatorio || ''
   document.getElementById('cc-pecas').value = (r?.pecas || []).join(', ')
   const depois = C.fotos.filter(f => f.tipo === 'depois').length
-  document.getElementById('cc-fotos').innerHTML = depois ? tf('svFotosDepoisTem', { n: depois })
+  document.getElementById('cc-fotos').innerHTML = depois ? tf(depois === 1 ? 'svFotosDepoisTem1' : 'svFotosDepoisTem', { n: depois })
     : `${t('svSemFotoDepois')} <button type="button" class="btn-link" id="cc-tirar">${t('svTirarAgora')}</button>`
   document.getElementById('cc-tirar')?.addEventListener('click', () => { fecharModal('m-concluir'); _abrirFotos('depois') })
   const qrNoApp = temLeitorQr()

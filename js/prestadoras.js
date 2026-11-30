@@ -261,7 +261,7 @@ function _desenharPrestadora() {
   if (!corpo) return
   corpo.removeAttribute('aria-busy')
   const f = P.prestadoras[0]
-  document.getElementById('pr-resumo').textContent = tf('prTecnicosResumo', { prestadora: f?.nomeExibicao || f?.nome || '', n: P.tecnicos.length })
+  document.getElementById('pr-resumo').textContent = tf(P.tecnicos.length === 1 ? 'prTecnicosResumo1' : 'prTecnicosResumo', { prestadora: f?.nomeExibicao || f?.nome || '', n: P.tecnicos.length })
   corpo.innerHTML = `
     <div class="grupo-lista">${P.tecnicos.map(x => `
       <div class="sv-item pr-tecnico${x.ativo === false ? ' inativo' : ''}">

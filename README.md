@@ -56,6 +56,12 @@ Captured from the demo.
 |---|
 | ![An order awaiting approval on a tablet in landscape, with the details on the left, the decision panel on the right and the approve button in the bottom bar](docs/telas/tablet-escuro.png) |
 
+| Services: a request with an extra waiting for the manager | Equipment: repairs against the price of a new one |
+|---|---|
+| ![A service request on site, with the technician's extra waiting for approval, the contract deadline and the QR check-in](docs/telas/servicos-chamado-escuro.png) | ![An air conditioner whose repairs add up to 92% of a new one's price, with the replace suggestion and the repair history](docs/telas/equipamento-claro.png) |
+| **The provider's technician, on a phone** | **Equipment inventory, on a phone** |
+| <img src="docs/telas/celular-tecnico-escuro.png" alt="The technician's view of a request on site: what to do next and the Photos, Ask for extra and Finish buttons" width="260"> | <img src="docs/telas/celular-equipamentos-claro.png" alt="Equipment list grouped by site, with labels, search and quick filters" width="260"> |
+
 ## In motion
 
 <img src="docs/telas/movimento.webp" alt="On a phone, the approver opens an order from their queue: the card title travels into the order header; they approve, and a bronze seal stamps the decision" width="300">

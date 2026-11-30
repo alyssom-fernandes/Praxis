@@ -138,13 +138,20 @@ function _situacao(e, av, mexe, papel, baixado) {
     texto = e.status === ST_EQUIP.RESERVA ? t('eqReservaTexto') : t('eqEmUsoTexto')
   }
   const b = (acao, rot, cls = 'btn-secondary') => `<button type="button" class="${cls}" data-acao="${acao}">${rot}</button>`
+  // No máximo duas ações no passo (no celular, a barra fixa de baixo); as
+  // outras ficam na linha de baixo do painel. Na hora de trocar, a baixa é a
+  // principal para o gestor
+  const emUso = mexe && !baixado && e.status !== ST_EQUIP.CONSERTO
+  const trocaDoGestor = emUso && av.trocar && papel === 'gestor'
   const botoes = !mexe ? [] : baixado
     ? (papel === 'gestor' ? [b('reativar', t('eqReativar'))] : [])
     : e.status === ST_EQUIP.CONSERTO
-      ? [b('volta', t('eqVoltouConserto'), 'btn-primary'), b('mover', t('eqMover'))]
-      : [b('conserto', t('eqEnviarConserto'), av.trocar ? 'btn-secondary' : 'btn-primary'), b('mover', t('eqMover')), b('custo', t('eqRegistrarCusto')),
-        ...(papel === 'gestor' ? [b('baixa', t('eqDarBaixa'), av.trocar ? 'btn-primary' : 'btn-secondary')] : [])]
+      ? [b('mover', t('eqMover')), b('volta', t('eqVoltouConserto'), 'btn-primary')]
+      : trocaDoGestor
+        ? [b('conserto', t('eqEnviarConserto')), b('baixa', t('eqDarBaixa'), 'btn-primary')]
+        : [b('custo', t('eqRegistrarCusto')), b('conserto', t('eqEnviarConserto'), 'btn-primary')]
   const extras = [
+    ...(emUso ? [b('mover', t('eqMover')), ...(trocaDoGestor ? [b('custo', t('eqRegistrarCusto'))] : papel === 'gestor' ? [b('baixa', t('eqDarBaixa'))] : [])] : []),
     papelServicos(sessao.usuario) && !['prestador'].includes(papelServicos(sessao.usuario)) && !baixado ? b('chamado', t('eqAbrirChamado')) : '',
     mexe ? b('editar', t('eqEditar')) : '',
     b('etiqueta', t('eqEtiqueta')),
@@ -162,6 +169,13 @@ function _situacao(e, av, mexe, papel, baixado) {
 }
 
 // O medidor da troca: quanto os consertos já custaram contra o preço de um novo
+// "6 anos e 2 meses", "1 ano", "3 meses": sem "(s)"
+function _idade({ anos, meses }) {
+  const parte = (n, chave) => n === 1 ? t(`${chave}1`) : tf(chave, { n })
+  const partes = [anos && parte(anos, 'eqIdadeAnos'), (meses || !anos) && parte(meses, 'eqIdadeMeses')].filter(Boolean)
+  return partes.join(` ${t('eqE')} `)
+}
+
 function _troca(e, av) {
   if (!(av.soma > 0) && !e.precoNovo) return ''
   const pct = av.pct ?? 0
@@ -177,7 +191,7 @@ function _troca(e, av) {
         </div>
         <p class="eq-medidor-txt">${esc(tf('eqMedidor', { soma: formatCurrency(av.soma), preco: formatCurrency(e.precoNovo), pct }))}</p>`
     : `<p class="eq-medidor-txt">${esc(tf('eqSemPrecoNovo', { soma: formatCurrency(av.soma) }))}</p>`}
-        <p class="eq-medidor-txt">${esc(tf('eqConsertosNoAno', { n: av.noAno, lim: av.limites.qtdAno }))}</p>
+        <p class="eq-medidor-txt">${esc(tf(av.noAno === 1 ? 'eqConsertosNoAno1' : 'eqConsertosNoAno', { n: av.noAno, lim: av.limites.qtdAno }))}</p>
       </div>
     </section>`
 }
@@ -230,10 +244,10 @@ function _dados(e) {
     [t('eqSerie'), e.serie],
     [t('eqUnidade'), e.unidadeNome],
     [t('eqSetor'), e.setor],
-    [t('eqDataCompra'), e.aquisicao?.data ? `${_data(e.aquisicao.data)}${idade ? ` · ${idade.anos ? tf('eqIdadeAnos', { a: idade.anos, m: idade.meses }) : tf('eqIdadeMeses', { m: idade.meses })}` : ''}` : ''],
+    [t('eqDataCompra'), e.aquisicao?.data ? `${_data(e.aquisicao.data)}${idade ? ` · ${_idade(idade)}` : ''}` : ''],
     [t('eqValorPago'), e.aquisicao?.valor ? formatCurrency(e.aquisicao.valor) : ''],
     [t('eqFornecedor'), e.aquisicao?.fornecedorNome],
-    [t('eqPedido'), e.aquisicao?.pedidoId ? `<a href="?tela=detalhe&id=${encodeURIComponent(e.aquisicao.pedidoId)}" data-navegar="detalhe" data-id="${esc(e.aquisicao.pedidoId)}">${esc(e.aquisicao.pedidoNum || t('eqVerPedido'))}</a>` : '', true],
+    [t('eqPedido'), e.aquisicao?.pedidoId ? `<a class="sv-link-dado" href="?tela=detalhe&id=${encodeURIComponent(e.aquisicao.pedidoId)}" data-navegar="detalhe" data-id="${esc(e.aquisicao.pedidoId)}">${esc(e.aquisicao.pedidoNum || t('eqVerPedido'))}</a>` : '', true],
     [t('eqGarantia'), g ? `${_data(e.garantiaAte)} · ${g.vencida ? t('eqGarantiaVencida') : tf('eqGarantiaDias', { n: g.dias })}` : ''],
     [t('eqPrecoNovo'), e.precoNovo ? formatCurrency(e.precoNovo) : ''],
     [t('eqNotas'), e.notas],

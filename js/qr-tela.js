@@ -92,7 +92,7 @@ export async function renderQr() {
   }
   // A gente da empresa: a unidade e o que está aberto nela
   const abertos = chamados.filter(c => ![ST.CONFIRMADO, ST.CANCELADO, ST.NAO_REALIZADA, ST.PREVISTA].includes(c.status))
-  root.innerHTML = _bloco('neutro', nome, abertos.length ? tf('svAbertosNaUnidade', { n: abertos.length }) : t('svNadaAbertoNaUnidade'),
+  root.innerHTML = _bloco('neutro', nome, abertos.length ? tf(abertos.length === 1 ? 'svAbertosNaUnidade1' : 'svAbertosNaUnidade', { n: abertos.length }) : t('svNadaAbertoNaUnidade'),
     abertos.map(c => `<a class="sv-item" href="?tela=chamado&id=${encodeURIComponent(c.id)}" data-navegar="chamado" data-id="${esc(c.id)}">
       <span class="sv-item-tit">${esc(c.titulo || t('svVisita'))}</span><span class="sv-item-sub">${esc(c.fornecedorNome || '')}</span>
       <span class="sv-item-dir"><span class="sv-estado">${esc(rotuloDoStatus(c))}</span></span>${icone('setaDir', 14)}</a>`).join(''))

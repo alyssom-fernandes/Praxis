@@ -5,6 +5,11 @@
    agrupada de chamados e aparelhos, a conferência, o medidor da troca, a
    contagem, a tela da placa e o leitor de QR. Só tokens (css/tokens.css). */
 
+/* O atributo hidden vale nas janelas e nas telas dos módulos: as classes com
+   display (.sv-foto-ver, .form-group, os botões) passavam por cima dele e
+   mostravam a foto vazia e o "Ler QR" onde o aparelho não lê */
+.modal [hidden], .sv-tela [hidden], .sv-chamado [hidden] { display: none !important; }
+
 /* ── Filtros rápidos com aria-pressed (as abas dos módulos) ── */
 .rapido[aria-pressed="true"], .rapido[aria-pressed="true"]:hover { color: var(--bg); background: var(--text); }
 .rapido[aria-pressed="true"] .rapido-n { color: var(--bg); }
@@ -307,6 +312,9 @@ html .btn-link { min-height: 0; }
 .un-tabela .c-local { width: 160px; }
 .un-tabela .c-empresa { width: 26%; }
 .un-nome { font-weight: 600; }
+/* A coluna de ações dos cadastros tem 56 px (um ícone); aqui o botão tem
+   texto ("Placa da unidade") e vazava da tabela, com rolagem lateral */
+.un-tabela th.c-acoes, .un-tabela td.c-acoes { width: 196px; white-space: nowrap; }
 .un-placa { display: flex; flex-direction: column; align-items: center; gap: var(--esp-150); padding: var(--esp-200) 0; }
 .un-placa svg { width: 220px; max-width: 100%; height: auto; padding: var(--esp-150); background: #fff; border-radius: var(--radius-sm); }
 .un-placa-nome { font-size: var(--t-titulo-2); font-weight: 700; text-align: center; }
@@ -372,6 +380,45 @@ html .btn-link { min-height: 0; }
   .ct-item, .sv-item.ct-item:has(> .eq-etiqueta) { grid-template-columns: auto 64px minmax(0, 1fr); }
   .cf-numero dd { font-size: var(--t-titulo-2); }
   .decisao > .decisao-acoes > * { flex: 1 1 auto; }
+}
+
+/* ── Celular e tablet (a faixa da barra de baixo, css/themes.css) ── */
+@media (max-width: 1023px), (max-width: 1279px) and (pointer: coarse) {
+  /* Chamado e ficha do aparelho: o próximo passo logo abaixo do título, como
+     no pedido (.ord-decisao); os dados antes do registro, que fecha a tela */
+  .sv-chamado .detalhe-main > * { order: 1; }
+  .sv-chamado .detalhe-aside > :not(.ord-decisao) { order: 2; }
+  .sv-chamado .detalhe-main > :last-child { order: 3; }
+  /* A barra fixa leva só as ações do passo, com a margem da barra do pedido;
+     as secundárias do aparelho ficam no painel, no fluxo da tela */
+  .decisao > .decisao-acoes:not(.eq-acoes-sec) { padding: var(--esp-100) var(--esp-200); }
+  .decisao > .eq-acoes-sec {
+    position: static;
+    padding: 0 0 var(--esp-250);
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-top: 0;
+  }
+  .decisao > .eq-acoes-sec > button { flex: 1 1 auto; min-height: 44px; }
+  /* Busca na linha toda e os filtros rápidos embaixo: sem os botões de
+     Filtros e quadro/lista do pedido, as cápsulas cabiam ao lado e espremiam
+     a busca */
+  .sv-controles .pedidos-busca { flex: 1 1 100%; }
+  .sv-controles .eq-filtros { order: 2; flex: 1 1 100%; }
+  .eq-filtros select { min-height: 44px; }
+  /* Lista de aparelhos: Etiquetas e Limites seguem no alto (o "+" da barra
+     de baixo faz o "Novo") */
+  .pedidos-head-acoes.eq-head-acoes { display: flex; }
+  .eq-head-acoes #eq-novo { display: none; }
+  .eq-head-acoes > button { min-height: 44px; }
+  /* Placa lida: o chamado em cima e o botão embaixo, na largura toda (lado a
+     lado, o título e a situação eram cortados) */
+  .sv-qr-lista > li { flex-direction: column; align-items: stretch; }
+  .sv-qr-lista > li > .btn-primary, .sv-qr-lista > li > .btn-secondary { width: 100%; }
+  /* Links de texto: a área de toque em volta (como .cfg-link) */
+  .btn-link, .sv-link-dado { position: relative; }
+  .btn-link::after, .sv-link-dado::after { content: ''; position: absolute; inset: -13px -6px; }
 }
 
 @media print {

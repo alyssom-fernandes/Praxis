@@ -41,8 +41,8 @@ export async function renderEquipamentos() {
               <h1 class="titulo-pagina">${t('modEquipamentos')}</h1>
               <p class="pedidos-resumo" id="eq-resumo" aria-live="polite">&nbsp;</p>
             </div>
-            <div class="pedidos-head-acoes">
-              <button class="btn-secondary" id="eq-etiquetas" disabled>${icone('qr', 16)}<span class="so-largo">${t('eqEtiquetas')}</span></button>
+            <div class="pedidos-head-acoes eq-head-acoes">
+              <button class="btn-secondary" id="eq-etiquetas" aria-label="${t('eqEtiquetas')}" disabled>${icone('qr', 16)}<span class="so-largo">${t('eqEtiquetas')}</span></button>
               ${administra(u) ? `<button class="btn-secondary" id="eq-limites">${t('eqLimites')}</button>` : ''}
               ${mexe ? `<button class="btn-primary" id="eq-novo">${icone('novo', 16)}${t('eqNovo')}</button>` : ''}
             </div>

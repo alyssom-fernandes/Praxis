@@ -58,8 +58,10 @@ export function gruposDaLateral(usuario, pode, item) {
 
 export function htmlBarraDeModulos(usuario, mods, tela, item, ICO) {
   const atual = moduloDaTela(tela) || mods[0]
+  // Com os três módulos (cinco itens), o rótulo curto, como as abas do iOS:
+  // "Equipamentos" não cabia num quinto de 360 px
   const ROT = { compras: ['pedidos', ICO.quadro(22), t('navPedidos')], servicos: ['servicos', icone('servicos', 22), papelServicos(usuario) === 'prestador' ? t('svChamadosDaPrestadora') : t('modServicos')],
-    equipamentos: ['equipamentos', icone('equipamentos', 22), t('modEquipamentos')] }
+    equipamentos: ['equipamentos', icone('equipamentos', 22), t(mods.length > 2 ? 'modEquipamentosBarra' : 'modEquipamentos')] }
   const itens = mods.map(m => item(ROT[m][0], m === atual && moduloDaTela(tela) === m, ROT[m][1], ROT[m][2], m === MODULOS.SERVICOS))
   const comNovo = mods.find(m => m === atual && NOVO_DO_MODULO[m](usuario)) || mods.find(m => NOVO_DO_MODULO[m](usuario))
   // O "+" no meio, como no app de sempre

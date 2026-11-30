@@ -9,18 +9,18 @@
 // uma página nunca mistura módulos de duas versões.
 
 // <gerado por scripts/gerar-sw.mjs: não editar à mão>
-const VERSAO = 'cdb42e9c4ff8'
+const VERSAO = '94e38d63c159'
 const ARQUIVOS = [
   '/index.html',
   '/manifest.json',
-  '/css/fontes.css?v=48',
-  '/css/tokens.css?v=48',
-  '/css/base.css?v=48',
-  '/css/components.css?v=48',
-  '/css/views.css?v=48',
-  '/css/telas.css?v=48',
-  '/css/modulos.css?v=48',
-  '/css/themes.css?v=48',
+  '/css/fontes.css?v=49',
+  '/css/tokens.css?v=49',
+  '/css/base.css?v=49',
+  '/css/components.css?v=49',
+  '/css/views.css?v=49',
+  '/css/telas.css?v=49',
+  '/css/modulos.css?v=49',
+  '/css/themes.css?v=49',
   '/js/acesso.js',
   '/js/alcadas.js',
   '/js/app.js',

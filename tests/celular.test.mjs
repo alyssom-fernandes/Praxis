@@ -283,6 +283,92 @@ test('celular: título que encolhe, "‹ Minha fila" e a folha que fecha arrasta
   await p.context().close()
 })
 
+// Serviços e Equipamentos (avaliação 10, 27/11): na demo, como a gestora (os
+// três módulos) e como o Rafael (técnico da prestadora). Além da régua de
+// sempre, o que a avaliação achou: a busca espremida pelos filtros rápidos, o
+// próximo passo no fim da página, a barra de ações fora da tela, a foto vazia
+// que o hidden não escondia e o rótulo cortado na barra de baixo
+async function entrarNaDemo(p, pessoa) {
+  await p.goto(`${BASE}/`)
+  await p.tap('#btn-demo'); await p.waitForSelector(`[data-pessoa="${pessoa}"]`)
+  await p.tap(`[data-pessoa="${pessoa}"]`)
+  await p.waitForSelector('.main-layout', { timeout: 30000 })
+  // A primeira entrada do dia grava os dados de exemplo (com os módulos)
+  for (let i = 0; i < 60; i++) {
+    const pronta = await p.evaluate(async () => {
+      const fb = await import('/js/firebase.js')
+      const d = (await fb.getDoc(fb.doc(fb.db, '_meta', 'demo'))).data()
+      const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date())
+      return d?.dia === hoje && d?.versao >= 2 && !(d?.travadoAte > Date.now())
+    }).catch(() => false)
+    if (pronta) break
+    await espera(1500)
+  }
+}
+const irPara = async (p, rota, seletor) => { await p.goto(`${BASE}/?${rota}`); await p.waitForSelector(seletor, { timeout: 20000 }); await espera(900) }
+function forma() {
+  const r = s => document.querySelector(s)?.getBoundingClientRect()
+  const W = document.documentElement.clientWidth
+  const busca = r('#sv-busca, #eq-busca')
+  const passo = r('.ord-decisao .decisao-topo'), bloco = r('.detalhe-main > .dt-bloco')
+  const acoes = [...document.querySelectorAll('.decisao-acoes:not(.eq-acoes-sec) > *')].map(b => b.getBoundingClientRect())
+  const rotulos = [...document.querySelectorAll('#bottom-nav .bottom-nav-item > span:not([class])')].filter(s => s.scrollWidth > s.clientWidth + 1).map(s => s.textContent)
+  const vazias = [...document.querySelectorAll('img')].filter(i => i.getBoundingClientRect().width > 0 && !i.getAttribute('src')).map(i => i.id || i.alt)
+  return {
+    busca: busca ? Math.round(busca.width) : null,
+    passoAntes: passo && bloco ? passo.top < bloco.top : null,
+    acoesForaDaTela: acoes.filter(b => b.left < 0 || b.right > W + 0.5).length,
+    rotulos, vazias,
+  }
+}
+for (const largura of [390, 360]) {
+  test(`celular ${largura} px: Serviços e Equipamentos na demo (gestora e técnico)`, { timeout: 300000 }, async () => {
+    const problemas = []
+    const erros = []
+    const checar = async (p, nome) => {
+      await conferir(p, nome, problemas)
+      const f = await p.evaluate(forma)
+      if (f.busca != null && f.busca < 200) problemas.push(`${largura} ${nome}: busca espremida (${f.busca} px)`)
+      if (f.passoAntes === false) problemas.push(`${largura} ${nome}: o próximo passo ficou depois das seções`)
+      if (f.acoesForaDaTela) problemas.push(`${largura} ${nome}: ${f.acoesForaDaTela} ação(ões) da barra fora da tela`)
+      if (f.rotulos.length) problemas.push(`${largura} ${nome}: rótulo cortado na barra de baixo (${f.rotulos.join(', ')})`)
+      if (f.vazias.length) problemas.push(`${largura} ${nome}: imagem vazia à vista (${f.vazias.join(', ')})`)
+    }
+
+    let p = await contexto(largura)
+    await entrarNaDemo(p, 'demo-gestor')
+    await irPara(p, 'tela=servicos', '.sv-item'); await checar(p, 'serviços')
+    await janela(p, 'novo chamado', async () => { await p.tap('#bnav-novo'); await p.waitForSelector('#modal-novo-chamado.visible') }, problemas)
+    assert.equal(await p.evaluate(() => document.getElementById('nc-foto-ver')?.getBoundingClientRect().height ?? 0), 0, 'a foto vazia aparece no novo chamado')
+    await irPara(p, 'tela=chamado&id=demo-ch-03', '.decisao-titulo'); await checar(p, 'chamado com extra')
+    await irPara(p, 'tela=conferencia&f=demo-manutencao-express-servicos', '.cf-numero'); await checar(p, 'conferência')
+    await irPara(p, 'tela=equipamentos', '.eq-item'); await checar(p, 'equipamentos')
+    await irPara(p, 'tela=equipamento&id=demo-eq-ac-0003', '.eq-medidor'); await checar(p, 'ficha do aparelho')
+    for (const acao of ['conserto', 'baixa', 'mover', 'custo']) {
+      const b = p.locator(`[data-acao="${acao}"]`).first()
+      if (!(await b.count())) { problemas.push(`${largura} ficha: sem a ação ${acao}`); continue }
+      await b.scrollIntoViewIfNeeded(); await b.tap({ timeout: 5000 }).catch(() => problemas.push(`${largura} ficha: a ação ${acao} não responde ao toque`))
+      await espera(600); await p.goBack().catch(() => null); await espera(500)
+    }
+    await irPara(p, 'tela=contagem&u=demo-un-nx-sede', '.ct-item'); await checar(p, 'contagem')
+    await irPara(p, 'tela=unidades', '.un-btn-placa'); await checar(p, 'unidades')
+    erros.push(...p.erros); await p.context().close()
+
+    p = await contexto(largura)
+    await entrarNaDemo(p, 'demo-prestador')
+    await irPara(p, 'tela=servicos', '.sv-item'); await checar(p, 'chamados do técnico')
+    await irPara(p, 'tela=chamado&id=demo-ch-03', '.decisao-titulo'); await checar(p, 'atendimento do técnico')
+    await janela(p, 'concluir', () => p.tap('#ch-concluir'), problemas)
+    await irPara(p, 'tela=chamado&id=demo-ch-01', '.decisao-titulo')
+    await janela(p, 'chegada', () => p.tap('#ch-chegar'), problemas)
+    await irPara(p, 'tela=qr&u=demo-un-nx-campinas&c=demonxcampinasplaca2026', '.sv-qr-cartao'); await checar(p, 'placa lida')
+    erros.push(...p.erros); await p.context().close()
+
+    assert.deepEqual(problemas, [], problemas.join('\n'))
+    assert.deepEqual(erros, [], `erros de console:\n${erros.join('\n')}`)
+  })
+}
+
 test('sem internet: o app abre com o quadro da última visita', { timeout: 120000 }, async () => {
   const p = await contexto(390, { sw: true })
   await entrar(p, 'comprador@praxis.app')

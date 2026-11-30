@@ -2335,9 +2335,10 @@ th.sortable .sort-ico.ativo { opacity: 1; color: var(--gold); }
   min-height: 48px; padding: 0 var(--esp-200);
 }
 .np-linhas > .form-group + .form-group::before { content: ''; position: absolute; top: 0; left: var(--esp-200); right: 0; border-top: 1px solid var(--line); }
-.np-linhas > .form-group > label { flex-shrink: 0; margin: 0; font-size: var(--t-corpo); font-weight: 500; color: var(--text); }
+/* O rótulo longo quebra a linha em vez de espremer o campo (Limites de troca) */
+.np-linhas > .form-group > label { flex: 0 1 auto; min-width: 0; padding-block: var(--esp-100); line-height: 1.35; margin: 0; font-size: var(--t-corpo); font-weight: 500; color: var(--text); }
 .np-linhas > .form-group > :is(input, select) {
-  flex: 1 1 0; min-width: 0; min-height: 46px;
+  flex: 1 1 0; min-width: 4.5rem; min-height: 46px;
   padding: 0; border: 0; border-radius: 0;
   background-color: transparent; box-shadow: none;
   text-align: right; text-align-last: right;

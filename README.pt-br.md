@@ -55,6 +55,12 @@ Capturadas do modo demonstração.
 |---|
 | ![Um pedido aguardando aprovação num tablet em paisagem, com os dados à esquerda, o painel da decisão à direita e o botão de aprovar na barra de baixo](docs/telas/tablet-escuro.png) |
 
+| Serviços: um chamado com um extra esperando o gestor | Equipamentos: os consertos contra o preço de um novo |
+|---|---|
+| ![Um chamado em atendimento, com o extra do técnico esperando a aprovação, o prazo do contrato e a chegada pela placa](docs/telas/servicos-chamado-escuro.png) | ![Um ar-condicionado cujos consertos já somam 92% do preço de um novo, com o aviso de troca e o histórico de consertos](docs/telas/equipamento-claro.png) |
+| **O técnico da prestadora, no celular** | **O inventário de equipamentos, no celular** |
+| <img src="docs/telas/celular-tecnico-escuro.png" alt="O chamado visto pelo técnico no local: o próximo passo e os botões Fotos, Pedir extra e Concluir" width="260"> | <img src="docs/telas/celular-equipamentos-claro.png" alt="Lista de aparelhos agrupada por unidade, com etiquetas, busca e filtros rápidos" width="260"> |
+
 ## Em movimento
 
 <img src="docs/telas/movimento.webp" alt="No celular, o aprovador abre um pedido da fila: o título do cartão vira o título do pedido; ele aprova, e o selo de bronze carimba a decisão" width="300">

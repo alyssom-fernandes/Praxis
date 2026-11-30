@@ -186,7 +186,7 @@ select option {
   .comentario-composer > .avatar { display: none; }
   .comentario-rodape .btn-sm { min-height: 44px; }
   /* Editar e apagar o comentário: a área de toque passa do texto (44 px) */
-  .coment-acao { position: relative; }
+  .coment-acao { position: relative; z-index: 1; }   /* a área ampliada fica por cima do vizinho (tablet) */
   .coment-acao::after { content: ''; position: absolute; inset: -10px -6px; }
   /* Com o seletor "Só equipe de compras", a dica de menção sai para caber numa linha */
   .comentario-rodape:has(.comentario-interno) .comentario-dica { display: none; }
