@@ -12,6 +12,7 @@ import { renderNotificacoes } from './notificacoes.js'
 import { t, idioma } from './constants.js'
 import { esc, normalizarTexto, arquivoIndisponivel, hojeISO } from './utils.js'
 import { tf } from './config-comum.js'
+import { ilustracao } from './ilustracoes.js'
 import { icone } from './icones.js'
 import { papelServicos, ePrestador } from './modulos.js'
 import {
@@ -186,7 +187,7 @@ function _desenhar() {
     if (!meus.length && !outros.length) html = _vazio(papel)
   } else if (S.aba === 'visitas') {
     html = grupo(t('svVisitasPrevistas'), visitasPrev) + grupo(t('svNaoRealizadas'), naoRealizadas)
-    if (!html) html = `<div class="sv-vazio-bloco"><p class="sv-vazio-tit">${t('svSemVisitas')}</p><p>${t('svSemVisitasTexto')}</p></div>`
+    if (!html) html = `<div class="sv-vazio-bloco">${ilustracao('coluna')}<p class="sv-vazio-tit">${t('svSemVisitas')}</p><p>${t('svSemVisitasTexto')}</p></div>`
   } else {
     html = grupo(t('svConcluidos'), concluidos.slice(0, 80), { vazio: t('svSemConcluidos') })
   }
@@ -194,8 +195,8 @@ function _desenhar() {
 }
 
 function _vazio(papel) {
-  if (S.busca) return `<div class="sv-vazio-bloco"><p class="sv-vazio-tit">${t('svNadaNaBusca')}</p></div>`
-  return `<div class="sv-vazio-bloco"><p class="sv-vazio-tit">${t('svNadaEmAndamento')}</p>
+  if (S.busca) return `<div class="sv-vazio-bloco">${ilustracao('lupa')}<p class="sv-vazio-tit">${t('svNadaNaBusca')}</p></div>`
+  return `<div class="sv-vazio-bloco">${ilustracao('louros')}<p class="sv-vazio-tit">${t('svNadaEmAndamento')}</p>
     <p>${papel === 'prestador' ? t('svNadaPrestador') : t('svNadaTexto')}</p>
     ${['solicitante', 'financeiro', 'gestor'].includes(papel) ? `<button type="button" class="btn-primary" data-acao-vazio="novo">${icone('novo', 16)}${t('svNovoChamado')}</button>` : ''}</div>`
 }

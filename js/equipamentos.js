@@ -4,6 +4,7 @@
 // por tipo e unidade, o cadastro e as etiquetas em PDF. A ficha de cada
 // aparelho fica em js/equipamento.js; a contagem, em js/contagem.js.
 import { db, collection, doc, getDocs, consulta, eContaDemo } from './firebase.js'
+import { ilustracao } from './ilustracoes.js'
 import { renderTopbar, initTopbarEvents, renderFooter, atualizarLateral, navegar } from './app.js'
 import { sessao } from './estado.js'
 import { prxToast, mostrarSpinner, esconderSpinner, abrirModal, fecharModal, initModal, avisoNoFormulario, carregarBiblioteca, exigirConexao } from './ui.js'
@@ -155,7 +156,7 @@ function _desenhar() {
   if (E.aba === 'resumo') { alvo.innerHTML = _resumo(ativos); return }
   const lista = abas[E.aba]
   if (!lista.length) {
-    alvo.innerHTML = `<div class="sv-vazio-bloco"><p class="sv-vazio-tit">${!E.lista.length ? t('eqVazioTitulo') : t('eqNadaAqui')}</p>
+    alvo.innerHTML = `<div class="sv-vazio-bloco">${ilustracao(!E.lista.length ? 'coluna' : 'lupa')}<p class="sv-vazio-tit">${!E.lista.length ? t('eqVazioTitulo') : t('eqNadaAqui')}</p>
       <p>${!E.lista.length ? t('eqVazioTexto') : E.aba === 'atencao' ? t('eqNadaAtencao') : t('eqNadaFiltro')}</p></div>`
     return
   }

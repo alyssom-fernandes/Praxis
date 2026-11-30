@@ -145,6 +145,22 @@
 .vazio.painel .vazio-n { margin-bottom: var(--esp-100); font-size: var(--t-display-g); opacity: 0.7; }
 .vazio.painel .vazio-texto { color: var(--text3); }
 
+/* Ilustrações dos estados vazios (js/ilustracoes.js, 30/11): traço fino no tom
+   do texto, o detalhe em bronze. O traço se desenha ao aparecer; as folhas do
+   louro ganham cor depois */
+.vazio-ilus { display: block; width: 120px; height: auto; margin-bottom: var(--esp-200); overflow: visible; }
+.vazio.painel .vazio-ilus { width: 96px; margin-bottom: var(--esp-100); }
+.sv-vazio-bloco .vazio-ilus { width: 104px; margin-bottom: var(--esp-100); }
+.vazio-ilus :is(path, circle) { stroke-width: 1.4; animation: ilusTraco 0.9s var(--ease-out, ease-out) both; }
+.vazio-ilus .ilus-traco { stroke: var(--text3); }
+.vazio-ilus .ilus-fino { stroke-width: 0.8; opacity: 0.6; }
+.vazio-ilus .ilus-cabo { stroke-width: 4; }
+.vazio-ilus .ilus-bronze { stroke: var(--gold); animation-delay: 0.25s; }
+.vazio-ilus .ilus-folha { stroke-width: 1.1; fill: color-mix(in srgb, var(--gold) 22%, transparent); animation: ilusTraco 0.9s var(--ease-out, ease-out) 0.25s both, ilusFolha 0.5s ease 0.9s both; }
+@keyframes ilusTraco { from { stroke-dasharray: 0 1; } to { stroke-dasharray: 1 0; } }
+@keyframes ilusFolha { from { fill-opacity: 0; } to { fill-opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .vazio-ilus :is(path, circle) { animation: none; } }
+
 /* ── Form grid ───────────────────────────────────────── */
 .form-grid { display: grid; gap: var(--esp-200); }
 .form-grid-2 { grid-template-columns: 1fr 1fr; }

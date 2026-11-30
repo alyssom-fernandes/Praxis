@@ -2,7 +2,7 @@
 // cabeçalho, rolagem do quadro, régua do celular e arrastar e soltar
 // (ver js/pedidos.js).
 import {
-  db, collection, where, orderBy, limit, onSnapshot, doc, runTransaction, serverTimestamp, writeBatch,
+  db, collection, where, orderBy, limit, onSnapshot, getDocs, doc, runTransaction, serverTimestamp, writeBatch,
   consulta, marcaDemo, novoPedidoRef, contadorPedidosRef,
 } from './firebase.js'
 import { navegar, registrarLimpador, atualizarLateral } from './app.js'
@@ -283,27 +283,13 @@ export function _iniciarListenerPedidos() {
   Q.mudaramAgora = new Set()
   _mudouEm.clear()
 
-  const perfil = sessao.usuario.perfil
   const ref = collection(db, 'pedidos')
-
-  // Quem vê o quê: o supremo, tudo; o solicitante, os pedidos que abriu; os
-  // demais, os das empresas que têm
-  let porPerfil = []
-  if (perfil === PERFIS.SOLICITANTE) {
-    porPerfil = [where('solicitanteId', '==', sessao.usuario.id)]
-  } else if (perfil !== PERFIS.SUPREMO) {
-    const empresas = empresasDoUsuario(sessao.usuario)
-    if (!empresas.length) {
-      Q.pedidos = []
-      ;(Q.esperaAuxiliares || Promise.resolve()).then(() => _renderView())
-      return
-    }
-    // O Firestore aceita até 30 valores num 'in'; acima disso, avisa em vez de
-    // cortar em silêncio
-    if (empresas.length > 30) console.warn(`Praxis: ${empresas.length} empresas; a lista mostra os pedidos das 30 primeiras.`)
-    porPerfil = [where('empresaId', 'in', empresas.slice(0, 30))]
+  const { porPerfil, nEmpresas } = _filtroDoPerfil(true)
+  if (!porPerfil) {
+    Q.pedidos = []
+    ;(Q.esperaAuxiliares || Promise.resolve()).then(() => _renderView())
+    return
   }
-  const nEmpresas = perfil === PERFIS.SUPREMO || perfil === PERFIS.SOLICITANTE ? 1 : Math.min(empresasDoUsuario(sessao.usuario).length, 30)
 
   // O quadro escuta os pedidos em andamento e só os encerrados mais recentes
   // (pago, reprovado, cancelado): antes ele escutava todos, e cada pedido
@@ -388,6 +374,41 @@ export function _iniciarListenerPedidos() {
   registrarLimpador(() => {
     if (Q.unsubPedidos) { Q.unsubPedidos(); Q.unsubPedidos = null }
   })
+}
+
+// Quem vê o quê: o supremo, tudo; o solicitante, os pedidos que abriu; os
+// demais, os das empresas que têm (sem empresa: porPerfil null)
+function _filtroDoPerfil(avisar = false) {
+  const perfil = sessao.usuario.perfil
+  if (perfil === PERFIS.SOLICITANTE) return { porPerfil: [where('solicitanteId', '==', sessao.usuario.id)], nEmpresas: 1 }
+  if (perfil === PERFIS.SUPREMO) return { porPerfil: [], nEmpresas: 1 }
+  const empresas = empresasDoUsuario(sessao.usuario)
+  if (!empresas.length) return { porPerfil: null, nEmpresas: 0 }
+  // O Firestore aceita até 30 valores num 'in'; acima disso, avisa em vez de
+  // cortar em silêncio
+  if (avisar && empresas.length > 30) console.warn(`Praxis: ${empresas.length} empresas; a lista mostra os pedidos das 30 primeiras.`)
+  return { porPerfil: [where('empresaId', 'in', empresas.slice(0, 30))], nEmpresas: Math.min(empresas.length, 30) }
+}
+
+// A contagem da fila sem abrir o quadro (30/11/2026): quem entra direto em
+// Serviços, Equipamentos ou num pedido vê o número sobre Pedidos (barra de
+// baixo) e em "Minha fila" (lateral). Uma leitura dos pedidos em andamento,
+// uma vez por sessão, e só se o quadro ainda não contou
+let _filaContadaDe = null
+export async function contarFilaSemQuadro() {
+  // Na demo, trocar de pessoa conta de novo
+  if (!sessao.usuario || _filaContadaDe === sessao.usuario.id || Q.unsubPedidos || Number.isFinite(sessao.lateral.contagens.fila)) return
+  _filaContadaDe = sessao.usuario.id
+  const { porPerfil, nEmpresas } = _filtroDoPerfil()
+  const emAndamento = Object.values(STATUS).filter(s => !_TERMINAIS.includes(s))
+  if (!porPerfil || nEmpresas * emAndamento.length > 30) return
+  try {
+    const snap = await getDocs(consulta(collection(db, 'pedidos'), ...porPerfil, where('status', 'in', emAndamento), orderBy('criadoEm', 'desc')))
+    // O quadro abriu enquanto isso: a contagem dele vale
+    if (Q.unsubPedidos || !sessao.usuario) return
+    const lista = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+    atualizarLateral({ contagens: { fila: _aplicarPill(lista, 'pendentes').length } })
+  } catch { /* sem conexão: o número vem quando o quadro abrir */ }
 }
 
 // Encerrados que o quadro escuta (os mais recentes); os demais vêm com "Ver

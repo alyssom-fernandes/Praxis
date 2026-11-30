@@ -296,21 +296,21 @@ export function _tipoVazio() {
 export function _renderEmptyState(tipo) {
   if (tipo === 'busca') {
     const termo = Q.termoBusca.trim()
-    return estadoVazio({ numeral: true, nivel: 'h2',
+    return estadoVazio({ ilus: 'lupa', nivel: 'h2',
       titulo: termo ? `${t('nenhumResultadoPara')} “${esc(termo)}”` : t('nenhumResultado'),
       texto: t('ajustarFiltro'),
       acao: `<button class="btn-secondary btn-sm" data-empty-limpar>${t('limparFiltros')}</button>`,
     })
   }
   if (tipo === 'pendentes') {
-    return estadoVazio({ numeral: true, nivel: 'h2', titulo: t('semPendentesTitulo'), texto: t('semPendentesSub'),
+    return estadoVazio({ ilus: 'louros', nivel: 'h2', titulo: t('semPendentesTitulo'), texto: t('semPendentesSub'),
       acao: `<button class="btn-secondary btn-sm" data-empty-limpar>${t('verTodos')}</button>` })
   }
   if (tipo === 'filtro') {
-    return estadoVazio({ numeral: true, nivel: 'h2', titulo: t('semPedidosFiltro'), texto: t('semPedidosFiltroSub'),
+    return estadoVazio({ ilus: 'lupa', nivel: 'h2', titulo: t('semPedidosFiltro'), texto: t('semPedidosFiltroSub'),
       acao: `<button class="btn-secondary btn-sm" data-empty-limpar>${t('verTodos')}</button>` })
   }
-  return estadoVazio({ numeral: true, nivel: 'h2',
+  return estadoVazio({ ilus: 'coluna', nivel: 'h2',
     titulo: t('nenhumPedido'),
     texto: t('semPedidosSub'),
     acao: `<button class="btn-secondary btn-sm" data-empty-novo>${ICO.mais(14)}${t('novoPedido')}</button>`,

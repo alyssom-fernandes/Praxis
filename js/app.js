@@ -10,7 +10,7 @@ import { icone } from './icones.js'
 import { papelCompras, papelServicos, papelEquip, modulosDe, telaInicial, moduloDaTela, papelNoModulo,
   cuidaDasUnidades, adminDaPrestadora, MODULOS } from './modulos.js'
 import { gruposDaLateral, ROTULO_MODULO } from './nav-modulos.js'
-import { renderBarraDeBaixo, atualizarContagensDaBarra, filaForaDaBarra } from './barra-baixo.js'
+import { renderBarraDeBaixo, atualizarContagensDaBarra, soCompras } from './barra-baixo.js'
 
 // ── Limpadores de listeners (2.13) ────────────────────────────
 const _limpadores = new Set()
@@ -618,7 +618,7 @@ export function renderTopbar(telaAtiva, modoConfig = false) {
       <div class="lateral-topo">
         <span class="lateral-titulo" aria-hidden="true"></span>
         <a class="lateral-marca" href="?tela=${telaInicial(usuario)}" data-nav="${telaInicial(usuario)}"${telaInicial(usuario) === 'pedidos' ? ' data-filtro="todos"' : ''}>${marcaPraxis()}${simboloPraxis(26, 'lateral-simbolo')}<span class="sr-only">: ${t('navPedidos')}</span></a>
-        ${!filaForaDaBarra(usuario) ? '' : `<button type="button" class="lateral-icone lateral-buscar" id="btn-buscar-topo" aria-label="${t('navBuscar')}">${ICO.busca(19)}</button>`}
+        ${soCompras(usuario) ? '' : `<button type="button" class="lateral-icone lateral-buscar" id="btn-buscar-topo" aria-label="${t('navBuscar')}">${ICO.busca(19)}</button>`}
         <div class="notif-wrap" id="notif-wrap">
           <button type="button" class="lateral-icone" id="btn-notif" aria-label="${t('tooltipNotificacoes')}" aria-haspopup="dialog" aria-expanded="false" aria-controls="notif-dropdown" data-tooltip="${t('tooltipNotificacoes')}">
             ${ICO.sino(17)}
@@ -751,7 +751,7 @@ export function initTopbarEvents(_modoConfig = false) {
     })
   })
 
-  // A lupa do alto (celular, quem tem mais de um módulo): a busca que a barra de baixo não tem
+  // A lupa do alto (celular, quem não tem só Compras): a busca que a barra de baixo não tem
   document.getElementById('btn-buscar-topo')?.addEventListener('click', () => abrirCommandPalette())
 
   document.getElementById('btn-avatar')?.addEventListener('click', e => {
@@ -765,6 +765,13 @@ export function initTopbarEvents(_modoConfig = false) {
   })
 
   renderBarraDeBaixo({ ICO, escolherNovo, alternarMenuUsuario: _alternarMenuUsuario })
+
+  // Entrou por outra tela que não o quadro: a contagem da fila vem no tempo
+  // ocioso, numa leitura só (js/pedidos-fluxo.js)
+  const tela = new URLSearchParams(window.location.search).get('tela') || 'pedidos'
+  if (tela !== 'pedidos' && papelCompras(sessao.usuario) && !Number.isFinite(sessao.lateral.contagens.fila)) {
+    ;(window.requestIdleCallback || setTimeout)(() => import('./pedidos-fluxo.js').then(m => m.contarFilaSemQuadro()).catch(() => {}))
+  }
 }
 
 // O painel mora no sino, mas abre pendurado no <body>: assim o position:fixed

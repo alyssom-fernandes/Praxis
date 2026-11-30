@@ -424,3 +424,40 @@ html .btn-link { min-height: 0; }
 @media print {
   .sv-leitor, .ct-barra-acoes, .ct-fim { display: none; }
 }
+
+/* ── Selo da presença (js/selo-presenca.js, 30/11) ───────── */
+/* A chegada pela placa se assina: o anel se desenha em volta da hora e três
+   ondas saem do centro, como o sinal do lugar. Não recebe toque */
+.selo-presenca {
+  position: fixed; inset: 0; z-index: var(--z-aviso);
+  display: grid; place-items: center; pointer-events: none; color: var(--gold);
+  background: radial-gradient(circle at center, color-mix(in srgb, var(--bg) 80%, transparent) 0, transparent min(46vw, 210px));
+  animation: presencaEntra 0.3s ease both;
+}
+.selo-presenca.saindo { animation: presencaSai 0.4s ease forwards; }
+.selo-presenca > * { grid-area: 1 / 1; }
+.presenca-disco { width: min(50vw, 210px); height: auto; overflow: visible; filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.3)); animation: presencaAssenta 0.5s cubic-bezier(0.2, 1.2, 0.4, 1) both; }
+.presenca-fundo { fill: var(--bg); }
+.presenca-borda { fill: none; stroke: currentColor; stroke-width: 3; animation: presencaTraco 0.9s ease-out 0.1s both; }
+.presenca-borda.fina { stroke-width: 1.2; opacity: 0.7; animation-delay: 0.3s; }
+.presenca-anel { fill: currentColor; font-family: var(--display); font-size: var(--t-legenda); font-weight: 700; letter-spacing: 0.08em; animation: presencaAparece 0.5s ease 0.55s both; }
+.presenca-rotulo { fill: currentColor; font-size: var(--t-pequeno); font-weight: 700; letter-spacing: 0.18em; animation: presencaAparece 0.4s ease 0.35s both; }
+.presenca-hora { fill: var(--text); font-family: var(--display); font-size: var(--t-display-g); font-weight: 700; font-variant-numeric: tabular-nums lining-nums; animation: presencaAparece 0.4s ease 0.25s both; }
+.presenca-traco { fill: none; stroke: currentColor; stroke-width: 1.5; animation: presencaTraco 0.5s ease-out 0.6s both; }
+.presenca-onda {
+  width: min(50vw, 210px); aspect-ratio: 1; border-radius: 50%; border: 1.5px solid currentColor; opacity: 0;
+  animation: presencaOnda 1.4s ease-out 0.2s both;
+}
+.presenca-onda:nth-child(2) { animation-delay: 0.55s; }
+.presenca-onda:nth-child(3) { animation-delay: 0.9s; }
+@keyframes presencaEntra { from { opacity: 0; } }
+@keyframes presencaSai { to { opacity: 0; transform: scale(0.97); } }
+@keyframes presencaAssenta { from { transform: scale(0.82); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes presencaTraco { from { stroke-dasharray: 0 1; } to { stroke-dasharray: 1 0; } }
+@keyframes presencaAparece { from { opacity: 0; } }
+@keyframes presencaOnda { from { transform: scale(0.55); opacity: 0.7; } to { transform: scale(1.7); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .selo-presenca, .presenca-disco, .presenca-borda, .presenca-anel, .presenca-rotulo, .presenca-hora, .presenca-traco { animation: none; }
+  .presenca-onda { display: none; }
+  .selo-presenca.saindo { animation: none; opacity: 0; }
+}

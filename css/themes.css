@@ -299,6 +299,15 @@ select option {
   /* A lupa vai para a direita, junto do sino (a margem automática vence o
      space-between da faixa) */
   .lateral-buscar { display: inline-flex; margin-left: auto; margin-right: 0; }
+  .desliza-acao {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: flex-end;
+    padding-right: var(--esp-250); background: var(--card2); color: var(--text2);
+    font-size: var(--t-pequeno); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .desliza.desliza-pronto .desliza-acao { background: var(--gold-fill); color: var(--on-gold); }
+  .desliza > .notif-item { background: var(--card); transform: translateX(var(--dx, 0)); transition: transform 0.25s ease, background var(--transition-fast); touch-action: pan-y; }
+  .desliza.deslizando > .notif-item { transition: none; }
   .rapido-fila { display: inline-flex; }
   .lateral-marca { min-height: 44px; }
   .lateral-rodape, .lateral-nav { display: none; }

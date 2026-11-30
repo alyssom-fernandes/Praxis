@@ -169,6 +169,8 @@ export async function _votarNaAlcada() {
       }
       return resultado
     })
+    // O voto que fecha a alçada aprova o pedido: o mesmo selo da aprovação direta
+    if (resultado === 'aprovado') seloDeDecisao(STATUS.APROVADO)
     prxToast(t(resultado === 'aprovado' ? 'pedidoAprovado' : resultado === 'avancou' ? 'votoAvancou' : 'votoContado'), 'success')
   } catch (err) {
     prxToast(mensagemDeErro(err, t('erroAprovar')), 'error')

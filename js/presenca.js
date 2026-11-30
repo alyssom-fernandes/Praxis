@@ -58,6 +58,8 @@ export async function registrarPresenca(ch, momento, { via, codigo = '', unidade
       _esquecer(ch.id)
     }
     const longe = dist != null && dist > RAIO_DO_LOCAL_M
+    // Pela placa e no lugar: a presença se assina na tela (js/selo-presenca.js)
+    if (via === 'qr' && !longe) import('./selo-presenca.js').then(m => m.seloDePresenca({ momento, unidade: ch.unidadeNome })).catch(() => {})
     prxToast(momento === 'chegada'
       ? (longe ? tf('svChegadaLonge', { m: dist }) : t('svChegadaOk'))
       : t('svConcluidoOk'), longe ? 'warning' : 'success', 6000)

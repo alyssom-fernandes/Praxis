@@ -414,7 +414,12 @@
   white-space: normal;
   min-height: 0;
 }
-.notif-item:last-child { border-bottom: none; }
+.notif-list > .desliza:last-child > .notif-item { border-bottom: none; }
+
+/* Deslizar a linha para agir (js/deslizar.js, 30/11): só no celular. A linha
+   corre sobre a camada da ação, que acende em bronze quando o gesto já basta */
+.desliza { position: relative; overflow: hidden; }
+.desliza-acao { display: none; }
 .notif-item:hover { background: var(--card2); }
 .notif-item:active { transform: none !important; }
 .notif-item:focus-visible { background: var(--card3); outline: 2px solid var(--foco); outline-offset: -2px; }

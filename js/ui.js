@@ -3,6 +3,8 @@ import { esc } from './utils.js'
 import { sessao, navegar, podeNavegar, pedidosCarregados, trocarPessoa } from './estado.js'
 import { abrirTour, _tourAtivo, _tourFinalizar } from './tour.js'
 import { casaBusca } from './itens.js'
+import { papelCompras, modulosDe } from './modulos.js'
+import { ilustracao } from './ilustracoes.js'
 import { ligarArrastoDaFolha } from './folha.js'
 
 // ── Estilos sem atributo style ───────────────────────────────
@@ -36,6 +38,8 @@ if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') 
 let _cmdPaletaEl  = null
 let _cmdActiveIdx = 0
 let _cmdGatilho   = null
+// Chamados, aparelhos e os comandos dos módulos (js/busca-modulos.js): vem ao abrir a busca
+let _buscaMod     = null
 let _cmdIniciada  = false
 
 export const _ehMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '')
@@ -70,9 +74,19 @@ export function abrirCommandPalette() {
   if (!_cmdPaletaEl._voltar) _cmdPaletaEl._voltar = empilharVoltar(() => { _cmdPaletaEl._voltar = null; _fecharPaleta(false) }, 'cmd-palette')
   _cmdActiveIdx = 0
   const input = document.getElementById('cmd-input')
-  if (input) { input.value = ''; input.focus() }
+  if (input) {
+    input.value = ''
+    const u = sessao.usuario
+    input.placeholder = t(!papelCompras(u) ? 'palPlaceholderSemCompras' : modulosDe(u).length > 1 ? 'palPlaceholderModulos' : 'palPlaceholder')
+    input.focus()
+  }
   _cmdRenderResultados('')
+  if (_temModulos()) {
+    import('./busca-modulos.js').then(m => { _buscaMod = m; return m.carregarParaBusca() })
+      .then(() => { if (_cmdPaletaEl.classList.contains('visible')) _cmdRenderResultados(input?.value || '') }).catch(() => {})
+  }
 }
+const _temModulos = () => !!sessao.usuario && !(modulosDe(sessao.usuario).length === 1 && papelCompras(sessao.usuario))
 
 export function _fecharPaleta(devolverFoco = true) {
   if (!_cmdPaletaEl?.classList.contains('visible')) return
@@ -168,13 +182,14 @@ export function _cmdRenderResultados(query) {
   const acoesMatch = !q ? acoes : acoes.filter(a => _normalizar(a.label + ' ' + (a.termos || '')).includes(q))
 
   const pedidos = pedidosCarregados()
+  const modulos = q ? (_buscaMod?.procurarNosModulos(query.trim()) || []) : []
   const pedidosMatch = !q
     ? [...pedidos].sort((a, b) => _tsMs(b.atualizadoEm || b.criadoEm) - _tsMs(a.atualizadoEm || a.criadoEm)).slice(0, 4)
     : pedidos.filter(p => casaBusca(p, query.trim())).slice(0, 7)
 
-  if (!acoesMatch.length && !pedidosMatch.length) {
+  if (!acoesMatch.length && !pedidosMatch.length && !modulos.length) {
     // Vazio na voz do quadro: o numeral zerado, como uma etapa sem pedidos
-    results.innerHTML = estadoVazio({ variante: 'painel', numeral: true, classe: 'cmd-vazio',
+    results.innerHTML = estadoVazio({ variante: 'painel', ilus: 'lupa', classe: 'cmd-vazio',
       titulo: `${t('nenhumResultadoPara')} “${esc(query.trim())}”`, texto: t('palDica') })
     results.querySelector('.cmd-vazio')?.setAttribute('role', 'status')
     document.getElementById('cmd-input')?.removeAttribute('aria-activedescendant')
@@ -207,7 +222,15 @@ export function _cmdRenderResultados(query) {
 
   // Com texto, pedidos vêm primeiro (é o que mais se procura); sem texto, comandos.
   // Os índices seguem a ordem visual, então cada bloco é montado na ordem exibida.
-  html = q ? blocoPedidos() + blocoAcoes() : blocoAcoes() + blocoPedidos()
+  // Chamados e aparelhos: a mesma linha do pedido, com o ícone do módulo
+  const blocoModulos = () => modulos.map(g => `<div class="cmd-group-label" role="presentation">${esc(g.rotulo)}</div>` + g.itens.map(x => {
+    const i = idx++
+    return `<button type="button" class="cmd-item${i === _cmdActiveIdx ? ' active' : ''}" id="cmd-op-${i}" data-idx="${i}" data-ir="${x.tela}" data-ir-id="${esc(x.id)}" role="option" aria-selected="${i === _cmdActiveIdx}">
+      <span class="cmd-item-icon" aria-hidden="true">${x.icon}</span><span class="cmd-item-num">${esc(x.num)}</span>
+      <span class="cmd-item-label">${esc(x.label)}</span><span class="cmd-item-meta">${esc(x.meta)}</span>
+    </button>`
+  }).join('')).join('')
+  html = q ? blocoPedidos() + blocoModulos() + blocoAcoes() : blocoAcoes() + blocoPedidos()
 
   results.innerHTML = html
   document.getElementById('cmd-input')?.setAttribute('aria-activedescendant', `cmd-op-${_cmdActiveIdx}`)
@@ -232,6 +255,7 @@ export function _cmdExecutarItem(btn, acoes) {
   }
   const pedidoId = btn.dataset.pedidoId
   if (pedidoId) navegar('detalhe', { id: pedidoId })
+  else if (btn.dataset.ir) navegar(btn.dataset.ir, { id: btn.dataset.irId })
 }
 
 export function _cmdGetAcoes() {
@@ -242,8 +266,9 @@ export function _cmdGetAcoes() {
   const claro = document.documentElement.classList.contains('light')
   const ico = (corpo) => `<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">${corpo}</svg>`
 
+  const compras = !!papelCompras(sessao.usuario)
   const acoes = [
-    {
+    compras && {
       id: 'novo-pedido', label: t('novoPedido'), termos: 'criar solicitar compra',
       icon: ico('<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>'),
       fn: () => {
@@ -251,12 +276,12 @@ export function _cmdGetAcoes() {
         setTimeout(() => document.getElementById('btn-novo-pedido')?.click(), 150)
       },
     },
-    tela !== 'pedidos' && {
+    compras && tela !== 'pedidos' && {
       id: 'ir-pedidos', label: t('palIrPedidos'), termos: 'kanban quadro lista',
       icon: ico('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'),
       fn: () => navegar('pedidos'),
     },
-    podeRelatorios && tela !== 'relatorios' && {
+    compras && podeRelatorios && tela !== 'relatorios' && {
       id: 'ir-relatorios', label: t('palIrRelatorios'), termos: 'graficos indicadores exportar pdf excel',
       icon: ico('<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>'),
       fn: () => navegar('relatorios'),
@@ -281,6 +306,7 @@ export function _cmdGetAcoes() {
       icon: ico('<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>'),
       fn: () => navegar('config-geral'),
     },
+    ...(_buscaMod?.acoesDosModulos(tela) || []),
     {
       id: 'alternar-tema', label: claro ? t('menuTemaEscuro') : t('menuTemaClaro'), termos: 'tema aparencia claro escuro modo',
       icon: claro
@@ -455,11 +481,11 @@ export function progressoDemo(fase, porcento = 0) {
 //   'painel'   dentro do sino e da paleta (numeral menor)
 // Ícone só no erro (erro: true), em vermelho. Os textos chegam prontos (já
 // escapados por quem chama).
-export function estadoVazio({ titulo, texto = '', acao = '', variante = '', numeral = false, erro = false, icone = '', nivel = 'p', tag = 'div', classe = '' } = {}) {
+export function estadoVazio({ titulo, texto = '', acao = '', variante = '', numeral = false, ilus = '', erro = false, icone = '', nivel = 'p', tag = 'div', classe = '' } = {}) {
   const cls = ['vazio', variante, erro ? 'erro' : '', classe].filter(Boolean).join(' ')
   return `
     <${tag} class="${cls}"${erro ? ' role="alert"' : ''}>
-      ${numeral ? '<span class="vazio-n" aria-hidden="true">0</span>' : ''}
+      ${ilus ? ilustracao(ilus) : numeral ? '<span class="vazio-n" aria-hidden="true">0</span>' : ''}
       ${erro && icone ? `<span class="vazio-icone" aria-hidden="true">${icone}</span>` : ''}
       <${nivel} class="vazio-titulo">${titulo}</${nivel}>
       ${texto ? `<p class="vazio-texto">${texto}</p>` : ''}

@@ -356,6 +356,17 @@ for (const largura of [390, 360]) {
     await p.waitForFunction(() => new URLSearchParams(window.location.search).get('filtro') === 'pendentes', null, { timeout: 5000 })
       .catch(() => problemas.push(`${largura} quadro da gestora: "Minha fila" não filtra`))
     await janela(p, 'busca do alto', async () => { await p.tap('#btn-buscar-topo'); await p.waitForSelector('.cmd-palette-overlay.visible') }, problemas)
+    // A busca acha aparelhos e chamados (js/busca-modulos.js) e leva até eles
+    const achou = async (quem, termo, tipo, tela) => {
+      await p.tap('#btn-buscar-topo'); await p.waitForSelector('.cmd-palette-overlay.visible'); await p.fill('#cmd-input', termo)
+      const item = await p.waitForSelector(`#cmd-results [data-ir="${tipo}"]`, { timeout: 8000 }).catch(() => null)
+      if (!item) { problemas.push(`${largura} ${quem}: a busca não acha "${termo}"`); await p.keyboard.press('Escape'); return }
+      await item.tap()
+      await p.waitForFunction(t => new URLSearchParams(window.location.search).get('tela') === t, tela, { timeout: 8000 })
+        .catch(() => problemas.push(`${largura} ${quem}: a busca não abre o que achou`))
+    }
+    await achou('gestora', 'AC-0003', 'equipamento', 'equipamento')
+    await achou('gestora', 'pingando', 'chamado', 'chamado')
     await irPara(p, 'tela=servicos', '.sv-item'); await checar(p, 'serviços')
     await janela(p, 'novo chamado', async () => { await p.tap('#bnav-novo'); await p.waitForSelector('#modal-novo-chamado.visible') }, problemas)
     assert.equal(await p.evaluate(() => document.getElementById('nc-foto-ver')?.getBoundingClientRect().height ?? 0), 0, 'a foto vazia aparece no novo chamado')
@@ -376,8 +387,8 @@ for (const largura of [390, 360]) {
     p = await contexto(largura)
     await entrarNaDemo(p, 'demo-prestador')
     await irPara(p, 'tela=servicos', '.sv-item'); await checar(p, 'chamados do técnico')
-    // Sem Compras, a busca do app não tem o que achar: sem a lupa
-    if (await p.locator('#btn-buscar-topo').count()) problemas.push(`${largura} técnico: a lupa do alto aparece sem Compras`)
+    // Sem Compras, a lupa procura os chamados da prestadora
+    await achou('técnico', 'pingando', 'chamado', 'chamado')
     await irPara(p, 'tela=chamado&id=demo-ch-03', '.decisao-titulo'); await checar(p, 'atendimento do técnico')
     await janela(p, 'concluir', () => p.tap('#ch-concluir'), problemas)
     await irPara(p, 'tela=chamado&id=demo-ch-01', '.decisao-titulo')

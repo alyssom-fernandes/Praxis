@@ -4,6 +4,7 @@ import { sessao } from './estado.js'
 import { prxToast, estadoVazio } from './ui.js'
 import { EVENTOS, t } from './constants.js'
 import { formatarDataRelativa, esc } from './utils.js'
+import { ligarDeslizar } from './deslizar.js'
 
 // Painel de notificações da topbar: as mais recentes (lidas e não lidas),
 // com contador das não lidas no sino. As Cloud Functions gravam o campo
@@ -106,7 +107,7 @@ function _renderDropdown(items) {
       ${naoLidas ? `<button type="button" class="notif-marcar" id="btn-marcar-todas">${t('notifMarcarTodas')}</button>` : ''}
     </div>
     <div class="notif-list" id="notif-list">
-      ${items.length ? items.slice(0, MAX_ITENS).map(_renderItem).join('') : estadoVazio({ variante: 'painel', numeral: true, titulo: t('notifVazioTitulo'), texto: t('notifVazioTexto') })}
+      ${items.length ? items.slice(0, MAX_ITENS).map(_renderItem).join('') : estadoVazio({ variante: 'painel', ilus: 'louros', titulo: t('notifVazioTitulo'), texto: t('notifVazioTexto') })}
     </div>
     ${sessao.isDemo ? `<p class="notif-demo-nota">${t('notifDemoNota')}</p>` : ''}
   `
@@ -131,24 +132,16 @@ function _renderDropdown(items) {
     }
   })
 
+  // Deslizar a não lida para a esquerda: só marca como lida, sem abrir
+  ligarDeslizar(document.getElementById('notif-list'), {
+    seletor: '.notif-item.unread', rotulo: () => t('notifLida'), agir: item => _marcarLida(item.dataset.id),
+  })
+
   // Clique numa notificação: marca como lida e abre o pedido
   dropdown.querySelectorAll('.notif-item[data-id]').forEach(item => {
     item.addEventListener('click', async () => {
-      const uid = sessao.usuario.id
-      const id  = item.dataset.id
       const pedidoId = item.dataset.pedido
-      const alvo = _itens.find(n => n.id === id)
-
-      if (alvo && !alvo.lida) {
-        const antes = _itens
-        _itens = _itens.map(n => n.id === id ? { ...n, lida: true } : n)
-        _atualizar()
-        updateDoc(doc(db, 'notificacoes', uid, 'items', id), { lida: true }).catch(() => {
-          _itens = antes
-          _atualizar()
-          prxToast(t('erroMarcarLida'), 'error')
-        })
-      }
+      _marcarLida(item.dataset.id)
 
       if (pedidoId) {
         dropdown.classList.remove('open')
@@ -160,12 +153,28 @@ function _renderDropdown(items) {
   })
 }
 
+// Otimista: a lista muda já e volta se a gravação falhar
+function _marcarLida(id) {
+  const alvo = _itens.find(n => n.id === id)
+  if (!alvo || alvo.lida) return
+  const antes = _itens
+  _itens = _itens.map(n => n.id === id ? { ...n, lida: true } : n)
+  _atualizar()
+  updateDoc(doc(db, 'notificacoes', sessao.usuario.id, 'items', id), { lida: true }).catch(() => {
+    _itens = antes
+    _atualizar()
+    prxToast(t('erroMarcarLida'), 'error')
+  })
+}
+
 function _renderItem(n) {
   const icone     = ICONE_POR_EVENTO[n.evento] || ICO.info
   const titulo    = n.titulo || t('novaNotificacao')
   const corpo     = n.titulo && n.corpo ? n.corpo : ''
   const quando    = _quando(n) ? formatarDataRelativa(_quando(n)) : null
+  // No celular, a linha não lida desliza para a esquerda: "Lida" (js/deslizar.js)
   return `
+    <div class="desliza"><span class="desliza-acao" aria-hidden="true"></span>
     <button type="button" class="notif-item ${n.lida ? 'lida' : 'unread'}" data-id="${esc(n.id)}" ${n.pedidoId ? `data-pedido="${esc(n.pedidoId)}"` : ''}>
       <span class="notif-icon" aria-hidden="true">${icone}</span>
       <span class="notif-body">
@@ -174,7 +183,7 @@ function _renderItem(n) {
         ${quando ? `<span class="notif-time" title="${quando.title}">${esc(quando.label)}</span>` : ''}
       </span>
       ${n.lida ? '' : `<span class="notif-ponto" aria-hidden="true"></span><span class="sr-only">${t('notifNaoLida')}</span>`}
-    </button>
+    </button></div>
   `
 }
 

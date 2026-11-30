@@ -5,8 +5,9 @@
 // Quem só tem Compras: Pedidos · Minha fila · + (novo) · Buscar · Conta.
 // Quem tem mais de um módulo (ou não tem Compras): um item por módulo, o "+"
 // do módulo em que está e a Conta. A fila não some para essa pessoa: a
-// contagem dela vai sobre Pedidos, "Minha fila" é a primeira cápsula do quadro
-// (js/pedidos.js) e a busca é a lupa do alto, ao lado do sino (js/app.js).
+// contagem dela vai sobre Pedidos e "Minha fila" é a primeira cápsula do quadro
+// (js/pedidos.js). A busca, que também acha chamados e aparelhos
+// (js/busca-modulos.js), é a lupa do alto, ao lado do sino (js/app.js).
 import { t } from './constants.js'
 import { esc, gerarIniciais } from './utils.js'
 import { icone } from './icones.js'
@@ -21,8 +22,7 @@ export const soCompras = usuario => {
   return mods.length === 1 && mods[0] === MODULOS.COMPRAS
 }
 
-// Quem tem Compras e outro módulo: a fila e a busca saem da barra. A busca
-// (js/ui.js) procura pedidos, então a lupa do alto é só para quem tem Compras
+// Quem tem Compras e outro módulo: a fila sai da barra e vai para o quadro
 export const filaForaDaBarra = usuario => !!papelCompras(usuario) && !soCompras(usuario)
 
 // O "+" cria no módulo da tela atual: pedido (Compras), chamado (Serviços) ou
