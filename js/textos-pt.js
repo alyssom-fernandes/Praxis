@@ -1655,6 +1655,7 @@ export default {
   svChamadoNaoEncontrado:          'Chamado não encontrado',
   svVoltarServicos:                'Voltar para Serviços',
   svCancelarChamado:               'Cancelar chamado',
+  svRelatorioAnterior:             'O que foi feito na visita anterior',
   svRelatorio:                     'O que foi feito',
   svPecas:                         'Peças',
   svAbertoPorEm:                   'aberto por {nome} em {d}',

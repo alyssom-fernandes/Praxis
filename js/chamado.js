@@ -15,7 +15,7 @@ import { esc, formatCurrency, parseMoeda, arquivoIndisponivel, gerarIniciais } f
 import { tf } from './config-comum.js'
 import { icone } from './icones.js'
 import { papelServicos, papelEquip } from './modulos.js'
-import { ST, PASSOS_CH, posicaoNaRegua, acoesDoChamado, numeroDoChamado } from './servicos-regras.js'
+import { ST, PASSOS_CH, posicaoNaRegua, acoesDoChamado, numeroDoChamado, daVisitaAtual } from './servicos-regras.js'
 import { gravarComEvento, msDe } from './modulos-dados.js'
 import { prepararFoto, enviarFotoDoChamado, urlDaFoto } from './fotos-chamado.js'
 import { textoDoPrazo, quandoDoAgendamento } from './servicos.js'
@@ -105,7 +105,7 @@ function _desenhar() {
         <div class="detalhe-main">
           ${ch.descricao ? `<section class="dt-bloco"><div class="dt-card-head"><h2 class="dt-secao">${t('svOQueAconteceu')}</h2></div><div class="detalhe-descricao"><p>${esc(ch.descricao)}</p></div></section>` : ''}
           ${_fotos()}
-          ${ch.relatorio ? `<section class="dt-bloco"><div class="dt-card-head"><h2 class="dt-secao">${t('svRelatorio')}</h2></div><div class="detalhe-descricao"><p>${esc(ch.relatorio)}</p>${(ch.pecas || []).length ? `<p class="sv-pecas"><strong>${t('svPecas')}:</strong> ${esc(ch.pecas.join(', '))}</p>` : ''}</div></section>` : ''}
+          ${ch.relatorio ? `<section class="dt-bloco"><div class="dt-card-head"><h2 class="dt-secao">${t(daVisitaAtual(ch).relatorioAnterior ? 'svRelatorioAnterior' : 'svRelatorio')}</h2></div><div class="detalhe-descricao"><p>${esc(ch.relatorio)}</p>${(ch.pecas || []).length ? `<p class="sv-pecas"><strong>${t('svPecas')}:</strong> ${esc(ch.pecas.join(', '))}</p>` : ''}</div></section>` : ''}
           ${_extras(papel)}
           ${_conversa()}
           ${_registro()}
@@ -123,7 +123,8 @@ function _desenhar() {
 function _regua(ch) {
   const pos = posicaoNaRegua(ch.status)
   const parou = [ST.CANCELADO, ST.NAO_REALIZADA].includes(ch.status)
-  const datas = { aberto: ch.criadoEm, agendado: ch.agendadoPara, atendimento: ch.chegada?.em, concluido: ch.saida?.em, confirmado: ch.confirmadoEm }
+  const visita = daVisitaAtual(ch)
+  const datas = { aberto: ch.criadoEm, agendado: ch.agendadoPara, atendimento: visita.chegada?.em, concluido: visita.saida?.em, confirmado: ch.confirmadoEm }
   const fim = ch.status === ST.CONFIRMADO
   const itens = PASSOS_CH.map((p, i) => {
     let cls = i < pos || fim ? 'feita' : i === pos ? (parou ? 'parou' : 'atual') : (parou ? 'cortada' : 'futura')
@@ -229,10 +230,12 @@ function _fatos(ch) {
   const prazo = textoDoPrazo(ch)
   if (ch.prazoEm) f.push([t('svPrazoContrato'), _dt(ch.prazoEm), prazo ? prazo.texto : '', prazo?.atrasado ? 'prazo-atrasado' : ''])
   if (ch.agendadoPara) f.push([t('svAgendado'), _dt(ch.agendadoPara), ch.tecnicoNome || ''])
-  if (ch.chegada) f.push([t('svChegada'), _hora(ch.chegada.em), _textoPresenca(ch.chegada)])
-  if (ch.saida) {
-    const min = Math.round((msDe(ch.saida.em) - msDe(ch.chegada?.em)) / 60000)
-    f.push([t('svSaida'), _hora(ch.saida.em), min > 0 ? tf('svNoLocal', { tempo: min >= 60 ? `${Math.floor(min / 60)} h ${min % 60} min` : `${min} min` }) : ''])
+  // Só a visita de agora: na volta depois de uma contestação, a saída antiga não vale
+  const { chegada, saida } = daVisitaAtual(ch)
+  if (chegada) f.push([t('svChegada'), _hora(chegada.em), _textoPresenca(chegada)])
+  if (saida) {
+    const min = Math.round((msDe(saida.em) - msDe(chegada?.em)) / 60000)
+    f.push([t('svSaida'), _hora(saida.em), min > 0 ? tf('svNoLocal', { tempo: min >= 60 ? `${Math.floor(min / 60)} h ${min % 60} min` : `${min} min` }) : ''])
   }
   const aprovados = C.extras.filter(e => e.status === 'aprovado').reduce((s, e) => s + (Number(e.valor) || 0), 0)
   if (aprovados) f.push([t('svExtrasAprovados'), formatCurrency(aprovados), ''])

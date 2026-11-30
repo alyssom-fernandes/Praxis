@@ -1655,6 +1655,7 @@ export default {
   svChamadoNaoEncontrado:          'Request not found',
   svVoltarServicos:                'Back to Services',
   svCancelarChamado:               'Cancel request',
+  svRelatorioAnterior:             'Work done on the previous visit',
   svRelatorio:                     'Work done',
   svPecas:                         'Parts',
   svAbertoPorEm:                   'opened by {nome} on {d}',

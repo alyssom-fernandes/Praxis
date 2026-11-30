@@ -25,6 +25,22 @@ export function posicaoNaRegua(status) {
   return i < 0 ? 0 : i
 }
 
+// A chegada, a saída e o relatório gravados no chamado são da última visita.
+// Depois de uma contestação, o técnico volta: até ele concluir de novo, a saída
+// e o relatório são da visita anterior (a chegada também, antes de ele chegar).
+// O que vale para a visita de agora decide-se pela etapa, não pelo horário: a
+// hora do servidor ainda não voltou logo depois de gravar a chegada
+const _VISITA_FECHADA = [ST.CONCLUIDO, ST.CONFIRMADO, ST.CONTESTADO]
+export function daVisitaAtual(ch) {
+  const fechada = _VISITA_FECHADA.includes(ch?.status)
+  const noLocal = fechada || ch?.status === ST.ATENDIMENTO
+  return {
+    chegada: noLocal ? ch.chegada || null : null,
+    saida: fechada ? ch.saida || null : null,
+    relatorioAnterior: !fechada && !!ch?.relatorio,
+  }
+}
+
 // Categoria da etapa, para a cor (a mesma lógica dos pedidos)
 export function categoriaCh(status) {
   if (status === ST.CONFIRMADO) return 'concluido'

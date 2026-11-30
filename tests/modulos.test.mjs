@@ -12,6 +12,7 @@ import {
 import {
   ST, posicaoNaRegua, categoriaCh, acoesDoChamado, comVoce, prazoDoChamado, situacaoDoPrazo, distanciaM,
   visitasDevidas, idDaVisita, resumoDoMes, painelDaPrestadora, numeroDoChamado,
+  daVisitaAtual,
 } from '../js/servicos-regras.js'
 import {
   prefixoDoTipo, etiquetaDe, avaliacaoTroca, situacaoGarantia, idadeDe, precisaAtencao, conferirContagem,
@@ -75,6 +76,21 @@ test('régua e categoria do chamado', () => {
   assert.equal(categoriaCh(ST.CONFIRMADO), 'concluido')
   assert.equal(categoriaCh(ST.NAO_REALIZADA), 'encerrado')
   assert.equal(categoriaCh(ST.AGENDADO), 'andamento')
+})
+
+test('na volta depois da contestação, a saída e o relatório antigos são da visita anterior', () => {
+  const antes = { chegada: { em: 1 }, saida: { em: 2 }, relatorio: 'Troca do relé' }
+  // A visita fechada: tudo vale
+  for (const status of ['concluido', 'confirmado', 'contestado']) {
+    assert.deepEqual(daVisitaAtual({ ...antes, status }), { chegada: antes.chegada, saida: antes.saida, relatorioAnterior: false }, status)
+  }
+  // Reagendado depois da contestação: nada da visita de agora ainda
+  assert.deepEqual(daVisitaAtual({ ...antes, status: 'agendado' }), { chegada: null, saida: null, relatorioAnterior: true })
+  // Chegou de novo: a chegada é a nova; a saída e o relatório, da visita anterior
+  const nova = { em: null } // a hora do servidor ainda não voltou
+  assert.deepEqual(daVisitaAtual({ ...antes, chegada: nova, status: 'atendimento' }), { chegada: nova, saida: null, relatorioAnterior: true })
+  // A primeira visita, sem nada gravado
+  assert.deepEqual(daVisitaAtual({ status: 'aberto' }), { chegada: null, saida: null, relatorioAnterior: false })
 })
 
 test('ações: o prestador só nos chamados da prestadora dele; quem pediu confirma', () => {
