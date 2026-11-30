@@ -337,6 +337,25 @@ for (const largura of [390, 360]) {
 
     let p = await contexto(largura)
     await entrarNaDemo(p, 'demo-gestor')
+    // Barra de quem tem mais de um módulo (js/barra-baixo.js): a fila não some.
+    // A contagem dela vai sobre Pedidos, "Minha fila" é a primeira cápsula do
+    // quadro, na tela, e a busca é a lupa do alto, ao lado do sino
+    await irPara(p, 'tela=pedidos', '.kcard >> visible=true'); await checar(p, 'quadro da gestora')
+    const alto = await p.evaluate(() => {
+      const r = id => document.getElementById(id)?.getBoundingClientRect()
+      const lupa = r('btn-buscar-topo'), sino = r('btn-notif')
+      const fila = document.querySelector('.main-content #filter-pills .rapido-fila')?.getBoundingClientRect()
+      return { lupa: lupa && lupa.width >= 44 && lupa.height >= 44 && sino && lupa.right <= sino.left && lupa.left > window.innerWidth / 2,
+        fila: !!fila && fila.width > 0 && fila.left >= 0 && fila.right <= window.innerWidth,
+        contagem: !!document.querySelector('#bottom-nav [data-bnav="pedidos"] [data-n="fila"]') }
+    })
+    if (!alto.lupa) problemas.push(`${largura} quadro da gestora: sem a lupa de 44 px ao lado do sino`)
+    if (!alto.fila) problemas.push(`${largura} quadro da gestora: "Minha fila" não está à vista no quadro`)
+    if (!alto.contagem) problemas.push(`${largura} quadro da gestora: Pedidos sem a contagem da fila na barra`)
+    await p.tap('#filter-pills .rapido-fila')
+    await p.waitForFunction(() => new URLSearchParams(window.location.search).get('filtro') === 'pendentes', null, { timeout: 5000 })
+      .catch(() => problemas.push(`${largura} quadro da gestora: "Minha fila" não filtra`))
+    await janela(p, 'busca do alto', async () => { await p.tap('#btn-buscar-topo'); await p.waitForSelector('.cmd-palette-overlay.visible') }, problemas)
     await irPara(p, 'tela=servicos', '.sv-item'); await checar(p, 'serviços')
     await janela(p, 'novo chamado', async () => { await p.tap('#bnav-novo'); await p.waitForSelector('#modal-novo-chamado.visible') }, problemas)
     assert.equal(await p.evaluate(() => document.getElementById('nc-foto-ver')?.getBoundingClientRect().height ?? 0), 0, 'a foto vazia aparece no novo chamado')
@@ -357,6 +376,8 @@ for (const largura of [390, 360]) {
     p = await contexto(largura)
     await entrarNaDemo(p, 'demo-prestador')
     await irPara(p, 'tela=servicos', '.sv-item'); await checar(p, 'chamados do técnico')
+    // Sem Compras, a busca do app não tem o que achar: sem a lupa
+    if (await p.locator('#btn-buscar-topo').count()) problemas.push(`${largura} técnico: a lupa do alto aparece sem Compras`)
     await irPara(p, 'tela=chamado&id=demo-ch-03', '.decisao-titulo'); await checar(p, 'atendimento do técnico')
     await janela(p, 'concluir', () => p.tap('#ch-concluir'), problemas)
     await irPara(p, 'tela=chamado&id=demo-ch-01', '.decisao-titulo')

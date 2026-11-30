@@ -296,6 +296,10 @@ select option {
   html.titulo-fora .lateral-marca { opacity: 0; visibility: hidden; transition: opacity 0.2s ease, visibility 0s 0.2s; }
   .lateral-marca .marca { font-size: var(--t-titulo-2); }
   .lateral-icone { width: 44px; height: 44px; min-height: 44px; margin-right: calc(var(--esp-150) * -1); }
+  /* A lupa vai para a direita, junto do sino (a margem automática vence o
+     space-between da faixa) */
+  .lateral-buscar { display: inline-flex; margin-left: auto; margin-right: 0; }
+  .rapido-fila { display: inline-flex; }
   .lateral-marca { min-height: 44px; }
   .lateral-rodape, .lateral-nav { display: none; }
 

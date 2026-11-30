@@ -48,9 +48,12 @@ export function _renderKanban(lista) {
         const sel = st === atual
         const classes = ['regua-etapa', 'regua-item', sel ? 'ativa' : '', st === statusFila ? 'eh-fila' : '', n === 0 ? 'zero' : ''].filter(Boolean).join(' ')
         const nome = STATUS_LABEL[st]
+        // O nome lido segue a ordem do que se vê ("6 Solicitado", com o espaço
+        // entre os dois): o leitor de tela e quem fala com o aparelho usam o
+        // mesmo rótulo (WCAG 2.5.3)
         return `<button type="button" role="tab" class="${classes}" id="regua-${st}" data-etapa="${st}" data-drop-status="${st}"
-          aria-selected="${sel}" aria-controls="coluna-${st}" tabindex="${sel ? 0 : -1}" aria-label="${esc(STATUS_LABEL[st])}: ${n}">
-          <span class="regua-n" aria-hidden="true">${n}</span><span class="regua-nome" aria-hidden="true">${esc(nome)}</span>
+          aria-selected="${sel}" aria-controls="coluna-${st}" tabindex="${sel ? 0 : -1}" aria-label="${n} ${esc(nome)}">
+          <span class="regua-n" aria-hidden="true">${n}</span> <span class="regua-nome" aria-hidden="true">${esc(nome)}</span>
         </button>`
       }).join('')}
     </div>`

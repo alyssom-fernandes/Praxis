@@ -1,20 +1,12 @@
-// Navegação por módulo (27/11/2026): os grupos da lateral e a barra de baixo
-// de quem usa mais de um módulo (js/modulos.js), e o voltar pela borda do app
-// instalado no iPhone. Saiu de js/app.js, que passava das 1.200 linhas.
+// Navegação por módulo (27/11/2026): os grupos da lateral de quem usa mais de
+// um módulo (js/modulos.js) e o voltar pela borda do app instalado no iPhone.
+// Saiu de js/app.js, que passava das 1.200 linhas. A barra de baixo mora em
+// js/barra-baixo.js
 import { t } from './constants.js'
-import { esc, gerarIniciais } from './utils.js'
-import { icone } from './icones.js'
-import { papelCompras, papelServicos, papelEquip, moduloDaTela, cuidaDasUnidades, adminDaPrestadora, MODULOS } from './modulos.js'
+import { esc } from './utils.js'
+import { papelCompras, papelServicos, papelEquip, cuidaDasUnidades, adminDaPrestadora } from './modulos.js'
 
 export const ROTULO_MODULO = { compras: 'modCompras', servicos: 'modServicos', equipamentos: 'modEquipamentos' }
-
-// O "+" cria no módulo da tela atual: pedido (Compras), chamado (Serviços) ou
-// equipamento (Equipamentos). O prestador não abre chamado: sem "+"
-const NOVO_DO_MODULO = {
-  [MODULOS.COMPRAS]: u => !!papelCompras(u),
-  [MODULOS.SERVICOS]: u => ['solicitante', 'financeiro', 'gestor'].includes(papelServicos(u)),
-  [MODULOS.EQUIPAMENTOS]: u => ['responsavel', 'gestor'].includes(papelEquip(u)),
-}
 
 // Os grupos da lateral, um por módulo que a pessoa tem (acesso por módulo,
 // js/modulos.js), separados só pela linha; a administração por último. Quem
@@ -54,28 +46,6 @@ export function gruposDaLateral(usuario, pode, item) {
       ${item('auditoria', 'config-auditoria', t('audTitulo'))}` : ''}`])
   }
   return partes.map(([id, rotulo, html], i) => grupo(id, rotulo, html, i === 0)).join('')
-}
-
-export function htmlBarraDeModulos(usuario, mods, tela, item, ICO) {
-  const atual = moduloDaTela(tela) || mods[0]
-  // Com os três módulos (cinco itens), o rótulo curto, como as abas do iOS:
-  // "Equipamentos" não cabia num quinto de 360 px
-  const ROT = { compras: ['pedidos', ICO.quadro(22), t('navPedidos')], servicos: ['servicos', icone('servicos', 22), papelServicos(usuario) === 'prestador' ? t('svChamadosDaPrestadora') : t('modServicos')],
-    equipamentos: ['equipamentos', icone('equipamentos', 22), t(mods.length > 2 ? 'modEquipamentosBarra' : 'modEquipamentos')] }
-  const itens = mods.map(m => item(ROT[m][0], m === atual && moduloDaTela(tela) === m, ROT[m][1], ROT[m][2], m === MODULOS.SERVICOS))
-  const comNovo = mods.find(m => m === atual && NOVO_DO_MODULO[m](usuario)) || mods.find(m => NOVO_DO_MODULO[m](usuario))
-  // O "+" no meio, como no app de sempre
-  const meio = Math.ceil(itens.length / 2)
-  return `
-    ${itens.slice(0, meio).join('')}
-    ${comNovo ? `<button type="button" class="bottom-nav-item bnav-novo" id="bnav-novo" data-modulo="${comNovo}" aria-label="${esc(t('navNovoEm', { modulo: t(ROTULO_MODULO[comNovo]) }))}">
-      <span class="bnav-novo-circulo" aria-hidden="true">${ICO.mais(24)}</span><span>${t('navNovo')}</span>
-    </button>` : ''}
-    ${itens.slice(meio).join('')}
-    <button type="button" class="bottom-nav-item" id="bnav-conta" aria-haspopup="menu" aria-expanded="false" aria-controls="user-menu">
-      <span class="bnav-avatar" aria-hidden="true">${esc(gerarIniciais(usuario.nome))}</span><span>${t('navConta')}</span>
-    </button>
-  `
 }
 
 // ── Voltar pela borda (app instalado no iPhone) ───────────────

@@ -62,6 +62,9 @@
   color: var(--text3);
 }
 .lateral-icone svg { display: block; }
+/* Só no celular de quem tem mais de um módulo (js/barra-baixo.js): a lupa do
+   alto e a cápsula "Minha fila"; no computador, a lateral já tem as duas */
+.lateral-buscar, .rapido-fila { display: none; }
 .lateral-icone:hover,
 .lateral-icone[aria-expanded="true"] { color: var(--text); background: var(--card2); border-color: var(--border); }
 

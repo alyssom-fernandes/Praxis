@@ -26,6 +26,7 @@ import {
 import { Q } from './pedidos-estado.js'
 import { _resumoAutomatico, _placaMudou, _centrosDeCusto, montarItensNovoPedido, _opcaoRequisicao, _ligarRequisicao } from './novo-pedido.js'
 import { icone } from './icones.js'
+import { filaForaDaBarra } from './barra-baixo.js'
 
 export function agendarDuplicar(pedido, { deNovo = false } = {}) { Q.pedidoFonteDuplicar = pedido; Q.duplicarDeNovo = deNovo }
 
@@ -129,7 +130,8 @@ export const ICO = {
 
 // ── Filtros rápidos ───────────────────────────────────────────
 // 'pendentes' é a "Minha fila" da barra lateral: continua sendo um filtro
-// desta tela (e do endereço ?filtro=pendentes), mas não aparece na fileira.
+// desta tela (e do endereço ?filtro=pendentes). Só aparece na fileira de quem
+// tem mais de um módulo, e só no celular (renderPedidos).
 export const _FILTROS_PILL = ['todos', 'pendentes', 'urgentes', 'meus', 'semana', 'encerrados']
 export const _FILTROS_RAPIDOS = ['todos', 'urgentes', 'meus', 'semana', 'encerrados']
 export function _rotuloFiltro(f) {
@@ -158,6 +160,11 @@ export async function renderPedidos() {
     ['titulo:asc', t('ordemTitulo')], ['status:asc', t('ordemStatus')],
   ]
 
+  // Quem tem mais de um módulo não tem "Minha fila" na barra de baixo do
+  // celular (js/barra-baixo.js): ela vira a primeira cápsula, e a fileira
+  // fica na tela, como em Serviços e Equipamentos
+  const comFila = filaForaDaBarra(sessao.usuario)
+
   app.innerHTML = `
     <div class="main-layout">
       ${renderTopbar('pedidos')}
@@ -184,9 +191,9 @@ export async function renderPedidos() {
               <input type="search" id="busca-pedidos" placeholder="${t('buscarPedido')}" aria-label="${t('buscarPedido')}" autocomplete="off" enterkeyhint="search">
             </div>
 
-            <div class="pedidos-rapidos" id="filter-pills" role="group" aria-label="${t('filtrosRapidos')}">
-              ${_FILTROS_RAPIDOS.map(f => `
-                <button type="button" class="rapido" data-filtro="${f}" aria-pressed="false">
+            <div class="pedidos-rapidos${comFila ? ' rapidos-na-tela' : ''}" id="filter-pills" role="group" aria-label="${t('filtrosRapidos')}">
+              ${(comFila ? ['pendentes', ..._FILTROS_RAPIDOS] : _FILTROS_RAPIDOS).map(f => `
+                <button type="button" class="rapido${f === 'pendentes' ? ' rapido-fila' : ''}" data-filtro="${f}" aria-pressed="false">
                   <span class="rapido-rotulo">${_rotuloFiltro(f)}</span><span class="rapido-n" data-n-filtro="${f}"></span>
                 </button>`).join('')}
             </div>
@@ -742,7 +749,7 @@ export function _bindEvents() {
   const corpoFiltros = document.querySelector('#painel-filtros .pf-corpo')
   const celular = window.matchMedia('(max-width: 1023px), (max-width: 1279px) and (pointer: coarse)')
   const posicionarRapidos = () => {
-    if (!fileiraRapidos || !corpoFiltros || !lugarRapidos) return
+    if (!fileiraRapidos || !corpoFiltros || !lugarRapidos || fileiraRapidos.classList.contains('rapidos-na-tela')) return
     if (celular.matches) corpoFiltros.prepend(fileiraRapidos)
     else lugarRapidos.insertBefore(fileiraRapidos, proximoRapidos)
   }

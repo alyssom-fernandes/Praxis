@@ -9,7 +9,8 @@ import { sessao, registrarNavegacao, registrarTrocaDePessoa } from './estado.js'
 import { icone } from './icones.js'
 import { papelCompras, papelServicos, papelEquip, modulosDe, telaInicial, moduloDaTela, papelNoModulo,
   cuidaDasUnidades, adminDaPrestadora, MODULOS } from './modulos.js'
-import { gruposDaLateral, htmlBarraDeModulos, ROTULO_MODULO } from './nav-modulos.js'
+import { gruposDaLateral, ROTULO_MODULO } from './nav-modulos.js'
+import { renderBarraDeBaixo, atualizarContagensDaBarra, filaForaDaBarra } from './barra-baixo.js'
 
 // ── Limpadores de listeners (2.13) ────────────────────────────
 const _limpadores = new Set()
@@ -594,11 +595,6 @@ function _contador(chave) {
   const n = sessao.lateral.contagens[chave]
   return Number.isFinite(n) ? String(n) : ''
 }
-// Na barra inferior, só a fila, e só quando há o que fazer
-function _contadorBarra(chave) {
-  const n = sessao.lateral.contagens[chave]
-  return Number.isFinite(n) && n > 0 ? (n > 99 ? '99+' : String(n)) : ''
-}
 
 export function renderTopbar(telaAtiva, modoConfig = false) {
   const { usuario } = sessao
@@ -622,6 +618,7 @@ export function renderTopbar(telaAtiva, modoConfig = false) {
       <div class="lateral-topo">
         <span class="lateral-titulo" aria-hidden="true"></span>
         <a class="lateral-marca" href="?tela=${telaInicial(usuario)}" data-nav="${telaInicial(usuario)}"${telaInicial(usuario) === 'pedidos' ? ' data-filtro="todos"' : ''}>${marcaPraxis()}${simboloPraxis(26, 'lateral-simbolo')}<span class="sr-only">: ${t('navPedidos')}</span></a>
+        ${!filaForaDaBarra(usuario) ? '' : `<button type="button" class="lateral-icone lateral-buscar" id="btn-buscar-topo" aria-label="${t('navBuscar')}">${ICO.busca(19)}</button>`}
         <div class="notif-wrap" id="notif-wrap">
           <button type="button" class="lateral-icone" id="btn-notif" aria-label="${t('tooltipNotificacoes')}" aria-haspopup="dialog" aria-expanded="false" aria-controls="notif-dropdown" data-tooltip="${t('tooltipNotificacoes')}">
             ${ICO.sino(17)}
@@ -657,7 +654,7 @@ export function atualizarLateral({ contagens, filtroPedidos, ativo } = {}) {
   if (contagens) {
     Object.assign(sessao.lateral.contagens, contagens)
     try { sessionStorage.setItem(_CHAVE_CONTAGENS, JSON.stringify(sessao.lateral.contagens)) } catch {}
-    document.querySelectorAll('#bottom-nav [data-n]').forEach(el => { el.textContent = _contadorBarra(el.dataset.n) })
+    atualizarContagensDaBarra()
   }
   if (filtroPedidos) sessao.lateral.filtroPedidos = filtroPedidos
   const raiz = document.querySelector('.lateral')
@@ -754,7 +751,8 @@ export function initTopbarEvents(_modoConfig = false) {
     })
   })
 
-  document.getElementById('btn-cmd-palette')?.addEventListener('click', () => abrirCommandPalette())
+  // A lupa do alto (celular, quem tem mais de um módulo): a busca que a barra de baixo não tem
+  document.getElementById('btn-buscar-topo')?.addEventListener('click', () => abrirCommandPalette())
 
   document.getElementById('btn-avatar')?.addEventListener('click', e => {
     e.stopPropagation()
@@ -766,7 +764,7 @@ export function initTopbarEvents(_modoConfig = false) {
     _abrirNotificacoes(e.detail === 0)
   })
 
-  _renderBottomNav()
+  renderBarraDeBaixo({ ICO, escolherNovo, alternarMenuUsuario: _alternarMenuUsuario })
 }
 
 // O painel mora no sino, mas abre pendurado no <body>: assim o position:fixed
@@ -1099,84 +1097,3 @@ window.addEventListener('scroll', () => {
     if (fora) { const alvo = faixa.querySelector('.lateral-titulo'); if (alvo && alvo.textContent !== h1.textContent) alvo.textContent = h1.textContent }
   })
 }, { passive: true })
-
-// ── Barra inferior com os módulos ─────────────────────────────
-// O "+" cria no módulo da tela atual: pedido (Compras), chamado (Serviços) ou
-// equipamento (Equipamentos). O prestador não abre chamado: sem "+"
-export function novoNoModulo(modulo) {
-  if (modulo === MODULOS.SERVICOS) return navegar('servicos', { novo: 'chamado' })
-  if (modulo === MODULOS.EQUIPAMENTOS) return navegar('equipamentos', { novo: 'equipamento' })
-  return escolherNovo()
-}
-function _renderBottomNavModulos(nav, usuario, mods, tela, item) {
-  nav.innerHTML = htmlBarraDeModulos(usuario, mods, tela, item, ICO)
-  nav.querySelectorAll('[data-bnav]').forEach(btn => btn.addEventListener('click', () => navegar(btn.dataset.bnav)))
-  document.getElementById('bnav-novo')?.addEventListener('click', e => novoNoModulo(e.currentTarget.dataset.modulo))
-  document.getElementById('bnav-conta')?.addEventListener('click', e => {
-    e.stopPropagation()
-    _alternarMenuUsuario(e.currentTarget)
-  })
-}
-
-// ── Barra inferior (celular) ──────────────────────────────────
-// Pedidos · Minha fila · + (novo) · Buscar · Conta. Relatórios e
-// Administração ficam na folha da Conta; o sino, no alto da tela
-function _renderBottomNav() {
-  const { usuario } = sessao
-  if (!usuario) { document.getElementById('bottom-nav')?.remove(); return }
-
-  const params   = new URLSearchParams(window.location.search)
-  const tela     = params.get('tela') || 'pedidos'
-  const naFila   = tela === 'pedidos' && params.get('filtro') === 'pendentes'
-  const ativoPedidos = (tela === 'pedidos' && !naFila) || tela === 'detalhe'
-
-  let nav = document.getElementById('bottom-nav')
-  if (!nav) {
-    nav = document.createElement('nav')
-    nav.id = 'bottom-nav'
-    nav.className = 'bottom-nav'
-    nav.setAttribute('aria-label', t('navNavegacao'))
-    document.body.appendChild(nav)
-  }
-
-  // A fila leva a contagem sobre o ícone (a mesma da lateral no computador)
-  const item = (chave, ativo, icone, rotulo, contagem = false) => `
-    <button type="button" class="bottom-nav-item ${ativo ? 'active' : ''}" data-bnav="${chave}" ${ativo ? 'aria-current="page"' : ''}>
-      ${icone}<span>${rotulo}</span>${contagem ? `<span class="bnav-contagem" data-n="${chave}">${_contadorBarra(chave)}</span>` : ''}
-    </button>`
-
-  // Acesso por módulo: quem tem mais de um módulo (ou não tem Compras) vê um
-  // item por módulo, o "+" do módulo em que está e a Conta
-  const mods = modulosDe(usuario)
-  if (!(mods.length === 1 && mods[0] === MODULOS.COMPRAS)) {
-    _renderBottomNavModulos(nav, usuario, mods, tela, item)
-    return
-  }
-
-  nav.innerHTML = `
-    ${item('pedidos', ativoPedidos, ICO.quadro(22), t('navPedidos'))}
-    ${item('fila', naFila, ICO.fila(22), t('navMinhaFila'), true)}
-    <button type="button" class="bottom-nav-item bnav-novo" id="bnav-novo" aria-haspopup="dialog">
-      <span class="bnav-novo-circulo" aria-hidden="true">${ICO.mais(24)}</span><span>${t('navNovo')}</span>
-    </button>
-    <button type="button" class="bottom-nav-item" id="bnav-buscar" aria-label="${t('tooltipPaleta')}">
-      ${ICO.busca(22)}<span>${t('navBuscar')}</span>
-    </button>
-    <button type="button" class="bottom-nav-item" id="bnav-conta" aria-haspopup="menu" aria-expanded="false" aria-controls="user-menu">
-      <span class="bnav-avatar" aria-hidden="true">${esc(gerarIniciais(usuario.nome))}</span><span>${t('navConta')}</span>
-    </button>
-  `
-
-  nav.querySelectorAll('[data-bnav]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      if (btn.dataset.bnav === 'fila') navegar('pedidos', { filtro: 'pendentes' })
-      else navegar(btn.dataset.bnav)
-    })
-  })
-  document.getElementById('bnav-novo')?.addEventListener('click', () => escolherNovo())
-  document.getElementById('bnav-buscar')?.addEventListener('click', () => abrirCommandPalette())
-  document.getElementById('bnav-conta')?.addEventListener('click', e => {
-    e.stopPropagation()
-    _alternarMenuUsuario(e.currentTarget)
-  })
-}
