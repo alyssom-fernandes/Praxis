@@ -359,8 +359,11 @@ for (const largura of [390, 360]) {
     // A busca acha aparelhos e chamados (js/busca-modulos.js) e leva até eles
     const achou = async (quem, termo, tipo, tela) => {
       await p.tap('#btn-buscar-topo'); await p.waitForSelector('.cmd-palette-overlay.visible'); await p.fill('#cmd-input', termo)
-      const item = await p.waitForSelector(`#cmd-results [data-ir="${tipo}"]`, { timeout: 8000 }).catch(() => null)
-      if (!item) { problemas.push(`${largura} ${quem}: a busca não acha "${termo}"`); await p.keyboard.press('Escape'); return }
+      // A lista se redesenha quando chamados e aparelhos chegam: o localizador
+      // acha o item de novo na hora do toque (uma referência fixa se soltava)
+      const item = p.locator(`#cmd-results [data-ir="${tipo}"]`).first()
+      if (!(await item.waitFor({ timeout: 8000 }).then(() => true, () => false))) { problemas.push(`${largura} ${quem}: a busca não acha "${termo}"`); await p.keyboard.press('Escape'); return }
+      await espera(300)
       await item.tap()
       await p.waitForFunction(t => new URLSearchParams(window.location.search).get('tela') === t, tela, { timeout: 8000 })
         .catch(() => problemas.push(`${largura} ${quem}: a busca não abre o que achou`))
