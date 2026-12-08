@@ -977,7 +977,7 @@ export function _blocoFila(D) {
       </span>
       <span class="rel-linha-fim">
         <span class="rel-quando">${_capital(ha)}</span>
-        ${p.urgente ? `<span class="rel-estado forte" data-estilo="--cor:var(--red)">${t('urgente')}</span>` : ''}
+        ${p.urgente ? `<span class="kcard-urg">${t('urgente')}</span>` : ''}
       </span>
     </button></li>`
   }).join('')

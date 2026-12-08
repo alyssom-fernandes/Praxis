@@ -40,7 +40,7 @@ function _quando(ms) {
   const amanha = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + 1)
   if (d.toDateString() === hoje.toDateString()) return tf('svHojeAs', { hora })
   if (d.toDateString() === amanha.toDateString()) return tf('svAmanhaAs', { hora })
-  return tf('svDiaAs', { dia: d.toLocaleDateString(idioma() === 'en' ? 'en-US' : 'pt-BR', { day: '2-digit', month: '2-digit' }), hora })
+  return tf('svDiaAs', { dia: d.toLocaleDateString(idioma() === 'en' ? 'en-US' : 'pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }), hora })
 }
 export function textoDoPrazo(ch, agora = Date.now()) {
   const s = situacaoDoPrazo({ ...ch, prazoMs: msDe(ch.prazoEm), chegadaMs: msDe(ch.chegada?.em) }, agora)
@@ -69,7 +69,7 @@ export async function renderServicos() {
               <h1 class="titulo-pagina">${prest ? t('svChamadosDaPrestadora') : t('modServicos')}</h1>
               <p class="pedidos-resumo" id="sv-resumo" aria-live="polite">&nbsp;</p>
             </div>
-            ${podeAbrir ? `<div class="pedidos-head-acoes"><button class="btn-primary" id="sv-novo">${icone('novo', 16)}${t('svNovoChamado')}</button></div>` : ''}
+            ${podeAbrir ? `<div class="pedidos-head-acoes"><button class="btn-primary" id="sv-novo">${t('svNovoChamado')}</button></div>` : ''}
           </div>
           <div class="pedidos-controles sv-controles">
             <div class="search-input-wrap pedidos-busca">
@@ -198,7 +198,7 @@ function _vazio(papel) {
   if (S.busca) return `<div class="sv-vazio-bloco">${ilustracao('lupa')}<p class="sv-vazio-tit">${t('svNadaNaBusca')}</p></div>`
   return `<div class="sv-vazio-bloco">${ilustracao('louros')}<p class="sv-vazio-tit">${t('svNadaEmAndamento')}</p>
     <p>${papel === 'prestador' ? t('svNadaPrestador') : t('svNadaTexto')}</p>
-    ${['solicitante', 'financeiro', 'gestor'].includes(papel) ? `<button type="button" class="btn-primary" data-acao-vazio="novo">${icone('novo', 16)}${t('svNovoChamado')}</button>` : ''}</div>`
+    ${['solicitante', 'financeiro', 'gestor'].includes(papel) ? `<button type="button" class="btn-primary" data-acao-vazio="novo">${t('svNovoChamado')}</button>` : ''}</div>`
 }
 
 function _linha(ch) {
@@ -208,7 +208,7 @@ function _linha(ch) {
     ePrestador(sessao.usuario) ? ch.unidadeNome : ch.fornecedorNome, ePrestador(sessao.usuario) ? '' : ch.unidadeNome].filter(Boolean)
   return `
     <a class="sv-item" href="?tela=chamado&id=${encodeURIComponent(ch.id)}" data-navegar="chamado" data-id="${esc(ch.id)}">
-      <span class="sv-item-tit">${ch.urgente ? `<span class="sv-urgente">${t('urgente')}</span>` : ''}${esc(titulo)}</span>
+      <span class="sv-item-tit">${ch.urgente ? `<span class="kcard-urg">${t('urgente')}</span>` : ''}${esc(titulo)}</span>
       <span class="sv-item-sub">${esc(sub.join(' · '))}</span>
       <span class="sv-item-dir">
         <span class="sv-estado ${corDoStatus(ch)}">${esc(rotuloDoStatus(ch))}</span>
@@ -254,11 +254,11 @@ function _modalNovo() {
               <span class="np-secao" id="nc-quem-rot">${t('svQuemEOnde')}</span>
               <div class="np-linhas" role="group" aria-labelledby="nc-quem-rot">
                 <div class="form-group" data-campo="nc-prestadora">
-                  <label for="nc-prestadora">${t('svPrestadora')} <span class="np-req" aria-hidden="true">*</span></label>
+                  <label for="nc-prestadora">${t('svPrestadora')}</label>
                   <select id="nc-prestadora"></select>
                 </div>
                 <div class="form-group" data-campo="nc-unidade">
-                  <label for="nc-unidade">${t('svUnidade')} <span class="np-req" aria-hidden="true">*</span></label>
+                  <label for="nc-unidade">${t('svUnidade')}</label>
                   <select id="nc-unidade"></select>
                 </div>
                 <div class="form-group" data-campo="nc-equip" id="nc-equip-grupo" hidden>
@@ -279,7 +279,7 @@ function _modalNovo() {
               </div>
             </div>
             <div class="form-group sv-foto-campo">
-              <label class="btn-secondary sv-btn-foto" for="nc-foto">${icone('camera', 16)}<span id="nc-foto-rot">${t('svAnexarFoto')}</span></label>
+              <label class="btn-secondary sv-btn-foto" for="nc-foto"><span id="nc-foto-rot">${t('svAnexarFoto')}</span></label>
               <input type="file" id="nc-foto" accept="image/*" capture="environment" class="sr-only">
               <img id="nc-foto-ver" class="sv-foto-ver" alt="${t('svFotoDoProblema')}" hidden>
             </div>

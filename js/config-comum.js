@@ -98,7 +98,7 @@ export function cabecalho(titulo, { resumoId = '', resumo = '', acao = '' } = {}
 
 // Botão "Novo …" do cabeçalho: no celular o rótulo encurta para caber na linha do título
 export function botaoNovo(id, rotulo, curto) {
-  return `<button class="btn-primary cfg-btn-novo" id="${id}" aria-label="${esc(rotulo)}">${ICO.mais()}<span class="cfg-btn-rotulo">${rotulo}</span><span class="cfg-btn-curto" aria-hidden="true">${curto}</span></button>`
+  return `<button class="btn-primary cfg-btn-novo" id="${id}" aria-label="${esc(rotulo)}"><span class="cfg-btn-rotulo">${rotulo}</span><span class="cfg-btn-curto" aria-hidden="true">${curto}</span></button>`
 }
 
 // No celular os cadastros ficam numa linha rolável no alto (barra lateral em

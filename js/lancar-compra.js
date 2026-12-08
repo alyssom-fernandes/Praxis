@@ -94,7 +94,7 @@ function _html({ categorias }) {
   const umaEmpresa = _empresas.length === 1
   const campo = (id, rotulo, html, { obrigatorio = true, cls = '' } = {}) => `
     <div class="form-group ${cls}" data-campo="${id}">
-      <label for="${id}">${rotulo}${obrigatorio ? ' <span class="np-req" aria-hidden="true">*</span>' : ` <span class="np-opcional">${t('opcional')}</span>`}</label>
+      <label for="${id}">${rotulo}${obrigatorio ? '' : ` <span class="np-opcional">${t('opcional')}</span>`}</label>
       ${html}
     </div>`
   const seg = (nome, rotulo, opcoes) => `
@@ -121,7 +121,7 @@ function _html({ categorias }) {
           <section class="lanc-secao" aria-labelledby="lc-s1">
             <h3 class="lanc-secao-tit" id="lc-s1">${t('lancOQue')}</h3>
             <div class="form-group" data-campo="lc-itens">
-              <span class="form-label-falso" id="lc-itens-rot">${t('dtItens')} <span class="np-req" aria-hidden="true">*</span></span>
+              <span class="form-label-falso" id="lc-itens-rot">${t('dtItens')}</span>
               <div id="lc-itens-ed" role="group" aria-labelledby="lc-itens-rot"></div>
             </div>
             <div class="form-group" data-campo="lc-titulo" id="lc-titulo-grupo" hidden>
@@ -172,7 +172,7 @@ function _html({ categorias }) {
           </section>
 
           <section class="lanc-secao" aria-labelledby="lc-s5">
-            <h3 class="lanc-secao-tit" id="lc-s5">${t('lancMotivo')} <span class="np-req" aria-hidden="true">*</span></h3>
+            <h3 class="lanc-secao-tit" id="lc-s5">${t('lancMotivo')}</h3>
             <div class="form-group" data-campo="lc-motivo">
               <div class="category-chips" id="lc-motivos" role="radiogroup" aria-labelledby="lc-s5">
                 ${MOTIVOS_LANCAMENTO.map(m => `<button type="button" class="chip" role="radio" aria-checked="false" data-motivo="${m}">${t(`lancMotivo_${m}`)}</button>`).join('')}

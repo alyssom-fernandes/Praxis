@@ -141,6 +141,7 @@
   --esp-1000: 80px;                      /* só na entrada */
 
   /* Alturas fixas que o espaço em volta precisa descontar (celular) */
+  --controle-h: 36px;                    /* busca, filtros rápidos e botões da barra de controles */
   --barra-inferior-h: 56px;              /* barra de navegação de baixo */
   --acoes-fixas-h: 65px;                 /* barra de ação do detalhe, acima dela */
   --rodape-janela-h: 73px;               /* rodapé de janela no celular: 12 + botão de 48 + 12 + fio */
@@ -243,5 +244,10 @@
     --t-corpo: 0.9375rem;                /* 15 px */
     --t-titulo-3: 1.0625rem;             /* 17 px */
     --t-lista: 1.0625rem;
+    /* Cantos de app (estética 08/12): folhas de 16, botões de 12 e campos de
+       10, como no iPhone; no computador ficam 12, 8 e 8 */
+    --radius: 16px;
+    --radius-btn: 12px;
+    --radius-input: 10px;
   }
 }

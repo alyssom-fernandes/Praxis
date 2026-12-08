@@ -28,7 +28,7 @@ import { _resumoAutomatico, _placaMudou, _centrosDeCusto, montarItensNovoPedido,
 import { icone } from './icones.js'
 import { filaForaDaBarra } from './barra-baixo.js'
 
-export function agendarDuplicar(pedido, { deNovo = false } = {}) { Q.pedidoFonteDuplicar = pedido; Q.duplicarDeNovo = deNovo }
+export function agendarDuplicar(pedido, { deNovo = false, origem = '' } = {}) { Q.pedidoFonteDuplicar = pedido; Q.duplicarDeNovo = deNovo; Q.duplicarOrigem = origem }
 
 // Novo pedido aberto de fora da tela (o "+" da barra inferior): na própria
 // tela abre na hora; em outra, abre ao chegar
@@ -177,10 +177,10 @@ export async function renderPedidos() {
             </div>
             <div class="pedidos-head-acoes">
               <button class="btn-secondary pedidos-btn-lancar" id="btn-lancar-compra" title="${t('novoLancarCompraDesc')}">
-                ${ICO.recibo(16)}<span>${t('lancSalvar')}</span>
+                ${t('lancSalvar')}
               </button>
               <button class="btn-primary pedidos-btn-novo" id="btn-novo-pedido" aria-label="${t('novoPedido')}">
-                ${ICO.mais(16)}<span class="pedidos-btn-novo-txt">${t('novoPedido')}</span><span class="pedidos-btn-novo-curto" aria-hidden="true">${t('cfgNovoCurto')}</span>
+                <span class="pedidos-btn-novo-txt">${t('novoPedido')}</span><span class="pedidos-btn-novo-curto" aria-hidden="true">${t('cfgNovoCurto')}</span>
               </button>
             </div>
           </div>
@@ -240,7 +240,7 @@ export async function renderPedidos() {
                   <section class="pf-visoes" aria-labelledby="pf-visoes-rotulo">
                     <h3 class="rotulo-secao" id="pf-visoes-rotulo">${t('visoesSalvas')}</h3>
                     <ul class="pf-visoes-lista" id="pf-visoes-lista"></ul>
-                    <button type="button" class="pf-salvar" id="btn-salvar-visao">${ICO.marcador(14)}<span>${t('salvarVisaoAtual')}</span></button>
+                    <button type="button" class="pf-salvar" id="btn-salvar-visao"><span>${t('salvarVisaoAtual')}</span></button>
                   </section>
                 </div>
                 <div class="pf-rodape">
@@ -277,7 +277,7 @@ export async function renderPedidos() {
           <form id="form-novo-pedido" novalidate>
             <div class="form-grid form-grid-3 np-grid">
               <div class="form-group col-span-3 np-itens" data-campo="np-itens">
-                <span class="form-label-falso" id="np-itens-rot">${t('npItens')} <span class="np-req" aria-hidden="true">*</span></span>
+                <span class="form-label-falso" id="np-itens-rot">${t('npItens')}</span>
                 <div id="np-itens-ed" role="group" aria-labelledby="np-itens-rot"></div>
               </div>
               <div class="form-group col-span-3" data-campo="np-titulo" id="np-titulo-grupo" hidden>
@@ -289,7 +289,7 @@ export async function renderPedidos() {
               <span class="np-secao" id="np-onde-rot">${t('npOndeQuando')}</span>
               <div class="np-linhas">
               <div class="form-group" data-campo="np-empresa">
-                <label for="np-empresa">${t('npEmpresa')} <span class="np-req" aria-hidden="true">*</span></label>
+                <label for="np-empresa">${t('npEmpresa')}</label>
                 <select id="np-empresa" required><option value="">${t('selecionar')}</option></select>
               </div>
               <div class="form-group" data-campo="np-placa">
@@ -314,12 +314,12 @@ export async function renderPedidos() {
                 </div>
                 <div class="np-req-campos" id="np-req-campos" hidden>
                   <div class="form-group" data-campo="np-req-fornecedor">
-                    <label for="np-req-fornecedor">${t('npReqFornecedor')} <span class="np-req" aria-hidden="true">*</span></label>
+                    <label for="np-req-fornecedor">${t('npReqFornecedor')}</label>
                     <input type="text" id="np-req-fornecedor" list="np-fornecedores" maxlength="120" autocomplete="off">
                     <datalist id="np-fornecedores"></datalist>
                   </div>
                   <div class="form-group" data-campo="np-req-valor">
-                    <label for="np-req-valor">${t('npReqValor')} <span class="np-req" aria-hidden="true">*</span></label>
+                    <label for="np-req-valor">${t('npReqValor')}</label>
                     <input type="text" id="np-req-valor" inputmode="decimal" placeholder="R$ 0,00" autocomplete="off">
                   </div>
                 </div>
@@ -364,7 +364,6 @@ export async function renderPedidos() {
           </form>
         </div>
         <div class="modal-footer">
-          <span class="np-legenda"><span class="np-req">*</span> ${t('campoObrigatorio')}</span>
           <button class="btn-secondary" data-close-modal>${t('cancelar')}</button>
           <button class="btn-primary" id="btn-abrir-pedido">${t('btnAbrirPedido')}</button>
         </div>
@@ -377,10 +376,10 @@ export async function renderPedidos() {
       <span class="bulk-sep" aria-hidden="true"></span>
       <div class="bulk-bar-actions">
         <button class="btn-ghost btn-sm" id="btn-bulk-export">
-          ${ICO.baixar(14)}<span class="lbl-longo">${t('exportarCSV')}</span><span class="lbl-curto">CSV</span>
+          <span class="lbl-longo">${t('exportarCSV')}</span><span class="lbl-curto">CSV</span>
         </button>
         <button class="btn-ghost btn-sm bulk-btn-cancel" id="btn-bulk-cancel" hidden>
-          ${ICO.proibido(14)}<span class="lbl-longo">${t('cancelarSelecionados')}</span><span class="lbl-curto">${t('cancelar')}</span>
+          <span class="lbl-longo">${t('cancelarSelecionados')}</span><span class="lbl-curto">${t('cancelar')}</span>
         </button>
       </div>
       <button class="btn-icon bulk-clear" id="btn-bulk-clear" title="${t('desmarcarTudo')}" aria-label="${t('desmarcarTudo')}">${ICO.x(14)}</button>
@@ -397,13 +396,13 @@ export async function renderPedidos() {
           <p class="bulk-cancel-msg" id="bulk-cancel-msg"></p>
           <ul class="bulk-cancel-lista" id="bulk-cancel-lista"></ul>
           <div class="form-group" data-campo="bulk-motivo">
-            <label for="bulk-motivo">${t('motivoLabel')} <span class="np-req" aria-hidden="true">*</span></label>
+            <label for="bulk-motivo">${t('motivoLabel')}</label>
             <select id="bulk-motivo">
               <option value="">${t('motivoPlaceholder')}</option>
             </select>
           </div>
           <div class="form-group bulk-motivo-outros" id="bulk-motivo-outros-wrap" data-campo="bulk-motivo-outros" hidden>
-            <label for="bulk-motivo-outros">${t('motivoOutros')} <span class="np-req" aria-hidden="true">*</span></label>
+            <label for="bulk-motivo-outros">${t('motivoOutros')}</label>
             <textarea id="bulk-motivo-outros" rows="2" maxlength="200" placeholder="${t('motivoOutros')}…"></textarea>
           </div>
         </div>
@@ -475,7 +474,8 @@ export async function renderPedidos() {
   Q.pedidoFonteDuplicar = null
   if (fonteDuplicar) {
     _resetarModalNovoPedido()
-    _preencherModalDuplicar(fonteDuplicar, { deNovo: !!Q.duplicarDeNovo })
+    _preencherModalDuplicar(fonteDuplicar, { deNovo: !!Q.duplicarDeNovo, origem: Q.duplicarOrigem })
+    Q.duplicarOrigem = ''
     abrirModal('modal-novo-pedido')
     // Veio do pedido ("Duplicar" ou "Comprar de novo"): fechar sem criar,
     // pelo X, por Cancelar ou pelo voltar, devolve a pessoa ao pedido

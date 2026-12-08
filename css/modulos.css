@@ -48,6 +48,9 @@
   border-radius: var(--radius-card);
   overflow: hidden;
 }
+/* No escuro, a lista sobe um degrau (estética 08/12): o --card quase sumia
+   sobre o fundo; o toque e o hover continuam um degrau acima (--card3) */
+html:not(.light) .grupo-lista { background: var(--card2); }
 .light .grupo-lista { box-shadow: var(--shadow-sm); }
 .grupo-lista > li { position: relative; }
 .grupo-lista > * + *::before, .grupo-lista > li + li > .sv-item::before {
@@ -91,14 +94,8 @@ a.sv-item, button.sv-item, label.sv-item { cursor: pointer; }
 .sv-item.is-esqueleto { grid-template-areas: "tit" "sub"; grid-template-columns: 1fr; }
 .sv-item.is-esqueleto .skeleton:first-child { width: 55%; }
 .sv-item.is-esqueleto .skeleton + .skeleton { width: 35%; }
-.sv-urgente {
-  margin-right: var(--esp-075);
-  font-size: var(--t-pequeno);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--urgente-texto);
-}
+/* Urgente na lista: o mesmo selo de contorno dos pedidos, antes do título */
+.sv-item-tit > .kcard-urg { margin: 0 var(--esp-075) 0 0; vertical-align: 1px; }
 .sv-vazio { margin: 0; padding: var(--esp-150) var(--esp-050); font-size: var(--t-corpo); line-height: 1.55; color: var(--text3); }
 .grupo-lista > .sv-vazio { padding: var(--esp-200); }
 .vazio-txt { font-size: var(--t-corpo); color: var(--text3); }
@@ -131,13 +128,17 @@ a.sv-item, button.sv-item, label.sv-item { cursor: pointer; }
   color: var(--text2);
 }
 .sv-estado.sv-st-aguardando, .sv-estado.sv-st-espera { border-color: var(--gold-border); color: var(--gold); }
-.sv-estado.sv-st-andamento { border-color: var(--blue-border); color: var(--blue); }
+/* Gramática dos selos (estética 08/12): neutro por padrão, bronze para o que
+   está com você, tijolo para o que está errado, verde só para o que acabou
+   bem; o azul, a única cor fria, saiu */
+.sv-estado.sv-st-andamento { color: var(--text); }
 .sv-estado.sv-st-concluido { border-color: var(--green-border); color: var(--green); }
 .sv-estado.sv-st-encerrado { border-color: var(--red-border); color: var(--red); }
 .sv-estado.sv-st-alerta { border-color: var(--amber-border); color: var(--amber); }
 .sv-estado.sv-st-fim, .sv-estado.sv-st-neutro { color: var(--text3); }
-.light .sv-estado.sv-st-andamento { color: var(--blue); }
-.sv-prazo-atrasado { color: var(--red); }
+/* Prazo na lista: pequeno como a linha de baixo; vencido, na cor da urgência */
+.sv-prazo { font-size: var(--t-pequeno); font-weight: 600; color: var(--text2); white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
+.sv-prazo.atrasado { color: var(--urgente-texto); }
 
 /* ── Chamado (detalhe) ── */
 .regua-5 { --cols: 5; }
@@ -146,7 +147,6 @@ a.sv-item, button.sv-item, label.sv-item { cursor: pointer; }
 .decisao > .decisao-acoes { flex-wrap: wrap; padding: 0 0 var(--esp-250); }
 .decisao > .decisao-acoes + .decisao-acoes { padding-top: 0; }
 .decisao-acoes .btn-secondary, .decisao-acoes .btn-danger, .decisao-acoes a.btn-secondary { min-height: 44px; }
-.eq-acoes-sec > button { min-height: 36px; }
 
 .sv-fotos-grupo + .sv-fotos-grupo { margin-top: var(--esp-200); }
 .sv-fotos-rot { display: block; margin-bottom: var(--esp-075); font-size: var(--t-legenda); font-weight: 600; color: var(--text3); }
@@ -199,7 +199,9 @@ a.sv-item, button.sv-item, label.sv-item { cursor: pointer; }
 .sv-reg-txt strong, .sv-reg-o-que strong { color: var(--text); font-weight: 600; }
 
 /* Janelas */
-.sv-seg { margin-bottom: var(--esp-200); }
+.view-toggle.sv-seg { display: flex; order: 0; width: 100%; margin-bottom: var(--esp-200); }
+/* Antes / Depois: palavras, não ícones; as duas metades do mesmo tamanho */
+.view-toggle.sv-seg > button { flex: 1 1 0; width: auto; min-height: 40px; padding: 0 var(--esp-150); font-size: var(--t-corpo); font-weight: 600; }
 .sv-motivos { margin-bottom: var(--esp-200); }
 .sv-btn-foto { display: inline-flex; align-items: center; justify-content: center; gap: var(--esp-100); cursor: pointer; }
 .sv-foto-campo { display: flex; align-items: center; flex-wrap: wrap; gap: var(--esp-150); }
@@ -322,16 +324,18 @@ html .btn-link { min-height: 0; }
 /* ── Equipamentos ── */
 .eq-filtros { display: flex; gap: var(--esp-100); }
 .eq-filtros select { min-height: 36px; max-width: 220px; }
+/* Código do aparelho na mesma voz do PRX- e do CH- (estética 08/12): o mono
+   fica para CNPJ e atalhos */
 .eq-etiqueta {
-  font-family: var(--mono);
+  font-family: var(--display);
   font-size: var(--t-legenda);
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums lining-nums;
   white-space: nowrap;
 }
 .sv-item:has(> .eq-etiqueta) { grid-template-columns: 76px minmax(0, 1fr) auto auto; grid-template-areas: "etq tit dir seta" "etq sub dir seta"; }
-.sv-item > .eq-etiqueta { grid-area: etq; align-self: center; color: var(--text2); }
+.sv-item > .eq-etiqueta { grid-area: etq; align-self: center; letter-spacing: 0.04em; color: var(--text2); }   /* na coluna estreita, menos espaço entre as letras */
 .detalhe-num.eq-etiqueta { font-size: var(--t-corpo); }
 .eq-numeros { margin-top: var(--esp-300); }
 .eq-matriz-moldura { overflow-x: auto; border-radius: var(--radius-card); }
@@ -367,16 +371,30 @@ html .btn-link { min-height: 0; }
 /* ── Usuários: os módulos de cada pessoa ── */
 .usr-modulos { display: block; margin-top: var(--esp-025); font-size: var(--t-pequeno); color: var(--text3); }
 
+/* Botão com rótulo, sem ícone (regra dele): o ícone só aparece quando o
+   rótulo some, no celular (estética 08/12) */
+@media (min-width: 641px) {
+  :is(.btn-primary, .btn-secondary, .btn-ghost):has(> .so-largo) > svg { display: none; }
+}
+
 /* ── Celular ── */
 @media (max-width: 640px) {
   .so-largo { display: none; }
   .eq-filtros { flex-wrap: wrap; }
   .eq-filtros select { flex: 1 1 140px; max-width: none; }
-  .cf-filtros .form-group { min-width: 0; flex: 1 1 140px; }
+  .cf-filtros .form-group { min-width: 0; flex: 1 1 100%; }
+  /* Extra do chamado: o título na largura toda, o valor e o selo embaixo */
+  .sv-extras > li > div:first-child { flex-basis: 100%; }
+  /* Painel da prestadora em duas colunas: o último número, sozinho, ocupa a linha */
+  .pr-painel > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  /* Equipamentos: com "Limites de troca" ao lado, o título era cortado
+     ("Equipamento") e o resumo quebrava; os botões descem para uma linha própria */
+  .pedidos-head-top:has(> .eq-head-acoes > #eq-limites) { flex-wrap: wrap; }
+  .pedidos-head-top:has(> .eq-head-acoes > #eq-limites) > .eq-head-acoes { flex: 1 0 100%; }
   .sv-item:has(> .eq-etiqueta) { grid-template-columns: 64px minmax(0, 1fr) auto; grid-template-areas: "etq tit seta" "etq sub seta" "etq dir seta"; }
   .sv-item:has(> .eq-etiqueta) .sv-item-dir:empty { display: none; }
   .sv-item-dir { justify-content: flex-start; }
-  .sv-item:not(:has(> .eq-etiqueta)):has(.sv-item-dir:not(:empty)) { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "tit seta" "sub seta" "dir seta"; }
+  .sv-item:not(.al-item):not(:has(> .eq-etiqueta)):has(.sv-item-dir:not(:empty)) { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "tit seta" "sub seta" "dir seta"; }
   .ct-item, .sv-item.ct-item:has(> .eq-etiqueta) { grid-template-columns: auto 64px minmax(0, 1fr); }
   .cf-numero dd { font-size: var(--t-titulo-2); }
   .decisao > .decisao-acoes > * { flex: 1 1 auto; }
@@ -384,33 +402,34 @@ html .btn-link { min-height: 0; }
 
 /* ── Celular e tablet (a faixa da barra de baixo, css/themes.css) ── */
 @media (max-width: 1023px), (max-width: 1279px) and (pointer: coarse) {
+  /* Almoxarifado no tablet: a empresa desce para a linha das abas, na largura
+     toda, como no celular (sozinha acima da busca, parecia solta) */
+  .al-controles .al-empresa { order: 9; flex: 1 1 100%; max-width: none; margin-left: 0; }
   /* Chamado e ficha do aparelho: o próximo passo logo abaixo do título, como
      no pedido (.ord-decisao); os dados antes do registro, que fecha a tela */
   .sv-chamado .detalhe-main > * { order: 1; }
   .sv-chamado .detalhe-aside > :not(.ord-decisao) { order: 2; }
   .sv-chamado .detalhe-main > :last-child { order: 3; }
   /* A barra fixa leva só as ações do passo, com a margem da barra do pedido;
-     as secundárias do aparelho ficam no painel, no fluxo da tela */
-  .decisao > .decisao-acoes:not(.eq-acoes-sec) { padding: var(--esp-100) var(--esp-200); }
-  .decisao > .eq-acoes-sec {
-    position: static;
-    padding: 0 0 var(--esp-250);
-    background: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    border-top: 0;
-  }
-  .decisao > .eq-acoes-sec > button { flex: 1 1 auto; min-height: 44px; }
+     as outras ficam no "⋯" do alto (js/menu-acoes.js) */
+  .decisao > .decisao-acoes { padding: var(--esp-100) var(--esp-200); }
   /* Busca na linha toda e os filtros rápidos embaixo: sem os botões de
      Filtros e quadro/lista do pedido, as cápsulas cabiam ao lado e espremiam
      a busca */
   .sv-controles .pedidos-busca { flex: 1 1 100%; }
+  /* Com o botão da folha "Filtros" à vista, a busca divide a linha com ele */
+  .sv-controles:has(> .btn-filtros-folha:not([hidden])) .pedidos-busca { flex: 1 1 0; min-width: 0; }
   .sv-controles .eq-filtros { order: 2; flex: 1 1 100%; }
   .eq-filtros select { min-height: 44px; }
   /* Lista de aparelhos: Etiquetas e Limites seguem no alto (o "+" da barra
      de baixo faz o "Novo") */
   .pedidos-head-acoes.eq-head-acoes { display: flex; }
   .eq-head-acoes #eq-novo { display: none; }
+  /* Almoxarifado: Mais e Entrada seguem no alto (o "+" faz a Retirada);
+     sem isso, no celular não havia contagem, novo item nem repor ponto */
+  .pedidos-head-acoes.al-head-acoes { display: flex; }
+  .al-head-acoes #al-retirada { display: none; }
+  .al-head-acoes > button { min-height: 44px; }
   .eq-head-acoes > button { min-height: 44px; }
   /* Placa lida: o chamado em cima e o botão embaixo, na largura toda (lado a
      lado, o título e a situação eram cortados) */
@@ -460,4 +479,361 @@ html .btn-link { min-height: 0; }
   .selo-presenca, .presenca-disco, .presenca-borda, .presenca-anel, .presenca-rotulo, .presenca-hora, .presenca-traco { animation: none; }
   .presenca-onda { display: none; }
   .selo-presenca.saindo { animation: none; opacity: 0; }
+}
+
+/* ══ Almoxarifado (04/12/2026) ═══════════════════════════════════
+   A tela responde "o que está acabando?": quatro números da situação no
+   alto (que também filtram), os itens em ordem de urgência com o saldo e a
+   barra de quanto ainda duram (o traço é o prazo da compra), os movimentos
+   e para onde vai o material. Urgência em contorno e texto (como o Urgente),
+   nunca em ponto com rótulo cinza. Só tokens. */
+.al-controles .al-empresa { max-width: 240px; margin-left: auto; }
+
+/* Os quatro números da situação: Acabou, Comprar já, Comprar logo, Em dia */
+.al-niveis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* O indicador do app (estética 08/12): numeral sobre fio de tinta, sem
+     caixa, como as colunas do quadro e os Relatórios */
+  gap: var(--esp-300);
+  margin: var(--esp-300) 0;
+}
+.al-niveis[hidden] { display: none; }
+.al-nivel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--esp-075);
+  min-width: 0;
+  padding: var(--esp-150) 0 var(--esp-050);
+  border: 0;
+  border-top: 2px solid var(--tinta);
+  border-radius: 0;   /* fio reto: o canto do botão curvava as pontas */
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+@media (hover: hover) { .al-nivel:hover .al-nivel-rot { color: var(--text); } }
+.al-nivel:focus-visible { outline: 2px solid var(--foco); outline-offset: -2px; }
+.al-nivel-n {
+  font-family: var(--display);
+  font-size: var(--t-display-m);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.al-nivel-rot { font-size: var(--t-legenda); font-weight: 600; line-height: 1.25; color: var(--text2); }
+/* A cor fica só no número (Acabou e Comprar já): com mais uma faixa colorida
+   em cada cartão, eram cinco barras de cor na primeira tela */
+.al-nv-acabou .al-nivel-n { color: var(--red); }
+.al-nv-ja .al-nivel-n { color: var(--amber); }
+.al-nivel.zero:not([aria-pressed="true"]) .al-nivel-n { color: var(--text3); }
+/* Filtro ligado: o fio e o rótulo em bronze, sem inverter o bloco */
+.al-nivel[aria-pressed="true"] { border-top-color: var(--gold); }
+.al-nivel[aria-pressed="true"] .al-nivel-rot { color: var(--gold); }
+
+/* A faixa de comprar: o que acabou ou acaba antes de a compra chegar */
+.al-comprar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--esp-150);
+  padding: var(--esp-150) var(--esp-200);
+  background: var(--card);
+  border-top: 2px solid var(--amber);
+  border-radius: var(--radius-card);
+}
+.light .al-comprar { box-shadow: var(--shadow-sm); }
+.al-comprar-txt { margin: 0; font-size: var(--t-corpo); font-weight: 600; color: var(--text); }
+.al-vazio-acoes { display: flex; flex-wrap: wrap; gap: var(--esp-100); }
+
+/* A linha do item: ícone da categoria, nome, quanto dura, saldo e situação */
+.sv-item.al-item {
+  grid-template-columns: 36px minmax(0, 1fr) auto auto auto;
+  grid-template-areas: "ico tit saldo dir seta" "ico sub saldo dir seta" "ico cob saldo dir seta";
+}
+.al-ico {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: var(--card3);
+  color: var(--text2);
+}
+.al-item > .al-ico { grid-area: ico; align-self: center; }
+.al-acabou > .al-ico { color: var(--red); background: var(--red-dim); }
+.al-cob {
+  grid-area: cob;
+  position: relative;
+  display: block;
+  max-width: 240px;
+  height: 4px;
+  margin-top: var(--esp-050);
+  border-radius: var(--radius-pill);
+  background: var(--card3);
+}
+.al-cob-cheia { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: var(--radius-pill); background: var(--green); }
+.al-ja .al-cob-cheia { background: var(--amber); }
+.al-logo .al-cob-cheia { background: var(--gold); }
+.al-saldo { grid-area: saldo; display: flex; align-items: baseline; gap: var(--esp-050); justify-self: end; white-space: nowrap; }
+.al-saldo-n { font-family: var(--display); font-size: var(--t-titulo-2); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums lining-nums; }
+.al-saldo-un { font-size: var(--t-pequeno); font-weight: 600; color: var(--text3); }
+.al-acabou .al-saldo-n { color: var(--red); }
+.al-inativo { opacity: 0.62; }
+.al-selo { white-space: nowrap; }
+
+/* Movimentos: o sinal na cor do que entrou, o tempo à direita */
+.al-mov {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  grid-template-areas: "ico tit q" "ico sub quando";
+  align-items: center;
+  column-gap: var(--esp-150);
+  row-gap: var(--esp-025);
+  min-height: 56px;
+  padding: var(--esp-150) var(--esp-200);
+  background: var(--card);
+}
+.al-mov-ico { grid-area: ico; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-sm); background: var(--card3); color: var(--text2); }
+.al-mov-entrada .al-mov-ico, .al-mov-inicial .al-mov-ico, .al-mov-devolucao .al-mov-ico { color: var(--green); background: var(--green-dim); }
+.al-mov-estorno .al-mov-ico { color: var(--amber); background: var(--amber-dim); }
+.al-mov-tit { grid-area: tit; min-width: 0; font-size: var(--t-lista); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.al-mov-tit a { color: inherit; text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
+/* A linha inteira abre a ficha do item (o nome sozinho era um alvo de 22 px) */
+.al-mov:has(.al-mov-tit a) { position: relative; }
+.al-mov-tit a::after { content: ''; position: absolute; inset: 0; }
+@media (hover: hover) { .al-mov:has(.al-mov-tit a):hover { background: var(--card3); } }
+.al-mov-sub { grid-area: sub; min-width: 0; font-size: var(--t-legenda); line-height: 1.4; color: var(--text3); overflow-wrap: anywhere; }
+.al-mov-q { grid-area: q; justify-self: end; font-family: var(--display); font-size: var(--t-titulo-3); font-weight: 700; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+.al-mov-q.mais { color: var(--green); }
+.al-mov-quando { grid-area: quando; justify-self: end; font-size: var(--t-pequeno); color: var(--text3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.al-estornado .al-mov-tit > :not(.sv-estado), .al-estornado .al-mov-q { text-decoration: line-through; color: var(--text3); }
+.al-mov-casa { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; background: var(--card); }
+.al-estornar { width: 44px; height: 44px; margin-right: var(--esp-100); color: var(--text3); }
+span.al-estornar { display: block; }
+@media (hover: hover) { .al-estornar:hover { color: var(--text); } }
+.al-mais-movs { display: flex; justify-content: center; margin-top: var(--esp-150); }
+
+/* Para onde vai: setores e pessoas, com a barra proporcional */
+.al-nota-vista { margin: 0 0 var(--esp-100); font-size: var(--t-corpo); line-height: 1.55; color: var(--text2); }
+.al-setor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "nome num" "barra barra" "itens itens";
+  row-gap: var(--esp-075);
+  column-gap: var(--esp-150);
+  padding: var(--esp-150) var(--esp-200);
+  background: var(--card);
+}
+.al-setor-nome { grid-area: nome; min-width: 0; font-size: var(--t-lista); font-weight: 600; overflow-wrap: anywhere; }
+.al-setor-num { grid-area: num; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.al-setor-barra { grid-area: barra; position: relative; height: 6px; border-radius: var(--radius-pill); background: var(--card3); }
+.al-setor-barra > span { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: var(--radius-pill); background: var(--tinta); }
+.al-setor-itens { grid-area: itens; font-size: var(--t-legenda); color: var(--text3); }
+.al-setor-itens:empty { display: none; }
+.al-setor.al-pessoa { grid-template-areas: "nome num"; }
+
+/* Ficha do item: números, régua de quanto dura e consumo por mês */
+.al-numeros .al-num-un { margin-left: var(--esp-050); font-family: var(--font); font-size: var(--t-legenda); font-weight: 600; color: var(--text3); }
+.al-regua { padding: var(--esp-200); background: var(--card); border-radius: var(--radius-card); }
+.light .al-regua, .light .al-meses { box-shadow: var(--shadow-sm); }
+.al-regua-trilho { position: relative; height: 10px; margin: var(--esp-050) 0 var(--esp-100); border-radius: var(--radius-pill); background: var(--card3); }
+.al-regua-cheia { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: var(--radius-pill); background: var(--green); transition: width var(--transition); }
+.al-regua.al-ja .al-regua-cheia { background: var(--amber); }
+.al-regua.al-logo .al-regua-cheia { background: var(--gold); }
+.al-regua-marca { position: absolute; top: calc(var(--esp-075) * -1); bottom: calc(var(--esp-075) * -1); width: 2px; background: var(--tinta); }
+.al-regua-legenda { display: flex; justify-content: space-between; gap: var(--esp-100); margin-bottom: var(--esp-100); font-size: var(--t-pequeno); color: var(--text3); font-variant-numeric: tabular-nums; }
+.al-regua-meio { color: var(--text); font-weight: 600; text-align: center; }
+.al-meses {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--esp-100);
+  height: 176px;
+  padding: var(--esp-200);
+  background: var(--card);
+  border-radius: var(--radius-card);
+}
+.al-mes { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: var(--esp-050); min-width: 0; height: 100%; }
+.al-mes-barra { display: flex; align-items: flex-end; justify-content: center; flex: 1; width: 100%; }
+.al-mes-barra > span { display: block; width: 100%; max-width: 40px; height: 0; min-height: 2px; border-radius: var(--radius-sm) var(--radius-sm) 0 0; background: var(--tinta); }
+.al-mes.atual .al-mes-barra > span { opacity: 0.5; }
+.al-mes-n { min-height: 1.3em; font-size: var(--t-pequeno); font-weight: 600; color: var(--text2); font-variant-numeric: tabular-nums; }
+.al-mes-nome { font-size: var(--t-pequeno); color: var(--text3); }
+
+/* ── As janelas ── */
+/* Janelas dos módulos: um respiro só entre os blocos (campos, linhas, avisos);
+   a dica fica colada ao campo de que fala */
+.sv-modal .modal-body { display: flex; flex-direction: column; gap: var(--esp-200); }
+.sv-modal .modal-body > :is(.form-group, .np-linhas, .sv-seg, .sv-motivos) { margin: 0; }
+.sv-modal .modal-body > .np-dica { margin-top: calc(var(--esp-150) * -1); }
+.sv-modal .modal-body > .np-dica:empty { display: none; }
+.al-folha .modal-body { display: flex; flex-direction: column; gap: var(--esp-150); }
+.al-folha .np-linhas, .al-folha .form-group { margin: 0; }
+.al-busca-folha { margin: 0; }
+.al-dica-res { margin: 0; font-size: var(--t-legenda); color: var(--text3); }
+.al-dica-res:empty { display: none; }
+.al-resultados { display: flex; flex-direction: column; background: var(--card2); border-radius: var(--radius-card); overflow: hidden; }
+.al-resultados:empty { display: none; }
+.al-res {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--esp-150);
+  min-height: 48px;
+  padding: var(--esp-100) var(--esp-150);
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.al-res + .al-res { border-top: 1px solid var(--line); }
+@media (hover: hover) { .al-res:hover { background: var(--card3); } }
+.al-res:focus-visible { outline: 2px solid var(--foco); outline-offset: -2px; }
+.al-res .al-ico { width: 32px; height: 32px; }
+.al-res-nome { min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.al-res-saldo { font-size: var(--t-legenda); color: var(--text3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.al-res > svg:last-child { color: var(--text3); }
+.al-nada-res { margin: 0; padding: var(--esp-150); font-size: var(--t-corpo); color: var(--text3); }
+.al-linhas { display: flex; flex-direction: column; gap: var(--esp-100); }
+.al-linhas:empty { display: none; }
+.al-linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: "nome passo tirar" "extra extra extra" "aviso aviso aviso";
+  align-items: center;
+  column-gap: var(--esp-100);
+  row-gap: var(--esp-075);
+  padding: var(--esp-150);
+  background: var(--card2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-card);
+}
+.al-linha.passou { border-color: var(--red-border); }
+.al-linha-nome { display: flex; flex-direction: column; gap: var(--esp-025); min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.al-linha > .al-linha-nome, .al-ct-linha > .al-linha-nome { grid-area: nome; }
+.al-linha-nome small { font-size: var(--t-legenda); font-weight: 400; color: var(--text3); }
+.al-passo { grid-area: passo; display: inline-flex; align-items: center; gap: var(--esp-050); }
+.al-passo .btn-icon { width: 44px; height: 44px; }
+.al-passo .al-q { width: 72px; text-align: center; font-variant-numeric: tabular-nums; }
+.al-tirar { grid-area: tirar; }
+.al-linha-extra { grid-area: extra; display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-100); }
+.al-linha-extra .al-valor { flex: 1 1 160px; min-width: 0; }
+.al-linha-aviso { grid-area: aviso; font-size: var(--t-legenda); font-weight: 600; color: var(--red); }
+.al-linha-aviso:empty { display: none; }
+.al-sem-ligacao { margin: 0; padding: var(--esp-150); background: var(--amber-dim); border-radius: var(--radius-card); font-size: var(--t-corpo); line-height: 1.5; color: var(--text); }
+.al-novo-ponto { align-self: flex-start; }
+
+/* Reposição do ponto de apoio e contagem: o que se contou ao lado do que há */
+.al-repor { display: flex; flex-direction: column; gap: var(--esp-100); }
+/* Contagem: uma lista agrupada com divisórias, como as outras listas (não
+   cartões soltos) */
+.al-contagem { display: flex; flex-direction: column; background: var(--card2); border-radius: var(--radius-card); overflow: hidden; }
+.al-contagem:empty { display: none; }
+.al-contagem > .al-ct-linha + .al-ct-linha { border-top: 1px solid var(--line); }
+.al-repor-linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: "nome nome" "sobrou levar" "res res";
+  gap: var(--esp-100);
+  padding: var(--esp-150);
+  background: var(--card2);
+  border-radius: var(--radius-card);
+}
+.al-repor-linha > .al-linha-nome { grid-area: nome; }
+.al-repor-campo { display: flex; flex-direction: column; gap: var(--esp-050); min-width: 0; font-size: var(--t-legenda); font-weight: 600; color: var(--text2); }
+.al-repor-campo:first-of-type { grid-area: sobrou; }
+.al-repor-campo + .al-repor-campo { grid-area: levar; }
+.al-repor-res { grid-area: res; font-size: var(--t-legenda); color: var(--text2); }
+.al-repor-res:empty { display: none; }
+.al-ct-linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px 56px;
+  grid-template-areas: "nome q dif";
+  align-items: center;
+  gap: var(--esp-100);
+  min-height: 56px;
+  padding: var(--esp-100) var(--esp-150) var(--esp-100) var(--esp-200);
+}
+.al-ct-q { grid-area: q; text-align: center; font-variant-numeric: tabular-nums; }
+.al-ct-dif { grid-area: dif; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.al-ct-dif.mais { color: var(--green); }
+.al-ct-dif.menos { color: var(--red); }
+.al-ct-dif.igual { font-weight: 600; color: var(--text3); }
+
+/* Cadastro: as categorias em botões com o ícone */
+.al-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--esp-075); }
+.al-cat {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-100);
+  min-height: 44px;
+  padding: var(--esp-075) var(--esp-150);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-btn);
+  background: var(--card2);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--t-corpo);
+  text-align: left;
+  justify-content: flex-start;
+  white-space: normal;
+  cursor: pointer;
+}
+.al-cat svg { flex-shrink: 0; color: var(--text2); }
+.al-cat > span { min-width: 0; line-height: 1.25; overflow-wrap: anywhere; }
+@media (hover: hover) { .al-cat:hover { background: var(--card3); } }
+.al-cat:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+.al-cat[aria-checked="true"], .al-cat[aria-checked="true"]:hover { background: var(--text); border-color: var(--text); color: var(--bg); }
+.al-cat[aria-checked="true"] svg { color: var(--bg); }
+.al-mais-campos > summary { display: flex; align-items: center; min-height: 44px; padding: 0; font-size: var(--t-corpo); font-weight: 600; color: var(--text2); cursor: pointer; }
+.al-mais-campos[open] > summary { margin-bottom: var(--esp-100); }
+.al-it-ativo { margin: 0; }
+.al-previa { display: flex; flex-direction: column; gap: var(--esp-100); }
+.al-previa-lista { display: flex; flex-direction: column; max-height: 280px; margin: 0; padding: 0; overflow-y: auto; list-style: none; background: var(--card2); border-radius: var(--radius-card); }
+.al-previa-lista > li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; grid-template-areas: "ico nome cat" "ico dado cat"; align-items: center; column-gap: var(--esp-100); padding: var(--esp-100) var(--esp-150); }
+.al-previa-lista > li + li { border-top: 1px solid var(--line); }
+.al-previa-lista .al-ico { grid-area: ico; width: 28px; height: 28px; }
+.al-previa-nome { grid-area: nome; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.al-previa-dado { grid-area: dado; font-size: var(--t-legenda); color: var(--text3); }
+.al-previa-cat { grid-area: cat; font-size: var(--t-pequeno); color: var(--text2); }
+.al-previa-aviso { margin: 0; font-size: var(--t-legenda); line-height: 1.5; color: var(--text2); }
+.al-previa-aviso.erro { color: var(--red); }
+.al-estorno-resumo { padding: var(--esp-150); background: var(--card2); border-radius: var(--radius-card); }
+.al-estorno-linha { margin: 0; font-size: var(--t-corpo); line-height: 1.5; color: var(--text2); }
+.al-estorno-linha strong { color: var(--text); }
+
+/* Celular: os números em duas linhas; a situação desce para baixo do saldo */
+@media (max-width: 600px) {
+  /* Os quatro numa faixa só: a lista sobe ~200 px */
+  .al-niveis { gap: var(--esp-150); margin: var(--esp-200) 0; }
+  .al-nivel { padding-top: var(--esp-100); }
+  .al-nivel-n { font-size: var(--t-titulo-2); }
+  .al-nivel-rot { font-size: var(--t-pequeno); }
+  .sv-item.al-item {
+    grid-template-columns: 36px minmax(0, 1fr) auto auto;
+    grid-template-areas: "ico tit saldo seta" "ico sub sub seta" "ico cob dir seta";
+  }
+  /* Retirada e entrada: o nome na largura toda, o − 1 + embaixo (lado a lado,
+     o nome quebrava em três linhas) */
+  .al-linha { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "nome tirar" "passo passo" "extra extra" "aviso aviso"; }
+  .al-linha > .al-passo { justify-self: start; }
+  /* Categorias em duas colunas que encolhem (em 360 px e em inglês o texto saía do botão) */
+  .al-cats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .al-item .sv-item-dir { justify-self: end; justify-content: flex-end; }
+  .al-controles .al-empresa { order: 9; flex: 1 1 100%; max-width: none; margin-left: 0; }
+  /* Contagem no celular: o campo cabe o "Contado" inteiro e a diferença vai
+     para baixo do nome (sem coluna vazia à direita enquanto não se digita) */
+  .al-ct-linha { grid-template-columns: minmax(0, 1fr) 112px; grid-template-areas: "nome q" "dif q"; row-gap: 0; }
+  .al-ct-dif { text-align: left; }
+  .al-ct-dif:empty { display: none; }
+  .al-meses { height: 156px; gap: var(--esp-075); padding: var(--esp-150); }
 }

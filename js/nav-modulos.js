@@ -4,9 +4,9 @@
 // js/barra-baixo.js
 import { t } from './constants.js'
 import { esc } from './utils.js'
-import { papelCompras, papelServicos, papelEquip, cuidaDasUnidades, adminDaPrestadora } from './modulos.js'
+import { papelCompras, papelServicos, papelEquip, papelAlmox, cuidaDasUnidades, adminDaPrestadora } from './modulos.js'
 
-export const ROTULO_MODULO = { compras: 'modCompras', servicos: 'modServicos', equipamentos: 'modEquipamentos' }
+export const ROTULO_MODULO = { compras: 'modCompras', servicos: 'modServicos', equipamentos: 'modEquipamentos', almoxarifado: 'modAlmoxarifado' }
 
 // Os grupos da lateral, um por módulo que a pessoa tem (acesso por módulo,
 // js/modulos.js), separados só pela linha; a administração por último. Quem
@@ -33,6 +33,11 @@ export function gruposDaLateral(usuario, pode, item) {
     partes.push(['equipamentos', t('modEquipamentos'), `
       ${item('equipamentos', 'equipamentos', t('modEquipamentos'))}
       ${['responsavel', 'gestor'].includes(pe) ? item('contagem', 'contagem', t('eqContagem')) : ''}`])
+  }
+  // Almoxarifado: a contagem ao lado é a do que acabou ou é para comprar já
+  if (papelAlmox(usuario)) {
+    partes.push(['almoxarifado', t('modAlmoxarifado'), `
+      ${item('almoxarifado', 'almoxarifado', t('modAlmoxarifado'))}`])
   }
   if (pode.config || cuidaDasUnidades(usuario)) {
     partes.push(['cadastros', t('navAdministracao'), `

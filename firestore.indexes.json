@@ -147,6 +147,14 @@
         { "fieldPath": "lida",     "order": "ASCENDING" },
         { "fieldPath": "criadaEm", "order": "DESCENDING" }
       ]
+    },
+    {
+      "collectionGroup": "movs",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "itemId", "order": "ASCENDING" },
+        { "fieldPath": "em", "order": "DESCENDING" }
+      ]
     }
   ],
   "fieldOverrides": []

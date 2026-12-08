@@ -20,6 +20,7 @@ import {
   rotuloTipo, rotuloSituacao, limitesDaEmpresa,
 } from './equipamentos.js'
 import { rotuloDoStatus } from './servicos.js'
+import { menuAcoesHTML, ligarMenuAcoes } from './menu-acoes.js'
 
 const F = { id: null, e: null, base: null, historico: [], chamados: [] }
 const _data = iso => (iso ? String(iso).slice(0, 10).split('-').reverse().join('/') : '')
@@ -89,10 +90,11 @@ function _desenhar() {
     <div class="detalhe-layout">
       <div class="detalhe-head-linha">
         <nav class="detalhe-trilha" aria-label="${t('dtTrilhaAria')}">
-          <a class="detalhe-voltar" ${voltar}>${icone('setaEsq', 20)}<span>${t('modEquipamentos')}</span></a>
+          <a class="detalhe-voltar" ${voltar}>${icone('setaEsq', 20)}<span><span class="nome-largo">${t('modEquipamentos')}</span><span class="nome-curto">${t('modEquipamentosBarra')}</span></span></a>
         </nav>
         <span class="detalhe-num eq-etiqueta" aria-current="page">${esc(e.etiqueta)}</span>
         ${e.status !== ST_EQUIP.USO ? `<span class="sv-estado ${e.status === ST_EQUIP.CONSERTO ? 'sv-st-espera' : e.status === ST_EQUIP.BAIXADO ? 'sv-st-fim' : 'sv-st-neutro'}">${esc(rotuloSituacao(e.status))}</span>` : ''}
+        ${menuAcoesHTML(_maisAcoes(e, av, mexe, papel, baixado))}
       </div>
       <header class="detalhe-head">
         <h1 class="detalhe-titulo">${esc(e.descricao)}</h1>
@@ -114,6 +116,22 @@ function _desenhar() {
   r.querySelectorAll('[data-pct]').forEach(el => el.style.setProperty('width', `${el.dataset.pct}%`))
   r.querySelectorAll('[data-esq]').forEach(el => el.style.setProperty('left', `${el.dataset.esq}%`))
   r.querySelectorAll('[data-acao]').forEach(b => b.addEventListener('click', () => _acao(b.dataset.acao)))
+  ligarMenuAcoes()
+}
+
+// O "⋯" da ficha: o que não cabe no cartão de decisão (que fica com duas ações)
+function _maisAcoes(e, av, mexe, papel, baixado) {
+  const emUso = mexe && !baixado && e.status !== ST_EQUIP.CONSERTO
+  const trocaDoGestor = emUso && av.trocar && papel === 'gestor'
+  const ps = papelServicos(sessao.usuario)
+  return [
+    emUso && { acao: 'mover', rotulo: t('eqMover'), icone: 'local' },
+    emUso && trocaDoGestor && { acao: 'custo', rotulo: t('eqRegistrarCusto'), icone: 'moeda' },
+    ps && ps !== 'prestador' && !baixado && { acao: 'chamado', rotulo: t('eqAbrirChamado'), icone: 'servicos' },
+    mexe && { acao: 'editar', rotulo: t('eqEditar'), icone: 'editar' },
+    { acao: 'etiqueta', rotulo: t('eqEtiqueta'), icone: 'qr' },
+    emUso && !trocaDoGestor && papel === 'gestor' && { acao: 'baixa', rotulo: t('eqDarBaixa'), icone: 'x', perigo: true },
+  ].filter(Boolean)
 }
 
 // O cartão de decisão: o que este aparelho pede agora, e os botões
@@ -148,14 +166,9 @@ function _situacao(e, av, mexe, papel, baixado) {
     : e.status === ST_EQUIP.CONSERTO
       ? [b('mover', t('eqMover')), b('volta', t('eqVoltouConserto'), 'btn-primary')]
       : trocaDoGestor
-        ? [b('conserto', t('eqEnviarConserto')), b('baixa', t('eqDarBaixa'), 'btn-primary')]
+        // Dar baixa é destrutivo: vermelho, nunca o botão principal do passo
+        ? [b('baixa', t('eqDarBaixa'), 'btn-danger'), b('conserto', t('eqEnviarConserto'), 'btn-primary')]
         : [b('custo', t('eqRegistrarCusto')), b('conserto', t('eqEnviarConserto'), 'btn-primary')]
-  const extras = [
-    ...(emUso ? [b('mover', t('eqMover')), ...(trocaDoGestor ? [b('custo', t('eqRegistrarCusto'))] : papel === 'gestor' ? [b('baixa', t('eqDarBaixa'))] : [])] : []),
-    papelServicos(sessao.usuario) && !['prestador'].includes(papelServicos(sessao.usuario)) && !baixado ? b('chamado', t('eqAbrirChamado')) : '',
-    mexe ? b('editar', t('eqEditar')) : '',
-    b('etiqueta', t('eqEtiqueta')),
-  ].filter(Boolean)
   return `
     <section class="decisao tom-${tom}">
       <div class="decisao-topo"><div class="decisao-texto">
@@ -164,7 +177,6 @@ function _situacao(e, av, mexe, papel, baixado) {
         ${texto ? `<p class="decisao-desc">${esc(texto)}</p>` : ''}
       </div></div>
       ${botoes.length ? `<div class="decisao-acoes">${botoes.join('')}</div>` : ''}
-      <div class="decisao-acoes eq-acoes-sec">${extras.join('')}</div>
     </section>`
 }
 

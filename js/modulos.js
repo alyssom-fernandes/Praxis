@@ -1,16 +1,18 @@
-// Acesso por módulo (27/11/2026). O Praxis tem três módulos: Compras, Serviços
-// e Equipamentos, e cada pessoa tem um papel em cada um, ou nenhum.
+// Acesso por módulo (27/11/2026). O Praxis tem quatro módulos: Compras,
+// Serviços, Equipamentos e Almoxarifado (04/12/2026), e cada pessoa tem um
+// papel em cada um, ou nenhum.
 //   - `perfil` continua sendo o papel em Compras (supremo, gestor, aprovador,
 //     comprador, financeiro, solicitante), com dois valores a mais: 'nenhum'
 //     (pessoa da empresa sem Compras) e 'prestador' (técnico ou conta de uma
 //     empresa prestadora, de fora: só Serviços, só os chamados da prestadora).
 //   - `servicos`: 'solicitante' | 'financeiro' | 'gestor' (ou ausente)
 //   - `equipamentos`: 'consulta' | 'responsavel' | 'gestor' (ou ausente)
+//   - `almoxarifado`: 'consulta' | 'almoxarife' | 'gestor' (ou ausente)
 // O supremo tem todos os módulos, no papel mais alto. As regras do Firestore
-// conferem o mesmo (firestore.rules: papelServicos, papelEquip). Sem Firebase
+// conferem o mesmo (firestore.rules: acesso()). Sem Firebase
 // nem DOM: testado em tests/unidade.test.mjs.
 
-export const MODULOS = { COMPRAS: 'compras', SERVICOS: 'servicos', EQUIPAMENTOS: 'equipamentos' }
+export const MODULOS = { COMPRAS: 'compras', SERVICOS: 'servicos', EQUIPAMENTOS: 'equipamentos', ALMOXARIFADO: 'almoxarifado' }
 
 export const PERFIL_NENHUM = 'nenhum'
 export const PERFIL_PRESTADOR = 'prestador'
@@ -18,6 +20,7 @@ export const PERFIS_COMPRAS = ['supremo', 'gestor', 'aprovador', 'comprador', 'f
 
 export const PAPEIS_SERVICOS = ['solicitante', 'financeiro', 'gestor']
 export const PAPEIS_EQUIP = ['consulta', 'responsavel', 'gestor']
+export const PAPEIS_ALMOX = ['consulta', 'almoxarife', 'gestor']
 export const PAPEL_PRESTADOR = 'prestador'
 
 const _ativo = u => !!u && u.ativo !== false
@@ -41,11 +44,20 @@ export function papelEquip(u) {
   if (u.perfil === PERFIL_PRESTADOR) return null
   return PAPEIS_EQUIP.includes(u.equipamentos) ? u.equipamentos : null
 }
+// Almoxarifado: quem registra entradas e retiradas é o almoxarife ou o gestor
+export function papelAlmox(u) {
+  if (!_ativo(u)) return null
+  if (u.perfil === 'supremo') return 'gestor'
+  if (u.perfil === PERFIL_PRESTADOR) return null
+  return PAPEIS_ALMOX.includes(u.almoxarifado) ? u.almoxarifado : null
+}
+export const mexeNoAlmox = u => ['almoxarife', 'gestor'].includes(papelAlmox(u))
 
 export function papelNoModulo(u, modulo) {
   return modulo === MODULOS.COMPRAS ? papelCompras(u)
     : modulo === MODULOS.SERVICOS ? papelServicos(u)
-      : modulo === MODULOS.EQUIPAMENTOS ? papelEquip(u) : null
+      : modulo === MODULOS.EQUIPAMENTOS ? papelEquip(u)
+        : modulo === MODULOS.ALMOXARIFADO ? papelAlmox(u) : null
 }
 
 // Os módulos a que a pessoa tem acesso, na ordem da navegação
@@ -59,6 +71,7 @@ export const TELAS_DO_MODULO = {
   [MODULOS.COMPRAS]: ['pedidos', 'detalhe', 'relatorios'],
   [MODULOS.SERVICOS]: ['servicos', 'chamado', 'qr', 'conferencia', 'prestadora'],
   [MODULOS.EQUIPAMENTOS]: ['equipamentos', 'equipamento', 'contagem'],
+  [MODULOS.ALMOXARIFADO]: ['almoxarifado', 'almox-item'],
 }
 export function moduloDaTela(tela) {
   return Object.keys(TELAS_DO_MODULO).find(m => TELAS_DO_MODULO[m].includes(tela)) || null
@@ -67,7 +80,8 @@ export function moduloDaTela(tela) {
 // A primeira tela depois de entrar: a do primeiro módulo da pessoa
 export function telaInicial(u) {
   const m = modulosDe(u)[0]
-  return m === MODULOS.SERVICOS ? 'servicos' : m === MODULOS.EQUIPAMENTOS ? 'equipamentos' : 'pedidos'
+  return m === MODULOS.SERVICOS ? 'servicos' : m === MODULOS.EQUIPAMENTOS ? 'equipamentos'
+    : m === MODULOS.ALMOXARIFADO ? 'almoxarifado' : 'pedidos'
 }
 
 // Quem administra (usuários, empresas, cadastros): o gestor e o supremo de

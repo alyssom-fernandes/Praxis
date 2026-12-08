@@ -213,7 +213,7 @@ export function _renderMeusPedidos(lista) {
   // Nos concluídos, "Comprar de novo" fica à vista, fora do cartão (o cartão
   // inteiro abre o pedido)
   const deNovo = p => [STATUS.ENTREGUE, STATUS.PAGO].includes(p.status)
-    ? `<div class="meus-item">${_renderKcard(p, { caminho: true })}<button type="button" class="btn-ghost btn-sm meus-de-novo" data-de-novo="${esc(p.id)}" aria-label="${esc(t('btnComprarDeNovoX', { titulo: p.titulo || '' }))}">${ICO.repetir(13)}<span>${t('btnComprarDeNovo')}</span></button></div>`
+    ? `<div class="meus-item">${_renderKcard(p, { caminho: true })}<button type="button" class="btn-ghost btn-sm meus-de-novo" data-de-novo="${esc(p.id)}" aria-label="${esc(t('btnComprarDeNovoX', { titulo: p.titulo || '' }))}">${t('btnComprarDeNovo')}</button></div>`
     : _renderKcard(p, { caminho: true })
   const grupo = (titulo, itens) => itens.length ? `
     <section class="meus-grupo" aria-label="${esc(titulo)}">
@@ -313,7 +313,7 @@ export function _renderEmptyState(tipo) {
   return estadoVazio({ ilus: 'coluna', nivel: 'h2',
     titulo: t('nenhumPedido'),
     texto: t('semPedidosSub'),
-    acao: `<button class="btn-secondary btn-sm" data-empty-novo>${ICO.mais(14)}${t('novoPedido')}</button>`,
+    acao: `<button class="btn-secondary btn-sm" data-empty-novo>${t('novoPedido')}</button>`,
   })
 }
 
@@ -386,8 +386,12 @@ export function _renderLista(lista, totalFiltrada, totalPaginas, inicio) {
       </div>
     </nav>` : ''
 
+  // No celular, "Selecionar" mostra as caixas, como no iPhone; "Cancelar"
+  // sai e desmarca (no computador, as caixas ficam sempre na tabela)
+  const selecionando = Q.modoSelecao || Q.selecionados.size > 0
   return `
-    <div class="pedidos-tabela-wrap${Q.selecionados.size ? ' com-selecao' : ''}">
+    <div class="lista-selecionar"><button type="button" class="btn-link" id="btn-modo-selecao" aria-pressed="${selecionando}">${selecionando ? t('btnCancelar') : t('selecionarCurto')}</button></div>
+    <div class="pedidos-tabela-wrap${Q.selecionados.size ? ' com-selecao' : ''}${selecionando ? ' modo-selecao' : ''}">
       <table class="table-card-mobile pedidos-tabela">
         <thead>
           <tr>
@@ -505,7 +509,7 @@ export function _preencherModalNovoPedido() {
   }
 }
 
-export function _preencherModalDuplicar(p, { deNovo = false } = {}) {
+export function _preencherModalDuplicar(p, { deNovo = false, origem = '' } = {}) {
   const empresa = document.getElementById('np-empresa')
   const obs     = document.getElementById('np-obs')
 
@@ -534,13 +538,21 @@ export function _preencherModalDuplicar(p, { deNovo = false } = {}) {
   if (mais && (p.categoriaId || p.centroCusto || p.cc || p.descricao)) mais.open = true
 
   const h2 = document.getElementById('np-h2')
-  if (h2) h2.textContent = t(deNovo ? 'btnComprarDeNovo' : 'duplicarPedido')
   const sub = document.getElementById('np-sub')
+  const btn = document.getElementById('btn-abrir-pedido')
+  // A reposição montada pelo Almoxarifado: os itens que acabaram ou acabam
+  // antes de a compra chegar, com a quantidade sugerida
+  if (origem === 'almox') {
+    if (h2) h2.textContent = t('alPedirCompraTitulo')
+    if (sub) { sub.textContent = t('alPedirCompraSub'); sub.hidden = false }
+    if (btn) btn.textContent = t('btnAbrirPedido')
+    return
+  }
+  if (h2) h2.textContent = t(deNovo ? 'btnComprarDeNovo' : 'duplicarPedido')
   if (sub) {
     sub.innerHTML = `${t('duplicarBase')} ${p.numeroPedido ? `<span class="np-sub-num">${esc(p.numeroPedido)}</span> · ` : ''}${t('duplicarAjuste')}`
     sub.hidden = false
   }
-  const btn = document.getElementById('btn-abrir-pedido')
   if (btn) btn.textContent = t('btnCriarCopia')
 }
 

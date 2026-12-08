@@ -31,7 +31,7 @@ export async function renderPrestadoras() {
       ${renderTopbar('prestadora')}
       <main class="main-content cfg-pagina pr-pagina">
         ${cabecalho(souPrestadora ? t('svTecnicos') : t('svPrestadoras'), { resumoId: 'pr-resumo', resumo: resumoCarregando(souPrestadora ? 'prTecnicosDesc' : 'prDesc'),
-          acao: souPrestadora ? `<button class="btn-primary" id="pr-novo-tec">${icone('novo', 16)}${t('prNovoTecnico')}</button>` : '' })}
+          acao: souPrestadora ? `<button class="btn-primary" id="pr-novo-tec">${t('prNovoTecnico')}</button>` : '' })}
         <div id="pr-corpo" aria-busy="true"><div class="grupo-lista">${'<div class="sv-item is-esqueleto"><span class="skeleton skeleton-text"></span></div>'.repeat(3)}</div></div>
       </main>
       ${renderFooter()}
@@ -134,7 +134,7 @@ function _ficha(f) {
           <span class="sv-item-sub">${esc(s.tipo === 'periodico' ? tf('prCadaDias', { n: s.frequenciaDias, desde: (s.inicio || '').split('-').reverse().join('/') }) : (s.prazoHoras ? tf('prAtenderEm', { n: s.prazoHoras }) : t('prSemPrazo')))} · ${esc(unid(s.unidades))}</span>
           ${icone('editar', 14)}
         </button>`).join('')}</div>` : `<p class="sv-vazio">${t('prNenhumServico')}</p>`}
-      <button type="button" class="btn-secondary" data-novo-servico="${esc(f.id)}">${icone('novo', 16)}${t('prNovoServico')}</button>
+      <button type="button" class="btn-secondary" data-novo-servico="${esc(f.id)}">${t('prNovoServico')}</button>
       ${administra(sessao.usuario) ? `<p class="np-dica">${t('prDicaAcessosAdmin')}</p>` : `<p class="np-dica">${t('prDicaAcessos')}</p>`}
     </div>`
 }

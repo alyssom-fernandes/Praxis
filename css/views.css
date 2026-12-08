@@ -180,8 +180,13 @@
   .bv-acoes button { flex: 1 1 0; min-height: 46px; }
   .bv-acoes .btn-primary { flex-grow: 2; }
   .bv-acoes .btn-ghost { margin-left: 0; border-color: var(--border); color: var(--text2); }
-  .bv-pessoas { grid-template-columns: minmax(0, 1fr); gap: var(--esp-100); margin: var(--esp-200) 0 var(--esp-200); }
-  .bv-pessoa { padding: var(--esp-100) var(--esp-150) var(--esp-150) var(--esp-100); }
+  /* No celular, uma lista agrupada (estética 08/12): um cartão, as pessoas
+     separadas por fio, a atual em bronze */
+  .bv-pessoas { grid-template-columns: minmax(0, 1fr); gap: 0; margin: var(--esp-200) 0; background: var(--card2); border-radius: var(--radius-card); overflow: hidden; }
+  .bv-pessoas > li + li .bv-pessoa { border-top: 1px solid var(--line); }
+  .bv-pessoa { padding: var(--esp-150) var(--esp-200) var(--esp-150) var(--esp-150); border: 0; border-radius: 0; }
+  .bv-pessoa:hover:not(:disabled) { border-color: var(--line); }
+  .bv-pessoa.atual { background: var(--gold-dim); }
 }
 
 /* ── Entrada (login) ─────────────────────────────────────── */
@@ -364,8 +369,8 @@
   line-height: 1.45;
   color: var(--text);
   background: var(--red-dim);
-  border-left: 2px solid var(--red);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  border: 1px solid var(--red-border);
+  border-radius: var(--radius-sm);
   animation: loginVista 0.18s ease both;
 }
 .login-erro[hidden] { display: none; }

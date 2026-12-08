@@ -44,6 +44,7 @@ import {
   Timestamp,
   writeBatch,
   increment,
+  arrayUnion,
 } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js'
 // O SDK do Storage não entra na primeira visita: só anexos, cotações com
 // arquivo e comprovantes usam (armazenamento(), abaixo).
@@ -273,7 +274,7 @@ export {
   // Firestore
   collection, doc, getDoc, getDocFromCache, getDocFromServer, getDocs, getDocsFromCache, addDoc, setDoc, updateDoc, deleteDoc,
   query, where, orderBy, limit, onSnapshot, runTransaction,
-  serverTimestamp, Timestamp, writeBatch, increment,
+  serverTimestamp, Timestamp, writeBatch, increment, arrayUnion,
   // Storage (sob demanda)
   armazenamento,
 }

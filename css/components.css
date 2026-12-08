@@ -309,8 +309,8 @@
 }
 
 /* ── Aviso offline e faixa de modo demo (2.8 / 3.17) ─── */
-/* Offline: barra reta flutuante embaixo, com o fio carmim no alto (a mesma
-   voz dos avisos), acima da barra inferior do celular */
+/* Offline: aviso flutuante embaixo, com o contorno inteiro na cor do erro (a
+   mesma voz dos avisos e do selo Urgente), acima da barra inferior do celular */
 .offline-banner {
   position: fixed;
   left: 50%;
@@ -324,9 +324,8 @@
   gap: var(--esp-100);
   padding: var(--esp-100) var(--esp-200) var(--esp-100) var(--esp-200);
   background: var(--card);
-  border: 1px solid var(--border-strong);
-  border-top: 2px solid var(--red);
-  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  border: 1px solid var(--red-border);
+  border-radius: var(--radius-card);
   box-shadow: var(--shadow-md);
   font-size: var(--t-corpo);
   line-height: 1.4;
@@ -446,6 +445,10 @@ body.com-offline { padding-bottom: var(--esp-800); }
 /* No toque (celular e tablet) a faixa fica fina e o botão ganha área de toque
    por cima e por baixo, até 44 px */
 @media (max-width: 1023px), (max-width: 1279px) and (pointer: coarse) {
+  /* Faixa fina, como uma barra de status (estética 08/12): fio fino e o
+     "Opções" como texto em bronze, sem contorno */
+  .demo-faixa { padding-top: var(--esp-025); padding-bottom: var(--esp-025); border-bottom: 1px solid var(--line); }
+  html #demo-faixa-menu { min-height: 28px; border-color: transparent; color: var(--gold); }
   #demo-faixa-menu { position: relative; }
   #demo-faixa-menu::after { content: ''; position: absolute; top: max(-8px, calc((44px - 100%) / -2)); bottom: max(-8px, calc((44px - 100%) / -2)); left: 0; right: 0; }
 }
@@ -712,7 +715,7 @@ details[open] > .np-mais-corpo, details[open] > .lanc-mais-corpo { animation: pf
   text-overflow: ellipsis;
 }
 .autocompletar-lista li:hover { background: var(--card2); color: var(--text); }
-.autocompletar-lista li[aria-selected="true"] { background: var(--card3); color: var(--text); box-shadow: inset 2px 0 0 var(--gold-fill); }
+.autocompletar-lista li[aria-selected="true"] { background: var(--card3); color: var(--text); }
 
 /* Nota fiscal: o campo com o botão de ler o QR ao lado e o aviso da chave
    embaixo (no envio, o erro do formulário toma o lugar do aviso) */

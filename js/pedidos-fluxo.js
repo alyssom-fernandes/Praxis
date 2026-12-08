@@ -710,7 +710,16 @@ export function _renderView() {
     th.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ordenar() } })
   })
 
-  // Seleção múltipla
+  // Seleção múltipla. No celular, o modo entra por "Selecionar"
+  container.querySelector('#btn-modo-selecao')?.addEventListener('click', e => {
+    const btn = e.currentTarget
+    const sair = btn.getAttribute('aria-pressed') === 'true'
+    if (sair) document.getElementById('btn-bulk-clear')?.click()
+    Q.modoSelecao = !sair
+    btn.setAttribute('aria-pressed', String(!sair))
+    btn.textContent = sair ? t('selecionarCurto') : t('btnCancelar')
+    container.querySelector('.pedidos-tabela-wrap')?.classList.toggle('modo-selecao', !sair)
+  })
   const sincronizarCabecalho = () => {
     const todos = [...container.querySelectorAll('.bulk-cb')]
     const cbAll = container.querySelector('#cb-select-all')

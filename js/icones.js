@@ -21,6 +21,7 @@ export const ICONES = {
   pedidos:      p(ret(3, 3, 10, 10, 1.5), ret(14, 3, 21, 10, 1.5), ret(3, 14, 10, 21, 1.5), ret(14, 14, 21, 21, 1.5)),
   fila:         p('M3 6H15M3 12H15M3 18H10', 'M14 17.5L16.5 20L21.5 14'),
   novo:         p('M12 4V20M4 12H20'),
+  menos:        p('M4 12H20'),
   busca:        p(oct(10.5, 10.5, 6.5), 'M15.5 15.5L21 21'),
   sino:         p('M12 3L17 7V13.5L20 17H4L7 13.5V7Z', 'M10 20.5H14'),
   conta:        p(oct(12, 7.5, 4), 'M4 21L8 15H16L20 21'),
@@ -77,6 +78,24 @@ export const ICONES = {
   agenda:       p(ret(3, 5, 21, 21, 1.5), 'M3 10H21', 'M8 3V7M16 3V7'),
   // Local: o alvo da localização
   local:        p(oct(12, 12, 7), 'M12 2V5M12 19V22M2 12H5M19 12H22', 'M11 11H13V13H11Z'),
+  // ── Almoxarifado (04/12/2026) ──
+  // A estante com as caixas nas prateleiras
+  almoxarifado: p('M3 3V21M21 3V21', 'M3 12.5H21M3 21H21', ret(6, 6.5, 11, 12.5, 1), ret(13, 8.5, 18, 12.5, 1), ret(7, 16, 14, 21, 1)),
+  // Entrada e retirada: a seta que entra e a que sai da caixa
+  alEntrada:    p('M12 3V13', 'M8 9L12 13L16 9', 'M3 14V21H21V14'),
+  alRetirada:   p('M12 13V3', 'M8 7L12 3L16 7', 'M3 14V21H21V14'),
+  // Ponto de apoio: as duas setas de levar e trazer
+  alApoio:      p('M4 8H19', 'M15 4L19 8L15 12', 'M20 16H5', 'M9 12L5 16L9 20'),
+  // Estorno: a seta que volta
+  alEstorno:    p('M9 14L4 9L9 4', 'M4 9H15L20 14V20'),
+  // As categorias: papel, escrita, impressão, arquivo, fixação, pilhas e copa
+  alPapel:      p('M8 3H15L19 7V18H8Z', 'M15 3V7H19', 'M5 7V21H15'),
+  alEscrita:    p('M15.5 3.5L20.5 8.5L9 20H4V15Z', 'M13 6L18 11'),
+  alImpressao:  p('M7 9V3H17V9', ret(3, 9, 21, 17, 1.5), 'M7 14H17V21H7Z'),
+  alArquivo:    p('M3 5H9.5L11.5 7.5H21V19H3Z', 'M3 10.5H21'),
+  alFixacao:    p('M8 12V6.5L10.5 4H13.5L16 6.5V16L13.5 18.5H10.5L8 16V9', 'M12 8V15'),
+  alPilha:      p(ret(3, 7, 19, 17, 1.5), 'M21 10V14', 'M7 10V14M10.5 10V14'),
+  alCopa:       p('M5 4H17V13L14.5 18H7.5L5 13Z', 'M17 7H19.5L21 8.5V10.5L19.5 12H17', 'M4 21H18'),
 }
 
 export function icone(nome, tam = 16) {

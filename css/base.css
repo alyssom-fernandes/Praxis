@@ -107,17 +107,20 @@ code, kbd { font-family: var(--mono); }
 .fio-tinta { border-top: 2px solid var(--tinta); }
 
 /* Rótulo de seção: frase normal na fonte da interface, com fio à direita */
+/* Rótulo de seção: um estilo só no app inteiro (estética 08/12), o mesmo do
+   cabeçalho dos grupos (.sv-grupo-cab) e das seções do detalhe (.dt-secao) */
 .rotulo-secao {
   font-family: var(--font);
-  font-size: var(--t-corpo);
+  font-size: var(--t-legenda);
   font-weight: 600;
-  letter-spacing: 0;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--text3);
   display: flex;
   align-items: center;
   gap: var(--esp-150);
 }
-.rotulo-secao::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 
 /* Inputs */
 input, select, textarea {
@@ -598,8 +601,14 @@ body:has(#app:empty) .spinner-simbolo { display: block; }
     border-right: none;
     border-bottom: none;
     border-radius: var(--radius) var(--radius) 0 0;
-    padding: var(--esp-250) var(--esp-200) calc(var(--esp-200) + env(safe-area-inset-bottom, 0px));
+    position: relative;
+    padding: var(--esp-400) var(--esp-250) calc(var(--esp-200) + env(safe-area-inset-bottom, 0px));
     animation: folhaSobe 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  /* A alça no alto, como em toda folha do celular (confirmar, escolher, "Mais") */
+  .dialog::before {
+    content: ''; position: absolute; top: var(--esp-100); left: calc(50% - 18px);
+    width: 36px; height: 5px; border-radius: 3px; background: var(--border-strong);
   }
   /* > button também: a regra de 40 px acima vencia pela especificidade */
   .dialog-actions > *, .dialog-actions > button { flex: 1 1 0; min-height: 46px; }
@@ -633,8 +642,10 @@ html input[type="checkbox"], html input[type="radio"] {
   /* Campos: texto de 16 px (sem zoom no iPhone) e 48 px para o dedo */
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
   html select, html textarea { font-size: var(--t-titulo-3); }
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]),
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="search"]),
   html select { min-height: 48px; }
+  /* A busca: 44 px, preenchida e sem borda (themes.css) */
+  input[type="search"] { min-height: 44px; }
 
   /* Botões com 44 px no mínimo, os pequenos também; ícone em quadrado de 44 */
   html :is(.btn-primary, .btn-secondary, .btn-ghost, .btn-danger) { min-height: 44px; }

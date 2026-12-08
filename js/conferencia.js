@@ -44,7 +44,7 @@ export async function renderConferencia() {
       ${renderTopbar('conferencia')}
       <main class="main-content cfg-pagina cf-pagina">
         ${cabecalho(t('svConferencia'), { resumoId: 'cf-resumo', resumo: resumoCarregando('cfDesc'),
-          acao: `<button type="button" class="btn-secondary" id="cf-csv" disabled>${icone('baixar', 16)}${t('exportarCSV')}</button>` })}
+          acao: `<button type="button" class="btn-secondary" id="cf-csv" aria-label="${t('exportarCSV')}" disabled>${icone('baixar', 16)}<span class="so-largo">${t('exportarCSV')}</span></button>` })}
         <div class="cf-filtros">
           <div class="form-group"><label for="cf-forn">${t('svPrestadora')}</label><select id="cf-forn"></select></div>
           <div class="form-group"><label for="cf-mes">${t('cfMes')}</label>

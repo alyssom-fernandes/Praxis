@@ -1008,7 +1008,7 @@ export async function _mostrarModalCotacao() {
       <div class="modal-body">
         <div class="form-grid form-grid-2">
           <div class="form-group col-span-2">
-            <label for="cot-forn">${t('fornecedorLabel')} *</label>
+            <label for="cot-forn">${t('fornecedorLabel')}</label>
             <input type="text" id="cot-forn" placeholder="${t('cotFornecedorBusca')}" autocomplete="off">
           </div>
           <div class="form-group col-span-2">
@@ -1017,21 +1017,23 @@ export async function _mostrarModalCotacao() {
               <span><strong>${t('cotSemProduto')}</strong><small>${t('cotSemProdutoDesc')}</small></span>
             </label>
           </div>
-          <div class="form-group cot-com-produto">
-            <label for="cot-valor">${t('colValor')} *</label>
-            <input type="text" id="cot-valor" inputmode="decimal" placeholder="R$ 0,00">
-          </div>
-          <div class="form-group cot-com-produto">
-            <label for="cot-prazo">${t('cotPrazoEntrega')}</label>
-            <input type="text" id="cot-prazo" placeholder="${t('cotPrazoExemplo')}">
-          </div>
-          <div class="form-group col-span-2">
-            <label for="cot-cond">${t('cotCondicoes')}</label>
-            <input type="text" id="cot-cond" placeholder="${t('cotCondicoesExemplo')}">
-          </div>
-          <div class="form-group col-span-2">
-            <label for="cot-link">${t('cotLink')} <span class="np-opcional">${t('opcional')}</span></label>
-            <input type="url" id="cot-link" inputmode="url" placeholder="${t('cotLinkPlaceholder')}" autocomplete="off">
+          <div class="np-linhas col-span-2">
+            <div class="form-group cot-com-produto">
+              <label for="cot-valor">${t('colValor')}</label>
+              <input type="text" id="cot-valor" inputmode="decimal" placeholder="R$ 0,00">
+            </div>
+            <div class="form-group cot-com-produto">
+              <label for="cot-prazo">${t('cotPrazoEntrega')}</label>
+              <input type="text" id="cot-prazo" placeholder="${t('cotPrazoExemplo')}">
+            </div>
+            <div class="form-group">
+              <label for="cot-cond">${t('cotCondicoes')}</label>
+              <input type="text" id="cot-cond" placeholder="${t('cotCondicoesExemplo')}">
+            </div>
+            <div class="form-group">
+              <label for="cot-link">${t('cotLink')}</label>
+              <input type="url" id="cot-link" inputmode="url" placeholder="${t('opcional')}" autocomplete="off">
+            </div>
           </div>
           ${_enviaArquivos() ? `
           <div class="form-group col-span-2">

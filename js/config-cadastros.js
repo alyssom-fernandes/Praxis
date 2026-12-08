@@ -7,7 +7,7 @@ import { sessao } from './estado.js'
 import { prxToast, prxConfirm, mostrarSpinner, esconderSpinner, abrirModal, fecharModal } from './ui.js'
 import { renderNotificacoes } from './notificacoes.js'
 import { CATEGORIAS_PADRAO, TONS_CATEGORIA, CORES_CATEGORIA, corCategoria, tomDaCor, PERFIS, STATUS, t } from './constants.js'
-import { formatCNPJ, debounce, normalizarTexto, empresasDoUsuario, parseMoeda } from './utils.js'
+import { formatCNPJ, debounce, normalizarTexto, empresasDoUsuario, parseMoeda, formatCurrency } from './utils.js'
 import { gravarAuditado } from './auditoria.js'
 import { abrirImportacao } from './importar-fornecedores.js'
 import {
@@ -82,7 +82,7 @@ function _cabecalho() {
         ${ICO.busca()}
         <input type="search" id="busca-forn" placeholder="${t('cfgBuscarFornecedor')}" aria-label="${t('cfgBuscarFornecedor')}" autocomplete="off">
       </div>
-      <button type="button" class="btn-secondary cfg-btn-importar" id="btn-importar-forn">${ICO.enviar()}${t('impBotao')}</button>`,
+      <button type="button" class="btn-secondary cfg-btn-importar" id="btn-importar-forn">${t('impBotao')}</button>`,
   })
 }
 
@@ -141,7 +141,7 @@ function _modalEmpresa() {
           <input type="hidden" id="emp-id">
           <div class="form-grid form-grid-2 cfg-form">
             <div class="form-group col-span-2" data-campo="emp-nome">
-              <label for="emp-nome">${t('cfgNome')} <span class="cfg-req" aria-hidden="true">*</span></label>
+              <label for="emp-nome">${t('cfgNome')}</label>
               <input type="text" id="emp-nome" placeholder="${t('cfgRazaoSocial')}" maxlength="100" autocomplete="off">
             </div>
             <div class="form-group" data-campo="emp-cnpj">
@@ -217,7 +217,7 @@ function _modalCategoria() {
           <input type="hidden" id="cat-id">
           <div class="cfg-form cfg-form-pilha">
             <div class="form-group" data-campo="cat-nome">
-              <label for="cat-nome">${t('cfgNome')} <span class="cfg-req" aria-hidden="true">*</span></label>
+              <label for="cat-nome">${t('cfgNome')}</label>
               <input type="text" id="cat-nome" placeholder="${t('cfgNomeCategoriaPh')}" maxlength="60" autocomplete="off">
             </div>
             <div class="form-group">
@@ -374,7 +374,7 @@ function _renderEmpresas() {
   if (!_empresas.length) {
     grid.innerHTML = vazio({
       titulo: t('cfgSemEmpresasTitulo'), texto: t('cfgSemEmpresasSub'),
-      acao: `<button class="btn-secondary btn-sm" data-acao-vazio="empresa">${ICO.mais(13)}${t('btnNovaEmpresa')}</button>`,
+      acao: `<button class="btn-secondary btn-sm" data-acao-vazio="empresa">${t('btnNovaEmpresa')}</button>`,
     })
     grid.classList.add('is-vazio')
     return
@@ -426,7 +426,7 @@ function _renderCategorias() {
   if (!_categorias.length) {
     tbody.innerHTML = linhaVazia(4, {
       titulo: t('cfgSemCategoriasTitulo'), texto: t('cfgSemCategoriasSub'),
-      acao: `<button class="btn-secondary btn-sm" data-acao-vazio="categoria">${ICO.mais(13)}${t('btnNovaCategoria')}</button>`,
+      acao: `<button class="btn-secondary btn-sm" data-acao-vazio="categoria">${t('btnNovaCategoria')}</button>`,
     })
     return
   }
@@ -515,7 +515,7 @@ function _abrirModalEmpresa(emp = null) {
     document.getElementById(id).checked = ligada
     const lim = document.getElementById(`${id}-limite`)
     lim.disabled = !ligada
-    lim.value = op?.limite != null ? String(op.limite.toFixed(2)).replace('.', ',') : ''
+    lim.value = op?.limite != null ? formatCurrency(op.limite) : ''   // "R$ 1.000,00", como os outros valores
   }
   opcao('emp-req', emp?.requisicao)
   opcao('emp-auto', emp?.autoAprovacao)
@@ -579,7 +579,7 @@ function _editarFornecedor(forn) {
       <div class="modal-body">
         <div class="cfg-form cfg-form-pilha">
           <div class="form-group" data-campo="forn-nome">
-            <label for="forn-nome">${t('cfgNome')} <span class="cfg-req" aria-hidden="true">*</span></label>
+            <label for="forn-nome">${t('cfgNome')}</label>
             <input type="text" id="forn-nome" value="${esc(_nomeForn(forn))}" maxlength="100" autocomplete="off">
           </div>
           <div class="form-group" data-campo="forn-cnpj">

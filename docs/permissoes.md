@@ -51,9 +51,11 @@
 
 ## Acesso por módulo
 
-Desde 27/11/2026 o Praxis tem três módulos: **Compras** (os pedidos), **Serviços**
-(chamados e visitas das prestadoras, [`servicos.md`](servicos.md)) e
-**Equipamentos** (o inventário, [`equipamentos.md`](equipamentos.md)). Cada
+Desde 27/11/2026 o Praxis tem módulos: **Compras** (os pedidos), **Serviços**
+(chamados e visitas das prestadoras, [`servicos.md`](servicos.md)),
+**Equipamentos** (o inventário, [`equipamentos.md`](equipamentos.md)) e, desde
+04/12/2026, **Almoxarifado** (o material de escritório,
+[`almoxarifado.md`](almoxarifado.md)). Cada
 pessoa tem um papel em cada módulo que usa, escolhido em Administração ›
 Usuários:
 
@@ -61,6 +63,7 @@ Usuários:
   só os outros módulos).
 - **Serviços:** sem acesso, **Abre chamados**, **Financeiro** ou **Gestor**.
 - **Equipamentos:** sem acesso, **Consulta**, **Responsável** ou **Gestor**.
+- **Almoxarifado:** sem acesso, **Consulta**, **Almoxarife** ou **Gestor**.
 - **Prestadora de serviço:** um perfil à parte, de fora da empresa, ligado a uma
   prestadora (um fornecedor). Vê só Serviços, e só os chamados da prestadora
   dela. Marcada como **conta da prestadora**, cria os acessos dos técnicos.
@@ -98,6 +101,17 @@ e, no celular, um item por módulo na barra de baixo.
 
 Os limites de troca de cada empresa são definidos por quem administra (gestor
 de Compras ou supremo), como os outros dados da empresa.
+
+### Almoxarifado
+
+| Ação | Consulta | Almoxarife | Gestor |
+|---|:---:|:---:|:---:|
+| Ver o painel, as fichas, os movimentos e para onde vai | ✅ | ✅ | ✅ |
+| Registrar entrada, retirada, devolução e reposição do ponto de apoio | — | ✅ | ✅ |
+| Contagem e estorno | — | ✅ | ✅ |
+| Cadastrar e editar itens, criar pontos de apoio | — | ✅ | ✅ |
+| Desativar item e ver o valor em estoque | — | — | ✅ |
+| Pedir compra (abre o pedido no Compras) | ⚠️ quem tem Compras | ⚠️ quem tem Compras | ⚠️ quem tem Compras |
 
 ## Onde as permissões são aplicadas
 

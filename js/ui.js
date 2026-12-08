@@ -225,7 +225,7 @@ export function _cmdRenderResultados(query) {
   // Chamados e aparelhos: a mesma linha do pedido, com o ícone do módulo
   const blocoModulos = () => modulos.map(g => `<div class="cmd-group-label" role="presentation">${esc(g.rotulo)}</div>` + g.itens.map(x => {
     const i = idx++
-    return `<button type="button" class="cmd-item${i === _cmdActiveIdx ? ' active' : ''}" id="cmd-op-${i}" data-idx="${i}" data-ir="${x.tela}" data-ir-id="${esc(x.id)}" role="option" aria-selected="${i === _cmdActiveIdx}">
+    return `<button type="button" class="cmd-item${i === _cmdActiveIdx ? ' active' : ''}" id="cmd-op-${i}" data-idx="${i}" data-ir="${x.tela}" data-ir-id="${esc(x.id)}"${x.e ? ` data-ir-e="${esc(x.e)}"` : ''} role="option" aria-selected="${i === _cmdActiveIdx}">
       <span class="cmd-item-icon" aria-hidden="true">${x.icon}</span><span class="cmd-item-num">${esc(x.num)}</span>
       <span class="cmd-item-label">${esc(x.label)}</span><span class="cmd-item-meta">${esc(x.meta)}</span>
     </button>`
@@ -255,7 +255,7 @@ export function _cmdExecutarItem(btn, acoes) {
   }
   const pedidoId = btn.dataset.pedidoId
   if (pedidoId) navegar('detalhe', { id: pedidoId })
-  else if (btn.dataset.ir) navegar(btn.dataset.ir, { id: btn.dataset.irId })
+  else if (btn.dataset.ir) navegar(btn.dataset.ir, { id: btn.dataset.irId, ...(btn.dataset.irE ? { e: btn.dataset.irE } : {}) })
 }
 
 export function _cmdGetAcoes() {
@@ -314,8 +314,9 @@ export function _cmdGetAcoes() {
         : ico('<circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"/>'),
       fn: () => toggleTheme(),
     },
-    // Todos os perfis chegam aqui (Ajustes é só de quem administra)
-    {
+    // Todos os perfis chegam aqui (Ajustes é só de quem administra); no
+    // aparelho de toque, sem teclado, o comando não faz sentido
+    !globalThis.matchMedia?.('(hover: none) and (pointer: coarse)').matches && {
       id: 'alternar-atalhos', label: atalhosLigados() ? t('palDesligarAtalhos') : t('palLigarAtalhos'), termos: 'atalhos teclado tecla',
       icon: ico('<rect x="2" y="6" width="20" height="12" rx="1"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>'),
       fn: () => {

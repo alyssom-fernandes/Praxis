@@ -14,7 +14,7 @@ import { renderNotificacoes } from './notificacoes.js'
 import { PERFIS, PERFIS_LABEL, t } from './constants.js'
 import { dataEHora, empresasDoUsuario, hojeISO, baixarCSV, formatCurrency } from './utils.js'
 import { textoAlcada } from './config-alcadas.js'
-import { ICO, tf, cabecalho, linhaVazia, linhasEsqueleto, esc, revelarItemLateral, completarContagensLateral, linhasComMais } from './config-comum.js'
+import { tf, cabecalho, linhaVazia, linhasEsqueleto, esc, revelarItemLateral, completarContagensLateral, linhasComMais } from './config-comum.js'
 
 const COLUNAS = 4
 const PERIODOS = { 30: 30, 90: 90, tudo: null }
@@ -73,7 +73,7 @@ export async function renderConfigAuditoria() {
       <main class="main-content cfg-pagina aud-pagina">
         ${cabecalho(t('audTitulo'), {
           resumoId: 'aud-resumo',
-          acao: `<button type="button" class="btn-secondary" id="btn-aud-csv">${ICO.baixar()}${t('exportarCSV')}</button>`,
+          acao: `<button type="button" class="btn-secondary" id="btn-aud-csv">${t('exportarCSV')}</button>`,
         })}
 
         <div class="cfg-toolbar aud-filtros">

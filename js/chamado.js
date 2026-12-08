@@ -8,7 +8,7 @@ import {
 } from './firebase.js'
 import { renderTopbar, initTopbarEvents, renderFooter, atualizarLateral, registrarLimpador, navegar, rotaAnterior } from './app.js'
 import { sessao } from './estado.js'
-import { prxToast, prxConfirm, mostrarSpinner, esconderSpinner, abrirModal, fecharModal, initModal, exigirConexao, avisoNoFormulario } from './ui.js'
+import { prxToast, prxConfirm, prxEscolha, mostrarSpinner, esconderSpinner, abrirModal, fecharModal, initModal, exigirConexao, avisoNoFormulario } from './ui.js'
 import { renderNotificacoes } from './notificacoes.js'
 import { t, idioma } from './constants.js'
 import { esc, formatCurrency, parseMoeda, arquivoIndisponivel, gerarIniciais } from './utils.js'
@@ -92,7 +92,7 @@ function _desenhar() {
         </nav>
         <span class="detalhe-num" aria-current="page">${esc(rotulo)}</span>
         ${ch.urgente ? `<span class="detalhe-urgente">${t('urgente')}</span>` : ''}
-        ${acoes.includes('cancelar') ? `<div class="menu-acoes-wrap"><button class="btn-secondary btn-mais" id="ch-cancelar" aria-label="${t('svCancelarChamado')}" title="${t('svCancelarChamado')}">${icone('x', 16)}</button></div>` : ''}
+        ${acoes.includes('cancelar') ? `<div class="menu-acoes-wrap"><button class="btn-secondary btn-mais" id="ch-cancelar" aria-haspopup="dialog" aria-label="${t('dtMaisAcoes')}" title="${t('dtMaisAcoes')}">${icone('menu', 18)}</button></div>` : ''}
       </div>
       <header class="detalhe-head">
         <h1 class="detalhe-titulo">${esc(ch.titulo || t('svVisita'))}</h1>
@@ -228,7 +228,9 @@ function _textoPresenca(m) {
 function _fatos(ch) {
   const f = []
   const prazo = textoDoPrazo(ch)
-  if (ch.prazoEm) f.push([t('svPrazoContrato'), _dt(ch.prazoEm), prazo ? prazo.texto : '', prazo?.atrasado ? 'prazo-atrasado' : ''])
+  // Aberto ou previsto, o texto do próximo passo já diz quanto falta: o fato fica só com a data
+  const prazoNoTexto = [ST.ABERTO, ST.PREVISTA].includes(ch.status)
+  if (ch.prazoEm) f.push([t('svPrazoContrato'), _dt(ch.prazoEm), prazo && !prazoNoTexto ? prazo.texto : '', prazo?.atrasado ? 'prazo-atrasado' : ''])
   if (ch.agendadoPara) f.push([t('svAgendado'), _dt(ch.agendadoPara), ch.tecnicoNome || ''])
   // Só a visita de agora: na volta depois de uma contestação, a saída antiga não vale
   const { chegada, saida } = daVisitaAtual(ch)
@@ -332,7 +334,8 @@ function _ligarTela() {
   on('ch-concluir', () => _abrirConcluir())
   on('ch-confirmar', () => _confirmar())
   on('ch-contestar', () => _abrirContestar())
-  on('ch-cancelar', () => _abrirCancelar())
+  // Cancelar é destrutivo: fica no "…", com o nome escrito (um ✕ sozinho parecia o fechar da tela)
+  on('ch-cancelar', async () => { if (await prxEscolha(t('dtMaisAcoes'), '', [{ valor: 'cancelar', rotulo: t('svCancelarChamado'), icone: icone('x', 18) }]) === 'cancelar') _abrirCancelar() })
   document.getElementById('ch-composer')?.addEventListener('submit', _enviarMensagem)
   document.querySelectorAll('[data-extra-aprovar]').forEach(b => b.addEventListener('click', () => _decidirExtra(b.dataset.extraAprovar, 'aprovado')))
   document.querySelectorAll('[data-extra-reprovar]').forEach(b => b.addEventListener('click', () => _decidirExtra(b.dataset.extraReprovar, 'reprovado')))
@@ -369,13 +372,13 @@ function _modais() {
         <div class="form-group" data-campo="ag-data"><label for="ag-data">${t('svDia')}</label><input type="date" id="ag-data"></div>
         <div class="form-group" data-campo="ag-hora"><label for="ag-hora">${t('svHora')}</label><input type="time" id="ag-hora" value="14:00"></div>
       </div><p class="np-dica">${t('svAgendarDica')}</p>`, `<button class="btn-primary" id="ag-ok">${t('svAgendar')}</button>`),
-    m('m-chegada', t('svChegadaTit'), `<div id="chg-corpo"></div>`, `<button class="btn-primary" id="chg-ler">${icone('qr', 16)}${t('svLerQr')}</button>`),
+    m('m-chegada', t('svChegadaTit'), `<div id="chg-corpo"></div>`, `<button class="btn-primary" id="chg-ler">${t('svLerQr')}</button>`),
     m('m-fotos', t('svFotosTit'), `
       <div class="view-toggle sv-seg" role="group" aria-label="${t('svFotosQuando')}">
         <button type="button" data-ft="antes" class="active" aria-pressed="true">${t('svAntes')}</button>
         <button type="button" data-ft="depois" aria-pressed="false">${t('svDepois')}</button>
       </div>
-      <label class="btn-primary sv-btn-foto" for="ft-arquivo">${icone('camera', 16)}${t('svTirarFoto')}</label>
+      <label class="btn-primary sv-btn-foto" for="ft-arquivo">${t('svTirarFoto')}</label>
       <input type="file" id="ft-arquivo" accept="image/*" capture="environment" class="sr-only" multiple>
       <p class="np-dica">${t('svFotosDica')}</p><p class="np-dica" id="ft-status" aria-live="polite"></p>`, ''),
     m('m-extra', t('svExtraTit'), `
@@ -388,7 +391,8 @@ function _modais() {
         <textarea id="cc-rel" rows="4" maxlength="4000" placeholder="${t('svRelatorioExemplo')}"></textarea></div>
       <div class="form-group" data-campo="cc-pecas"><label for="cc-pecas">${t('svPecasTrocadas')} <span class="np-opcional">${t('opcional')}</span></label>
         <input type="text" id="cc-pecas" maxlength="300" placeholder="${t('svPecasExemplo')}"></div>
-      <p class="np-dica" id="cc-fotos"></p>`, `<button class="btn-secondary" id="cc-manual">${t('svSemAPlaca')}</button><button class="btn-primary" id="cc-qr">${icone('qr', 16)}${t('svLerQrSaida')}</button>`),
+      <p class="np-dica" id="cc-fotos"></p>
+      <p class="np-dica"><button type="button" class="btn-link" id="cc-manual">${t('svSemAPlaca')}</button></p>`, `<button class="btn-primary" id="cc-qr">${t('svLerQrSaida')}</button>`),
     m('m-contestar', t('svContestarTit'), `
       <div class="category-chips sv-motivos" role="radiogroup" aria-label="${t('svMotivo')}">${MOTIVOS_CONTESTACAO.map((k, i) => `<button type="button" class="chip${i === 0 ? ' selected' : ''}" role="radio" aria-checked="${i === 0}" data-motivo="${k}">${t(k)}</button>`).join('')}</div>
       <div class="form-group" data-campo="ct-texto"><label for="ct-texto">${t('svExpliquePrestadora')} <span class="np-opcional">${t('opcional')}</span></label>
@@ -428,7 +432,7 @@ async function _agendar() {
   if (!data) { avisoNoFormulario(document.getElementById('m-agendar'), t('svEscolhaODia')); return }
   const quando = new Date(`${data}T${hora}:00`)
   const ok = await _passo({ status: ST.AGENDADO, agendadoPara: Timestamp.fromDate(quando), tecnicoId: sessao.usuario.id, tecnicoNome: sessao.usuario.nome || '' },
-    { tipo: 'agendado', texto: quando.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) }, t('svAgendadoOk'))
+    { tipo: 'agendado', texto: quando.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) }, t('svAgendadoOk'))
   if (ok) fecharModal('m-agendar')
 }
 

@@ -339,26 +339,29 @@ for (const largura of [390, 360]) {
     await entrarNaDemo(p, 'demo-gestor')
     // Barra de quem tem mais de um módulo (js/barra-baixo.js): a fila não some.
     // A contagem dela vai sobre Pedidos, "Minha fila" é a primeira cápsula do
-    // quadro, na tela, e a busca é a lupa do alto, ao lado do sino
+    // quadro, na tela, e a busca é a aba "Buscar" da barra de baixo; o "+" e a
+    // Conta ficam no alto, ao lado do sino (estética 08/12)
     await irPara(p, 'tela=pedidos', '.kcard >> visible=true'); await checar(p, 'quadro da gestora')
     const alto = await p.evaluate(() => {
       const r = id => document.getElementById(id)?.getBoundingClientRect()
-      const lupa = r('btn-buscar-topo'), sino = r('btn-notif')
+      const lupa = r('bnav-buscar'), sino = r('btn-notif'), mais = r('bnav-novo'), conta = r('bnav-conta')
       const fila = document.querySelector('.main-content #filter-pills .rapido-fila')?.getBoundingClientRect()
-      return { lupa: lupa && lupa.width >= 44 && lupa.height >= 44 && sino && lupa.right <= sino.left && lupa.left > window.innerWidth / 2,
+      return { lupa: !!lupa && lupa.height >= 44 && !!document.querySelector('#bottom-nav #bnav-buscar'),
+        alto: !!(sino && mais && conta) && sino.right <= mais.left + 1 && mais.right <= conta.left + 1 && conta.right <= window.innerWidth && mais.top < 120 && !document.querySelector('#bottom-nav #bnav-novo, #bottom-nav #bnav-conta'),
         fila: !!fila && fila.width > 0 && fila.left >= 0 && fila.right <= window.innerWidth,
         contagem: !!document.querySelector('#bottom-nav [data-bnav="pedidos"] [data-n="fila"]') }
     })
-    if (!alto.lupa) problemas.push(`${largura} quadro da gestora: sem a lupa de 44 px ao lado do sino`)
+    if (!alto.lupa) problemas.push(`${largura} quadro da gestora: sem a aba "Buscar" na barra de baixo`)
+    if (!alto.alto) problemas.push(`${largura} quadro da gestora: o sino, o "+" e a Conta não estão juntos no alto`)
     if (!alto.fila) problemas.push(`${largura} quadro da gestora: "Minha fila" não está à vista no quadro`)
     if (!alto.contagem) problemas.push(`${largura} quadro da gestora: Pedidos sem a contagem da fila na barra`)
     await p.tap('#filter-pills .rapido-fila')
     await p.waitForFunction(() => new URLSearchParams(window.location.search).get('filtro') === 'pendentes', null, { timeout: 5000 })
       .catch(() => problemas.push(`${largura} quadro da gestora: "Minha fila" não filtra`))
-    await janela(p, 'busca do alto', async () => { await p.tap('#btn-buscar-topo'); await p.waitForSelector('.cmd-palette-overlay.visible') }, problemas)
+    await janela(p, 'busca da barra', async () => { await p.tap('#bnav-buscar'); await p.waitForSelector('.cmd-palette-overlay.visible') }, problemas)
     // A busca acha aparelhos e chamados (js/busca-modulos.js) e leva até eles
     const achou = async (quem, termo, tipo, tela) => {
-      await p.tap('#btn-buscar-topo'); await p.waitForSelector('.cmd-palette-overlay.visible'); await p.fill('#cmd-input', termo)
+      await p.tap('#bnav-buscar'); await p.waitForSelector('.cmd-palette-overlay.visible'); await p.fill('#cmd-input', termo)
       // A lista se redesenha quando chamados e aparelhos chegam: o localizador
       // acha o item de novo na hora do toque (uma referência fixa se soltava)
       const item = p.locator(`#cmd-results [data-ir="${tipo}"]`).first()
@@ -380,6 +383,8 @@ for (const largura of [390, 360]) {
     for (const acao of ['conserto', 'baixa', 'mover', 'custo']) {
       const b = p.locator(`[data-acao="${acao}"]`).first()
       if (!(await b.count())) { problemas.push(`${largura} ficha: sem a ação ${acao}`); continue }
+      // As ações de fora do cartão ficam no "⋯" do alto (js/menu-acoes.js)
+      if (!(await b.isVisible())) { await p.tap('#btn-mais-acoes'); await espera(300) }
       await b.scrollIntoViewIfNeeded(); await b.tap({ timeout: 5000 }).catch(() => problemas.push(`${largura} ficha: a ação ${acao} não responde ao toque`))
       await espera(600); await p.goBack().catch(() => null); await espera(500)
     }

@@ -127,6 +127,11 @@ const FOCO_APAGADO_DE_PROPOSITO = {
   '.tour-popover:focus':            'o anel vem de .tour-popover:focus-visible',
   '.comentario-campo textarea:focus': 'o anel fica na caixa toda (.comentario-campo:focus-within)',
   '.cmd-input:focus-visible':        'o foco é o fio de baixo da faixa da busca (.cmd-palette-header:focus-within)',
+  '.np-linhas > .form-group > input:focus-visible': 'o anel fica na linha toda (.np-linhas > .form-group:has(...))',
+  '.np-linhas > .form-group > select:focus-visible': 'o anel fica na linha toda (.np-linhas > .form-group:has(...))',
+  '.pf-campo > select:focus-visible': 'o traço fica na linha toda dos filtros (.pf-campo:has(...))',
+  '.modal input:not([type="checkbox"]):not([type="radio"]):focus-visible': 'no toque, a borda do campo acende na cor do foco (themes.css)',
+  '.modal textarea:focus-visible': 'no toque, a borda do campo acende na cor do foco (themes.css)',
 }
 
 test('nenhum foco é apagado sem outro no lugar', () => {

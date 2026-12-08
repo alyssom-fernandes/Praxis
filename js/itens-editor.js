@@ -10,7 +10,6 @@ import {
 } from './itens.js'
 
 const _svg = d => `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`
-const ICO_MAIS = _svg('<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>')
 const ICO_TIRAR = _svg('<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>')
 
 const _valorParaCampo = v => (v == null ? '' : String(v.toFixed(2)).replace('.', ','))
@@ -35,7 +34,7 @@ export function montarEditorItens(raiz, { prefixo = 'np', comValor = true, histo
     </div>
     <div class="itens-ed-linhas" id="${prefixo}-itens"></div>
     <datalist id="${lista}"></datalist>
-    <button type="button" class="btn-ghost btn-sm itens-ed-mais" id="${prefixo}-item-mais">${ICO_MAIS}<span>${t('itemAdicionar')}</span></button>
+    <button type="button" class="btn-ghost btn-sm itens-ed-mais" id="${prefixo}-item-mais">${t('itemAdicionar')}</button>
     ${comValor ? `
     <div class="itens-ed-total" id="${prefixo}-itens-total" hidden>
       <div class="itens-ed-desc">

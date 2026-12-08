@@ -37,7 +37,7 @@ import {
 } from './detalhe-dados.js'
 import { D } from './detalhe-estado.js'
 import { icone } from './icones.js'
-import { papelEquip } from './modulos.js'
+import { papelEquip, mexeNoAlmox } from './modulos.js'
 
 // Posição na régua da última renderização, e de onde o pedido acabou de
 // avançar (null quando não avançou): a régua anima só o passo que mudou
@@ -442,7 +442,9 @@ export function _renderCabecalho(menu) {
   if (solicNome || criado) {
     meta.push(`<span class="detalhe-meta-aberto">${solicNome ? t('dtAbertoPor', { nome: esc(solicNome) }) : t('dtAberto')}${criado ? ` <span title="${criado.title}">${t('dtAbertoEm', { d: criado.texto })}</span>` : ''}</span>`)
   }
-  if (prazo) {
+  // O prazo aparece uma vez só: quando o painel do próximo passo já o mostra, sai daqui
+  const prazoNoPainel = [STATUS.SOLICITADO, STATUS.AG_COTACAO, STATUS.APROVADO, STATUS.COMPRADO].includes(p.status)
+  if (prazo && !prazoNoPainel) {
     meta.push(`<span>${t('dtPrazo')} <span class="detalhe-meta-data">${prazo.data}</span>${prazo.texto
       ? `<span class="detalhe-meta-sep" aria-hidden="true">·</span><span class="detalhe-prazo ${prazo.cls}">${prazo.texto}</span>` : ''}</span>`)
   }
@@ -574,7 +576,7 @@ export function _renderDetalhe() {
               ${nCotValor >= 2 ? `
                 <div class="dt-card-acoes">
                   <span class="dt-legenda">${cotInd ? t('dtComparadasIndicada') : t('dtComparadasMenor')}</span>
-                  <button class="btn-ghost btn-sm" id="btn-comparar-cotacoes" title="${t('dtLadoALadoTitulo')}">${ICO.comparar}${t('dtLadoALado')}</button>
+                  <button class="btn-ghost btn-sm" id="btn-comparar-cotacoes" title="${t('dtLadoALadoTitulo')}">${t('dtLadoALado')}</button>
                 </div>` : ''}
               ${_botaoRecolher('cotacoes', 'sec-cot', 'cotacoes-list', cotAbertas)}
             </div>
@@ -595,7 +597,7 @@ export function _renderDetalhe() {
               <h2 class="dt-secao" id="sec-anexos">${t('secaoAnexos')}${D.anexos.length ? `<span class="dt-contagem">${D.anexos.length}</span>` : ''}</h2>
               ${_enviaArquivos() ? `
               <label class="btn-ghost btn-sm dt-upload" tabindex="0">
-                ${ICO.clipe} ${t('dtAnexar')}
+                ${t('dtAnexar')}
                 <input type="file" id="input-upload-anexo" accept=".pdf,.jpg,.jpeg,.png,.webp,.docx,.xlsx" multiple class="sr-only" tabindex="-1">
               </label>` : ''}
               ${_botaoRecolher('anexos', 'sec-anexos', 'anexos-list', anexosAbertos)}
@@ -614,7 +616,7 @@ export function _renderDetalhe() {
                 <div class="comentario-rodape">
                   ${_ehEquipe() ? `<label class="comentario-interno" title="${t('notaInternaDica')}"><input type="checkbox" id="coment-interno"${D.notaInterna ? ' checked' : ''}> ${t('notaInternaOpcao')}</label>` : ''}
                   <span class="comentario-dica"><kbd>@</kbd> ${t('dtMenciona')} <span class="so-desktop">· <kbd>Ctrl</kbd>+<kbd>Enter</kbd> ${t('dtEnvia')}</span></span>
-                  <button class="btn-secondary btn-sm" id="btn-enviar-comentario">${ICO.enviar}${t('dtComentar')}</button>
+                  <button class="btn-secondary btn-sm" id="btn-enviar-comentario">${t('dtComentar')}</button>
                 </div>
               </div>
             </div>
@@ -828,7 +830,7 @@ export function _renderLancamento() {
         <p>${esc(t('lancRevisarTexto', { quem: l.lancadoPorNome || '', autorizador: l.autorizadoPor?.nome || '' }))}</p>
         <div class="lanc-revisao-acoes">
           <button type="button" class="btn-secondary" id="btn-lanc-negar">${t('lancNegar')}</button>
-          <button type="button" class="btn-primary" id="btn-lanc-confirmar">${ICO.check}${t('lancConfirmar')}</button>
+          <button type="button" class="btn-primary" id="btn-lanc-confirmar">${t('lancConfirmar')}</button>
         </div>
       </div>` : ''}
     </section>`
@@ -1001,6 +1003,10 @@ export function _acoesDoPedido() {
   // O que chegou entra no inventário de Equipamentos já com a compra
   if ([STATUS.ENTREGUE, STATUS.PAGO].includes(p.status) && ['responsavel', 'gestor'].includes(papelEquip(sessao.usuario))) {
     menu.push({ id: 'btn-para-inventario', icone: icone('equipamentos', 15), label: t('eqCadastrarDoPedido') })
+  }
+  // O material de escritório que chegou entra no Almoxarifado, linha a linha
+  if ([STATUS.ENTREGUE, STATUS.PAGO].includes(p.status) && mexeNoAlmox(sessao.usuario)) {
+    menu.push({ id: 'btn-para-almox', icone: icone('alEntrada', 15), label: t('alEntradaDoPedido') })
   }
   if (_podeLiberar()) menu.push({ id: 'btn-liberar', icone: ICO.liberar, label: t('btnLiberarPedido') })
   if (_podeInformarNota()) menu.push({ id: 'btn-informar-nota', icone: ICO.editar, label: t('dtInformarNota') })

@@ -119,7 +119,7 @@ function _render() {
       <section class="alc-empresa" aria-labelledby="alc-emp-${esc(e.id)}">
         <header class="alc-cab">
           <h2 class="alc-emp-nome" id="alc-emp-${esc(e.id)}">${esc(e.nome)}</h2>
-          <button type="button" class="btn-secondary btn-sm" data-alc-editar="${esc(e.id)}">${ICO.editar(13)}${a ? t('alcEditar') : t('alcDefinir')}</button>
+          <button type="button" class="btn-secondary" data-alc-editar="${esc(e.id)}">${a ? t('alcEditar') : t('alcDefinir')}</button>
         </header>
         ${a ? `
         <ol class="alc-faixas">
@@ -304,11 +304,11 @@ function _renderEditor() {
             ${fx.niveis.length > 1 ? `<button type="button" class="btn-ghost btn-sm alc-ed-tirar-nivel" data-alc="menos-nivel" data-f="${f}" data-n="${n}" aria-label="${esc(tf('alcTirarNivel', { n: n + 1 }))}">${t('alcRemoverNivel')}</button>` : ''}
           </li>`).join('')}
         </ol>
-        ${fx.niveis.length < MAX_NIVEIS ? `<button type="button" class="btn-ghost btn-sm alc-ed-mais" data-alc="mais-nivel" data-f="${f}">${ICO.mais(13)}${t('alcMaisNivel')}</button>` : ''}
+        ${fx.niveis.length < MAX_NIVEIS ? `<button type="button" class="btn-ghost btn-sm alc-ed-mais" data-alc="mais-nivel" data-f="${f}">${t('alcMaisNivel')}</button>` : ''}
       </li>`
       }).join('')}
     </ol>
-    ${faixas.length < MAX_FAIXAS ? `<button type="button" class="btn-secondary btn-sm alc-ed-mais-faixa" data-alc="mais-faixa">${ICO.mais(13)}${t('alcMaisFaixa')}</button>` : ''}`
+    ${faixas.length < MAX_FAIXAS ? `<button type="button" class="btn-secondary btn-sm alc-ed-mais-faixa" data-alc="mais-faixa">${t('alcMaisFaixa')}</button>` : ''}`
 }
 
 function _mostrarErros(problemas) {

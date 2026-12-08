@@ -889,6 +889,9 @@ export function _bindDetalheEvents() {
     navegar('equipamentos', { novo: 'equipamento', desc: (p.titulo || '').slice(0, 120), valor: p.valorFinal || '', forn: p.fornecedorNome || '',
       pedido: D.pedidoId, num: p.numeroPedido || '', empresa: p.empresaId || '', data: String(p.dataEntrega || p.dataCompra || '').slice(0, 10) })
   })
+  document.getElementById('btn-para-almox')?.addEventListener('click', () => {
+    navegar('almoxarifado', { novo: 'entrada', pedido: D.pedidoId, e: D.pedido.empresaId || '' })
+  })
   document.getElementById('btn-registrar-retirada')?.addEventListener('click', _registrarRetirada)
   document.getElementById('btn-autorizacao')?.addEventListener('click', _gerarAutorizacao)
 

@@ -241,8 +241,10 @@ async function main() {
   console.log('\nCriando empresas...')
   const empresaMap = {}
   const empBatch = db.batch()
+  // Os IDs das empresas da demonstração levam "demo-", como no site (as regras
+  // do Almoxarifado reconhecem a área da demo pelo prefixo)
   for (const emp of seed.empresas || []) {
-    const ref = db.collection('empresas').doc()
+    const ref = emp.key ? db.collection('empresas').doc(`demo-${emp.key}`) : db.collection('empresas').doc()
     const { key, ...empData } = emp
     empBatch.set(ref, { ...empData, isDemo: true, criadaEm: agoraTs })
     if (key) empresaMap[key] = ref.id

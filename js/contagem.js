@@ -88,7 +88,7 @@ function _desenhar(mexe) {
       <div class="eq-barra" role="progressbar" aria-valuemin="0" aria-valuemax="${esperados.length}" aria-valuenow="${r.encontrados.length}" aria-label="${t('ctAndamento')}">
         <span class="eq-barra-cheia" data-pct="${pct}"></span></div>
       <div class="ct-botoes">
-        ${temLeitorQr() ? `<button type="button" class="btn-secondary" id="ct-ler">${icone('qr', 16)}${t('ctLerEtiqueta')}</button>` : ''}
+        ${temLeitorQr() ? `<button type="button" class="btn-secondary" id="ct-ler">${t('ctLerEtiqueta')}</button>` : ''}
         <div class="search-input-wrap ct-busca">${icone('busca', 15)}<input type="search" id="ct-etiqueta" placeholder="${t('ctDigiteEtiqueta')}" aria-label="${t('ctDigiteEtiqueta')}" autocapitalize="characters" enterkeyhint="done"></div>
       </div>
     </div>` : ''}

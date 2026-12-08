@@ -7,8 +7,13 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   papelCompras, papelServicos, papelEquip, modulosDe, telaInicial, moduloDaTela, administra, cuidaDasUnidades,
-  adminDaPrestadora, ePrestador,
+  adminDaPrestadora, ePrestador, papelAlmox, mexeNoAlmox,
 } from '../js/modulos.js'
+import {
+  efeitoDoMovimento, efeitoDoEstorno, podeEstornar, aplicarMovimento, custoMedioNovo, consumoMedio, situacaoDoItem,
+  ordenarPorUrgencia, consumoDosMeses, comSaldoDepois, consumoPorSetor, reposicaoDoPonto, lerListaColada, linhaDeCompra,
+  categoriaPeloNome, errosDoItem, mesDe, mesesAntes, casaComBusca,
+} from '../js/almox-regras.js'
 import {
   ST, posicaoNaRegua, categoriaCh, acoesDoChamado, comVoce, prazoDoChamado, situacaoDoPrazo, distanciaM,
   visitasDevidas, idDaVisita, resumoDoMes, painelDaPrestadora, numeroDoChamado,
@@ -38,7 +43,7 @@ test('papel de cada módulo: compras pelo perfil, serviços e equipamentos pelos
 })
 
 test('supremo tem todos os módulos; prestador só Serviços, e só com a prestadora', () => {
-  assert.deepEqual(modulosDe({ perfil: 'supremo' }), ['compras', 'servicos', 'equipamentos'])
+  assert.deepEqual(modulosDe({ perfil: 'supremo' }), ['compras', 'servicos', 'equipamentos', 'almoxarifado'])
   assert.equal(papelServicos({ perfil: 'supremo' }), 'gestor')
   const tec = { perfil: 'prestador', fornecedorId: 'f1', equipamentos: 'gestor', servicos: 'gestor' }
   assert.equal(papelServicos(tec), 'prestador')
@@ -310,4 +315,150 @@ test('QR: o leitor independente lê o que o gerador escreveu, em várias versõe
   for (let k = 0; k < 8; k++) assert.equal(lerQR(matrizQR('PRAXIS-AC-0123', { mascara: k }).matriz).texto, 'PRAXIS-AC-0123')
   assert.throws(() => codewordsDeDados('z'.repeat(300), 10))
   assert.throws(() => matrizQR('z'.repeat(214)))
+})
+
+// ══ Almoxarifado (04/12/2026) ══════════════════════════════════════
+const DIA = 864e5
+const HOJE = Date.parse('2026-12-04T15:00:00Z')
+
+test('almoxarifado: o papel vem do campo próprio; o supremo é gestor; o prestador não tem', () => {
+  assert.equal(papelAlmox({ perfil: 'supremo' }), 'gestor')
+  assert.equal(papelAlmox({ perfil: 'nenhum', almoxarifado: 'almoxarife' }), 'almoxarife')
+  assert.equal(papelAlmox({ perfil: 'comprador', almoxarifado: 'consulta' }), 'consulta')
+  assert.equal(papelAlmox({ perfil: 'comprador', almoxarifado: 'dono' }), null)
+  assert.equal(papelAlmox({ perfil: 'prestador', fornecedorId: 'f1', almoxarifado: 'gestor' }), null)
+  assert.equal(papelAlmox({ perfil: 'nenhum', almoxarifado: 'gestor', ativo: false }), null)
+  assert.ok(mexeNoAlmox({ perfil: 'nenhum', almoxarifado: 'almoxarife' }))
+  assert.ok(!mexeNoAlmox({ perfil: 'nenhum', almoxarifado: 'consulta' }))
+  assert.deepEqual(modulosDe({ perfil: 'nenhum', almoxarifado: 'almoxarife' }), ['almoxarifado'])
+  assert.equal(telaInicial({ perfil: 'nenhum', almoxarifado: 'almoxarife' }), 'almoxarifado')
+  assert.equal(moduloDaTela('almox-item'), 'almoxarifado')
+})
+
+test('almoxarifado: cada movimento mexe no estoque central, no ponto de apoio e no consumo', () => {
+  assert.deepEqual(efeitoDoMovimento('entrada', 10), { dCentral: 10, dApoio: 0, dConsumo: 0 })
+  assert.deepEqual(efeitoDoMovimento('retirada', 3), { dCentral: -3, dApoio: 0, dConsumo: 3 })
+  assert.deepEqual(efeitoDoMovimento('devolucao', 2), { dCentral: 2, dApoio: 0, dConsumo: -2 })
+  assert.deepEqual(efeitoDoMovimento('para_apoio', 5), { dCentral: -5, dApoio: 5, dConsumo: 0 })
+  assert.deepEqual(efeitoDoMovimento('do_apoio', 1), { dCentral: 1, dApoio: -1, dConsumo: 0 })
+  assert.deepEqual(efeitoDoMovimento('consumo_apoio', 4), { dCentral: 0, dApoio: -4, dConsumo: 4 })
+  assert.deepEqual(efeitoDoMovimento('acerto', 2, { antes: 12, contado: 10 }), { dCentral: -2, dApoio: 0, dConsumo: 0 })
+  assert.equal(efeitoDoMovimento('qualquer', 1), null)
+  assert.deepEqual(efeitoDoEstorno({ dCentral: -3, dApoio: 0, dConsumo: 3 }), { dCentral: 3, dApoio: -0, dConsumo: -3 })
+  assert.ok(podeEstornar({ tipo: 'retirada' }))
+  assert.ok(!podeEstornar({ tipo: 'inicial' }))
+  assert.ok(!podeEstornar({ tipo: 'estorno' }))
+  assert.ok(!podeEstornar({ tipo: 'retirada', estornadoPor: 'x' }))
+  // O item depois: nada fica negativo
+  const item = { central: 4, apoioTotal: 2, apoio: { p1: 2 }, consumoMes: { '2026-12': 5 } }
+  assert.deepEqual(aplicarMovimento(item, efeitoDoMovimento('retirada', 3), null, '2026-12'),
+    { central: 1, apoioTotal: 2, apoio: { p1: 2 }, consumoMes: { '2026-12': 8 } })
+  assert.equal(aplicarMovimento(item, efeitoDoMovimento('retirada', 5), null, '2026-12'), null)
+  assert.equal(aplicarMovimento(item, efeitoDoMovimento('consumo_apoio', 3), 'p1', '2026-12'), null)
+  assert.deepEqual(aplicarMovimento(item, efeitoDoMovimento('para_apoio', 4), 'p1', '2026-12').apoio, { p1: 6 })
+})
+
+test('almoxarifado: mês de Brasília e custo médio ponderado', () => {
+  assert.equal(mesDe(Date.parse('2026-12-01T02:59:00Z')), '2026-11', '23h59 de 30/11 em Brasília')
+  assert.equal(mesDe(Date.parse('2026-12-01T03:00:00Z')), '2026-12')
+  assert.equal(mesesAntes('2026-02', 3), '2025-11')
+  assert.equal(mesesAntes('2026-12', -1), '2027-01')
+  // 10 a R$ 20 e chegam 20 a R$ 25: R$ 23,33
+  assert.equal(custoMedioNovo(10, 20, 20, 25), 23.3333)
+  assert.equal(custoMedioNovo(0, null, 5, 4), 4)
+  assert.equal(custoMedioNovo(10, 20, 5, null), 20, 'entrada sem preço não muda o custo')
+})
+
+test('almoxarifado: consumo médio dos últimos 3 meses; saída rara olha 6; item novo não tem média', () => {
+  const caneta = { criadoEm: HOJE - 200 * DIA, consumoMes: { '2026-10': 45, '2026-11': 46, '2026-12': 6 } }
+  const c = consumoMedio(caneta, HOJE)
+  assert.equal(c.meses, 3)
+  assert.equal(c.total, 97)
+  assert.ok(Math.abs(c.porDia - 97 / c.dias) < 0.05)
+  // Toner: uma troca em agosto e uma em outubro
+  const toner = { criadoEm: HOJE - 300 * DIA, consumoMes: { '2026-08': 1, '2026-10': 1 } }
+  assert.equal(consumoMedio(toner, HOJE).meses, 6)
+  assert.equal(consumoMedio(toner, HOJE).total, 2)
+  // Cadastrado há 10 dias: sem média; há 20 dias: conta só desde o cadastro
+  assert.equal(consumoMedio({ criadoEm: HOJE - 10 * DIA, consumoMes: { '2026-12': 4 } }, HOJE), null)
+  const novo = consumoMedio({ criadoEm: HOJE - 20 * DIA, consumoMes: { '2026-11': 10, '2026-12': 4 } }, HOJE)
+  assert.equal(novo.dias, 20)
+  assert.ok(Math.abs(novo.porDia - 0.7) < 1e-9)
+  // Devolução maior que a saída no mês não deixa o consumo negativo
+  assert.equal(consumoMedio({ criadoEm: HOJE - 100 * DIA, consumoMes: { '2026-12': -3 } }, HOJE).total, 0)
+})
+
+test('almoxarifado: situação pelo ponto de compra (consumo × prazo + mínimo) e a sugestão em embalagens', () => {
+  const base = { criadoEm: HOJE - 200 * DIA, consumoMes: { '2026-10': 30, '2026-11': 30, '2026-12': 4 }, prazo: 5, minimo: 10, unidade: 'un' }
+  // ~0,99 por dia: ponto de compra = ceil(0,99 × 5 + 10) = 15
+  const s = saldo => situacaoDoItem({ ...base, central: saldo, apoioTotal: 0 }, HOJE)
+  assert.equal(s(0).nivel, 'acabou')
+  assert.equal(s(14).nivel, 'ja')
+  assert.equal(s(15).nivel, 'ja')
+  assert.equal(s(16).nivel, 'logo')
+  assert.equal(s(29).nivel, 'logo', 'até 15 dias além do ponto de compra')
+  assert.equal(s(31).nivel, 'dia')
+  // O ponto de apoio conta no saldo
+  assert.equal(situacaoDoItem({ ...base, central: 6, apoioTotal: 10 }, HOJE).nivel, 'logo')
+  // Sugestão: consumo de (prazo + 30 dias) + mínimo − saldo, em caixas de 50
+  const r = situacaoDoItem({ ...base, central: 4, apoioTotal: 0, porEmbalagem: 50, embalagem: 'cx' }, HOJE)
+  assert.equal(r.embalagens, 1)
+  assert.equal(r.sugestao, 50)
+  assert.deepEqual(linhaDeCompra({ nome: 'Caneta azul', unidade: 'un', porEmbalagem: 50, embalagem: 'cx' }, r),
+    { descricao: 'Caneta azul (cx c/ 50 un)', quantidade: 1, unidade: 'cx' })
+  assert.deepEqual(linhaDeCompra({ nome: 'Cola', unidade: 'un' }, { embalagens: 7, sugestao: 7 }), { descricao: 'Cola', quantidade: 7, unidade: 'un' })
+  // Sem histórico: vale o mínimo
+  const novo = { criadoEm: HOJE - 3 * DIA, consumoMes: {}, prazo: 5, minimo: 4 }
+  assert.equal(situacaoDoItem({ ...novo, central: 4 }, HOJE).nivel, 'ja')
+  assert.equal(situacaoDoItem({ ...novo, central: 5 }, HOJE).nivel, 'dia')
+  assert.ok(situacaoDoItem({ ...novo, central: 5 }, HOJE).semDados)
+  // Parado: saldo e nada saiu em 6 meses
+  assert.ok(situacaoDoItem({ criadoEm: HOJE - 300 * DIA, consumoMes: {}, prazo: 5, minimo: 1, central: 7 }, HOJE).parado)
+})
+
+test('almoxarifado: ordem de urgência, meses do gráfico e a ficha com o saldo depois de cada movimento', () => {
+  const lista = ordenarPorUrgencia([
+    { nome: 'B', sit: { nivel: 'dia', dias: 90 } }, { nome: 'A', sit: { nivel: 'ja', dias: 9 } },
+    { nome: 'C', sit: { nivel: 'ja', dias: 3 } }, { nome: 'D', sit: { nivel: 'acabou', dias: null } },
+  ])
+  assert.deepEqual(lista.map(x => x.nome), ['D', 'C', 'A', 'B'])
+  const meses = consumoDosMeses({ consumoMes: { '2026-12': 4, '2026-10': 9 } }, 3, HOJE)
+  assert.deepEqual(meses, [{ mes: '2026-10', qtd: 9 }, { mes: '2026-11', qtd: 0 }, { mes: '2026-12', qtd: 4 }])
+  const ficha = comSaldoDepois([{ dCentral: -2, dApoio: 0 }, { dCentral: -5, dApoio: 5 }, { dCentral: 10, dApoio: 0 }], 8)
+  assert.deepEqual(ficha.map(m => m.saldoDepois), [8, 10, 10])
+})
+
+test('almoxarifado: para onde vai (retiradas menos devoluções e estornos)', () => {
+  const r = consumoPorSetor([
+    { tipo: 'retirada', setor: 'RH', q: 5 }, { tipo: 'retirada', setor: 'TI', q: 2 }, { tipo: 'devolucao', setor: 'RH', q: 1 },
+    { tipo: 'estorno', estornoTipo: 'retirada', setor: 'TI', q: 2 }, { tipo: 'entrada', q: 50 },
+  ])
+  assert.deepEqual(r, [['RH', 4]])
+})
+
+test('almoxarifado: reposição do ponto de apoio pelo nível', () => {
+  assert.deepEqual(reposicaoDoPonto(10, 3, 10), { consumo: 7, repor: 7 })
+  assert.deepEqual(reposicaoDoPonto(6, 6, 10), { consumo: 0, repor: 4 })
+  assert.deepEqual(reposicaoDoPonto(6, 2, 0), { consumo: 4, repor: 0 })
+  assert.equal(reposicaoDoPonto(6, 8, 10).erro, 'alErroContouMais')
+  assert.equal(reposicaoDoPonto(6, -1, 10).erro, 'alErroContado')
+})
+
+test('almoxarifado: lista colada da planilha, categoria pelo nome e o cadastro', () => {
+  const { itens, erros } = lerListaColada('Nome;Unidade;Quantidade;Mínimo\nPapel A4 75 g;resma;12;5\nCaneta azul\tun\t1.200\t10\nGrampo 26/6|cx|9\nCaneta azul;un;3\nX;un;abc')
+  assert.deepEqual(itens.map(i => [i.nome, i.unidade, i.quantidade, i.minimo, i.categoria]), [
+    ['Papel A4 75 g', 'resma', 12, 5, 'papel'], ['Caneta azul', 'un', 1200, 10, 'escrita'], ['Grampo 26/6', 'cx', 9, 0, 'fixacao'],
+  ])
+  assert.deepEqual(erros.map(e => e.linha), [5, 6])
+  assert.equal(categoriaPeloNome('Toner HP 85A'), 'impressao')
+  assert.equal(categoriaPeloNome('Copo plástico 200 ml'), 'copa')
+  assert.equal(categoriaPeloNome('Papel toalha interfolha'), 'copa')
+  assert.equal(categoriaPeloNome('Bloco adesivo 76 × 76'), 'papel')
+  assert.equal(categoriaPeloNome('Pilha AA'), 'informatica')
+  assert.equal(categoriaPeloNome('Colaborador'), 'outros', 'cola só como palavra')
+  assert.deepEqual(errosDoItem({ nome: 'Caneta', unidade: 'un', minimo: 0, prazo: 7, categoria: 'escrita' }), [])
+  assert.deepEqual(errosDoItem({ nome: '', unidade: '', minimo: -1, prazo: 0, categoria: 'x', porEmbalagem: 0 }).map(e => e[0]),
+    ['nome', 'unidade', 'minimo', 'prazo', 'porEmbalagem', 'categoria'])
+  assert.ok(casaComBusca({ nome: 'Caneta esferográfica azul', local: 'Armário 1' }, 'caneta armario'))
+  assert.ok(!casaComBusca({ nome: 'Caneta esferográfica azul' }, 'lapis'))
 })

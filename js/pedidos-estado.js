@@ -4,6 +4,8 @@
 export const Q = {
   pedidoFonteDuplicar: null,
   duplicarDeNovo: false,
+  // O pedido de reposição que o Almoxarifado montou ('almox'), ou vazio
+  duplicarOrigem: '',
   abrirNovoAoEntrar: false,
   unsubPedidos: null,
   resizeLigado: false, // um só ouvinte de resize para as setas do quadro
@@ -27,6 +29,7 @@ export const Q = {
   viewsSalvas: [],
   visaoAtiva: null,
   selecionados: new Set(),
+  modoSelecao: false,   // celular: as caixas só aparecem depois de "Selecionar"
   etapaMovel: null, // etapa mostrada no celular (régua)
   arrastandoToque: false,
   arrastoAtivo: false,

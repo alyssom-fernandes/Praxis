@@ -129,7 +129,7 @@ select option {
   .decisao-fato { display: flex; align-items: baseline; justify-content: space-between; gap: var(--esp-150); padding: var(--esp-150) var(--esp-200); }
   .decisao-fato dt { margin: 0; flex-shrink: 0; max-width: 50%; white-space: normal; line-height: 1.35; }
   .decisao-fato dd { align-items: flex-end; text-align: right; }
-  .decisao-valor .dt-numeral { font-size: 1.3rem; }
+  .decisao-valor .dt-numeral { font-size: var(--t-titulo-2); }
   .decisao-sub { white-space: normal; }
   .decisao-resp dd { flex-direction: row-reverse; text-align: right; }
   .decisao-resp .decisao-resp-txt { align-items: flex-end; }
@@ -296,9 +296,18 @@ select option {
   html.titulo-fora .lateral-marca { opacity: 0; visibility: hidden; transition: opacity 0.2s ease, visibility 0s 0.2s; }
   .lateral-marca .marca { font-size: var(--t-titulo-2); }
   .lateral-icone { width: 44px; height: 44px; min-height: 44px; margin-right: calc(var(--esp-150) * -1); }
-  /* A lupa vai para a direita, junto do sino (a margem automática vence o
-     space-between da faixa) */
-  .lateral-buscar { display: inline-flex; margin-left: auto; margin-right: 0; }
+  /* À direita, juntos: o sino, o "+" do módulo e a Conta (estética 08/12: a
+     barra de baixo ficou só com abas). A margem automática vence o
+     space-between da faixa; só o último ícone encosta na borda */
+  .lateral-topo .notif-wrap { margin-left: auto; }
+  /* O nome da aba no título e no "‹ voltar" das fichas */
+  .nome-largo { display: none; }
+  .nome-curto { display: inline; }
+  .lateral-topo .lateral-icone { margin-right: 0; }
+  .topo-acoes { display: flex; align-items: center; margin-right: calc(var(--esp-150) * -1); }
+  .topo-novo { color: var(--gold); }
+  .topo-novo svg { width: 24px; height: 24px; }
+  .topo-conta .bnav-avatar { width: 28px; height: 28px; }
   .desliza-acao {
     position: absolute; inset: 0; display: flex; align-items: center; justify-content: flex-end;
     padding-right: var(--esp-250); background: var(--card2); color: var(--text2);
@@ -326,7 +335,11 @@ select option {
   .lateral[data-mode="config"] .lateral-nav > .lateral-item,
   .lateral[data-mode="config"] .lateral-grupo-rotulo,
   .lateral[data-mode="config"] .lateral-n { display: none; }
-  .lateral[data-mode="config"] .lateral-grupo { flex-direction: row; gap: var(--esp-075); margin: 0; padding: 0; border: none; }
+  .lateral[data-mode="config"] .lateral-grupo { flex-direction: row; flex-shrink: 0; gap: var(--esp-075); margin: 0; padding: 0; border: none; }
+  /* Só a Administração na faixa: os módulos já estão na barra de baixo (com
+     eles, a faixa virava quatro linhas e comia metade da tela) */
+  .lateral[data-mode="config"] .lateral-nav { flex-wrap: nowrap; }
+  .lateral[data-mode="config"] .lateral-grupo:not(#lateral-cadastros) { display: none; }
   .lateral[data-mode="config"] .lateral-grupo .lateral-item {
     min-height: 44px;
     padding: 0 var(--esp-150);
@@ -360,17 +373,19 @@ select option {
   /* Busca + Filtros + quadro/lista numa linha; filtros rápidos roláveis embaixo */
   .pedidos-controles { flex-wrap: wrap; gap: var(--esp-100) var(--esp-100); min-height: 0; margin-top: var(--esp-200); border-bottom: none; }
   .pedidos-busca { order: 1; flex: 1 1 0; min-width: 0; }
-  .pedidos-busca input { height: 42px; min-height: 42px; font-size: var(--t-titulo-3); }
+  .pedidos-busca input { font-size: var(--t-titulo-3); }
   .pedidos-filtros-wrap { order: 2; position: static; margin-left: 0; }
-  .pedidos-btn-filtros { min-width: 48px; height: 48px; min-height: 48px; padding: 0 var(--esp-150); justify-content: center; }
+  /* Na altura da busca (44 px) */
+  .pedidos-btn-filtros { min-width: 44px; height: 44px; min-height: 44px; padding: 0 var(--esp-150); justify-content: center; }
   .pedidos-btn-filtros-txt { display: none; }
   .pedidos-btn-filtros svg { width: 17px; height: 17px; }
   .view-toggle { order: 3; }
-  .view-toggle button { width: 44px; height: 46px; }
+  .view-toggle button { width: 44px; height: 44px; }
   .pedidos-rapidos {
     order: 4;
     flex: 1 0 100%;
-    min-height: 44px;
+    min-height: 48px;
+    align-items: center;   /* filtros de 36 px, sem esticar até a altura da faixa */
     margin: var(--esp-025) calc(var(--esp-200) * -1) 0;
     padding: 0 var(--esp-200);
     gap: var(--esp-250);
@@ -378,7 +393,13 @@ select option {
     -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
     mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
   }
-  .rapido { min-height: 44px; font-size: var(--t-corpo); }
+  /* Controles do topo com altura de app (estética 08/12): filtros de 36 px à
+     vista e 44 de toque (o ::after estende a área); a busca preenchida, como a
+     do iPhone, com os 44 px do toque; antes, tudo com 48 px à vista */
+  .rapido { min-height: var(--controle-h); font-size: var(--t-corpo); }
+  .rapido::after { content: ''; position: absolute; inset: calc(var(--esp-050) * -1) 0; }
+  html .search-input-wrap input[type="search"] { height: 44px; min-height: 44px; background: var(--preenchido); border-color: transparent; border-radius: var(--radius-card); }
+  html .search-input-wrap input[type="search"]:focus { border-color: var(--gold-border); }
 
   /* Painel de filtros vira folha de baixo, acima de tudo */
   .painel-filtros {
@@ -400,14 +421,34 @@ select option {
   .pf-fundo { display: block; position: fixed; inset: 0; z-index: calc(var(--z-folha) - 1); background: var(--overlay); }
   body.pf-aberto { overflow: hidden; }
   body.pf-aberto .bottom-nav { display: none; }
+  /* A folha mora dentro da barra de controles: o desfoque da barra virava a
+     referência do "fixed" (a folha nascia presa ao alto) e a camada 20 a
+     deixava atrás do fundo escuro. Com a folha aberta, a barra perde os dois */
+  body.pf-aberto .pedidos-controles { -webkit-backdrop-filter: none; backdrop-filter: none; z-index: var(--z-folha); }
   .pf-cabeca { padding: var(--esp-100) var(--esp-100) var(--esp-100) var(--esp-200); }
   .pf-fechar, .pf-limpar { min-height: 40px; }
   .pf-fechar { width: 40px; height: 40px; }
   .pf-corpo { padding: var(--esp-200); gap: var(--esp-250); }
-  .pf-grade { grid-template-columns: 1fr; gap: var(--esp-200); }
-  .pf-campo select,
+  /* Filtros em linhas agrupadas, como os outros formulários das folhas
+     (estética 08/12): rótulo à esquerda, valor à direita, fio entre elas */
+  .pf-grade { display: flex; flex-direction: column; gap: 0; background: var(--card2); border: 1px solid var(--borda-campo); border-radius: var(--radius-card); overflow: hidden; }
+  .pf-campo { position: relative; display: flex; align-items: center; gap: var(--esp-150); min-height: 48px; padding: 0 var(--esp-200); }
+  .pf-campo[hidden], .painel-filtros:not([data-modo="lista"]) .pf-ordem { display: none; }
+  .pf-campo + .pf-campo::before { content: ''; position: absolute; top: 0; left: var(--esp-200); right: 0; border-top: 1px solid var(--line); }
+  .pf-campo > label { flex: 0 1 auto; margin: 0; font-size: var(--t-corpo); font-weight: 500; color: var(--text); }
+  .pf-campo > select { flex: 1 1 0; min-width: 4.5rem; min-height: 46px; padding: 0 var(--esp-300) 0 0; border: 0; border-radius: 0; background-color: transparent; background-position: right 0 center; text-align: right; text-align-last: right; font-size: var(--t-titulo-3); }
+  .pf-campo > select:focus-visible { outline: none; }
+  /* Campo solto numa folha, no toque: a borda acende na cor do foco, sem o
+     anel afastado, que parecia erro ao abrir a folha (estética 08/12) */
+  @media (hover: none) {
+    .modal input:not([type="checkbox"]):not([type="radio"]):focus-visible { outline: none; border-color: var(--foco); }
+    .modal textarea:focus-visible { outline: none; border-color: var(--foco); }
+  }
+  .pf-campo:has(> select:focus-visible) { box-shadow: inset 0 -2px 0 var(--foco); }
+  .pf-campo.pf-periodo { flex-direction: column; align-items: stretch; gap: var(--esp-100); padding: var(--esp-150) var(--esp-200); }
+  .pf-periodo .pf-rotulo { margin: 0; font-size: var(--t-corpo); font-weight: 500; color: var(--text); }
   .pf-datas .campo-data-texto { min-height: 44px; font-size: var(--t-titulo-3); }
-  .painel-filtros[data-modo="lista"] .pf-ordem { display: block; }
+  .painel-filtros[data-modo="lista"] .pf-ordem { display: flex; }
   .pf-visao-nome { min-height: 52px; }
   .pf-visao-acao { width: 40px; height: 40px; min-height: 40px; }
   .pf-salvar { min-height: 44px; }
@@ -518,6 +559,35 @@ select option {
   .table-card-mobile.pedidos-tabela tbody tr.selecionada { background: var(--gold-dim); box-shadow: 0 1px 0 var(--border-strong), inset 0 0 0 1px var(--gold-border); }
   .table-card-mobile.pedidos-tabela tbody td { display: block; min-width: 0; padding: 0; border: none; font-size: var(--t-corpo); }
   .table-card-mobile.pedidos-tabela tbody td::before { content: none; display: none; }
+  /* Folha "Filtros" dos módulos (js/folha-filtros.js): unidade, tipo e
+     empresa saem do alto da tela; o botão fica ao lado da busca */
+  .btn-filtros-folha:not([hidden]) { display: inline-flex; order: 2; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; justify-content: center; }
+  .btn-filtros-folha.tem-filtro { color: var(--gold); border-color: var(--gold-border); }
+  .sv-controles .eq-filtros, .al-controles > .al-empresa { display: none; }
+  .ff-fundo { position: fixed; inset: 0; z-index: calc(var(--z-folha) - 1); background: var(--overlay); }
+  .ff-folha {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-folha);
+    padding: var(--esp-400) var(--esp-250) calc(var(--esp-300) + env(safe-area-inset-bottom, 0px));
+    background: var(--card); border-radius: var(--radius) var(--radius) 0 0; box-shadow: var(--shadow-lg);
+    animation: folhaSobe 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .ff-folha::before { content: ''; position: absolute; top: var(--esp-100); left: calc(50% - 18px); width: 36px; height: 5px; border-radius: 3px; background: var(--border-strong); }
+  .ff-cab { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-150); margin-bottom: var(--esp-200); }
+  .ff-cab h2 { font-size: var(--t-titulo-2); font-weight: 700; color: var(--text); }
+  .ff-corpo .eq-filtros { display: flex; flex-direction: column; gap: var(--esp-150); }
+  .ff-corpo select { width: 100%; max-width: none; flex: none; }
+  body:has(.ff-folha) .bottom-nav { display: none; }
+
+  /* Caixas de seleção só no modo "Selecionar" (estética 08/12): fora dele, o
+     cartão começa na borda, sem a coluna da caixa */
+  .lista-selecionar { display: flex; justify-content: flex-end; margin: calc(var(--esp-100) * -1) 0 var(--esp-050); }
+  .lista-selecionar .btn-link { min-height: 44px; }
+  .pedidos-tabela-wrap:not(.modo-selecao) .table-card-mobile.pedidos-tabela td.c-cb { display: none; }
+  .pedidos-tabela-wrap:not(.modo-selecao) .table-card-mobile.pedidos-tabela tbody tr {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "pedido pedido" "empresa empresa" "status valor" "prazo valor";
+    padding-left: var(--esp-200);
+  }
   .table-card-mobile.pedidos-tabela td.c-cb { grid-area: cb; width: auto; display: flex; align-items: flex-start; justify-content: center; padding-top: 1px; }
   .table-card-mobile.pedidos-tabela td.c-cb input { width: 18px; height: 18px; opacity: 0.6; }
   .table-card-mobile.pedidos-tabela td.c-cb input:checked { opacity: 1; }
@@ -546,7 +616,6 @@ select option {
   .bulk-clear { width: 44px; height: 44px; min-height: 44px; }
 
   /* Modal de novo pedido: campos curtos em pares para encurtar a folha */
-  .np-legenda { display: none; }
   .form-grid-3.np-grid { grid-template-columns: 1fr 1fr; gap: var(--esp-200) var(--esp-150); }
   .np-grid > .form-group.col-span-3,
   .np-grid > [data-campo="np-empresa"] { grid-column: 1 / -1; }
@@ -626,10 +695,17 @@ select option {
     -webkit-tap-highlight-color: transparent;
   }
   .bottom-nav-item:active { transform: none !important; opacity: 0.7; }
+  /* Toque com resposta, como no iPhone: a linha acende enquanto o dedo está
+     nela, e o cartão do quadro afunda um pouco */
+  @media (hover: none) {
+    :is(.sv-item, .al-mov, .menu-acoes-item, .um-item, .notif-item, .dialog-opcao-rica, .lp-linha, .cfg-linha):active { background: var(--card3); transition: none; }
+    .kcard:active { transform: scale(0.985); transition: transform 0.08s ease; }
+  }
   .bottom-nav-item svg { width: 20px; height: 20px; flex-shrink: 0; }
   .bottom-nav-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
-  /* Item ativo: ícone e rótulo no bronze, como a aba ativa do iOS */
-  .bottom-nav-item.active { color: var(--gold); font-weight: 700; }
+  /* Item ativo: ícone e rótulo no bronze, como a aba ativa do iOS (só a cor
+     muda: com o negrito, o rótulo alargava e cortava a 360 px) */
+  .bottom-nav-item.active { color: var(--gold); }
   .bottom-nav-item.active svg { color: var(--gold); }
   .bottom-nav-item[aria-expanded="true"] { color: var(--text); }
   .bottom-nav-item:focus-visible { outline: 2px solid var(--foco); outline-offset: -4px; }
@@ -667,6 +743,25 @@ select option {
     font-variant-numeric: tabular-nums lining-nums;
   }
   .bottom-nav-item .bnav-contagem:empty { display: none; }
+  /* Ícones numa caixa só de 24 px: o "+" e o avatar da Conta tiravam os
+     rótulos da linha dos outros; o número ganha um anel da cor da barra e
+     não cobre mais o desenho do ícone (estética 08/12) */
+  .bottom-nav-item > svg { width: 24px; height: 24px; }
+  .bottom-nav-item .bnav-contagem { top: var(--esp-050); left: calc(50% + var(--esp-100)); box-shadow: 0 0 0 2px var(--bg); }
+
+  /* Texto corrido com a entrelinha do iPhone (1,33–1,4): 1,6 soava a site */
+  :is(.vazio-texto, .decisao-desc, .dialog p, .pedidos-resumo, .sv-vazio-bloco p) { line-height: 1.4; }
+  /* O fio grosso fica onde encabeça um bloco; sobre o estado vazio, sob a
+     busca, ele cortava a tela sem título acima */
+  :is(.vazio:not(.solto), .sv-vazio-bloco) { border-top: 0; padding-top: var(--esp-300); }
+  /* Folha de Filtros com o mesmo puxador das outras */
+  .painel-filtros { padding-top: var(--esp-300); }
+  .painel-filtros::before {
+    content: ''; position: absolute; top: var(--esp-100); left: calc(50% - 18px);
+    width: 36px; height: 5px; border-radius: 3px; background: var(--border-strong);
+  }
+  /* Ação única na barra do detalhe: a largura toda, não sozinha num canto */
+  .decisao-acoes > :only-child { flex: 1 1 auto; }
 }
 
 /* Quadro no celular: o resumo numa linha e os filtros rápidos no topo da
@@ -697,7 +792,12 @@ select option {
 
   /* Janelas: os botões do rodapé do mesmo tamanho, acima da barra de gestos */
   .modal-footer { padding: var(--esp-150) var(--esp-200) calc(var(--esp-150) + env(safe-area-inset-bottom, 0px)); }
-  .modal-footer > .btn-primary, .modal-footer > .btn-secondary, .modal-footer > .btn-danger { flex: 1 1 0; min-height: 48px; }
+  .modal-footer > .btn-primary, .modal-footer > .btn-secondary, .modal-footer > .btn-danger { flex: 1 1 0; min-width: 0; min-height: 48px; }
+  /* Um recuo só nas folhas (eram 24, 20 e 16 px): título, campos e botões na
+     mesma linha vertical; o X fica um pouco mais perto da borda */
+  .modal-overlay .modal > .modal-header { padding-left: var(--esp-250); padding-right: var(--esp-200); }
+  .modal-overlay .modal > .modal-body,
+  .modal-overlay .modal > .modal-footer { padding-left: var(--esp-250); padding-right: var(--esp-250); }
 
   /* O "+" da barra inferior faz o "Novo pedido" e o "Lançar compra" */
   .pedidos-head-acoes { display: none; }
@@ -719,26 +819,19 @@ select option {
 
   /* Compra já feita: tela inteira, como o formulário de um app */
   #modal-lancamento .modal { height: 100%; max-height: 100%; border-top: none; }
-  #modal-lancamento .modal-header { padding: var(--esp-150) var(--esp-150) var(--esp-150) var(--esp-200); }
-  #modal-lancamento .modal-body { padding: var(--esp-250) var(--esp-200); }
+  #modal-lancamento .modal-header { padding: var(--esp-150) var(--esp-200) var(--esp-150) var(--esp-250); }
+  #modal-lancamento .modal-body { padding: var(--esp-250); }
   body:has(#modal-lancamento.visible) .bottom-nav { display: none; }
   .lanc-revisao-acoes > button { flex: 1 1 0; }
-
-  /* Barra inferior: o "+" no meio, um ícone em bronze, sem o bloco saliente */
-  .bnav-novo { color: var(--gold); }
-  .bnav-novo-circulo {
-    display: flex !important;
-    align-items: center;
-    justify-content: center;
-    width: 26px;
-    height: 26px;
-    color: var(--gold);
-  }
-  .bnav-novo-circulo svg { width: 26px; height: 26px; }
 
   /* Pedido no celular (estilo novo, 27/11): a faixa da marca sai e o
      "‹ Pedidos" vira a barra de navegação, presa no alto, translúcida */
   body:has(#detalhe-root) .lateral { display: none; }   /* desde a primeira pintura: sem salto quando o pedido chega */
+  /* Uma barra só em toda ficha (estética 08/12): chamado, aparelho e item do
+     estoque também trocam a faixa da marca pelo "‹ Voltar", como o pedido */
+  body:has(.detalhe-head-linha) .lateral { display: none; }
+  /* O "⋯" da barra é um símbolo, como numa barra do iPhone: sem o bloco */
+  .detalhe-head-linha .btn-mais { background: transparent; border-color: transparent; color: var(--gold); }
   .detalhe-head-linha {
     position: sticky;
     top: var(--faixa-demo-h, 0px);   /* abaixo da faixa da demonstração, quando há */
@@ -752,6 +845,26 @@ select option {
     border-bottom: 1px solid var(--line);
   }
   .detalhe-voltar { font-size: var(--t-titulo-3); margin-left: 0; }
+  /* Menu "⋯" do pedido: folha de baixo, como a conta e os filtros (era um menu
+     de computador por cima do título). Aberto, a barra perde o desfoque, que
+     prenderia a folha no alto */
+  .detalhe-head-linha:has(.btn-mais[aria-expanded="true"]) { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg); z-index: var(--z-folha); }
+  body:has(.btn-mais[aria-expanded="true"]) .bottom-nav { display: none; }
+  .detalhe-head-linha .menu-acoes {
+    position: fixed; top: auto; left: 0; right: 0; bottom: 0;
+    min-width: 0;
+    padding: var(--esp-150) var(--esp-200) calc(var(--esp-200) + env(safe-area-inset-bottom, 0px));
+    border: none;
+    border-radius: var(--radius) var(--radius) 0 0;
+    box-shadow: 0 0 0 100vmax var(--overlay);
+    animation: folhaSobe 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .detalhe-head-linha .menu-acoes { padding-top: var(--esp-400); }
+  .detalhe-head-linha .menu-acoes::before {
+    content: ''; position: absolute; top: var(--esp-100); left: calc(50% - 18px);
+    width: 36px; height: 5px; border-radius: 3px; background: var(--border-strong);
+  }
+  .detalhe-head-linha .menu-acoes-item { min-height: 48px; font-size: var(--t-titulo-3); }
   /* Voltar pela borda (js/app.js): a tela acompanha o dedo */
   .main-content { transition: transform 0.18s cubic-bezier(0.32, 0.72, 0, 1); }
   .main-content.arrastando-borda { transition: none; }
@@ -785,7 +898,7 @@ select option {
   .decisao-fato dd { align-items: flex-start; text-align: left; }
   .decisao-resp dd { flex-direction: row; text-align: left; }
   .decisao-resp .decisao-resp-txt { align-items: flex-start; }
-  .decisao-valor .dt-numeral { font-size: 1.55rem; }
+  .decisao-valor .dt-numeral { font-size: var(--t-display-m); }
   .decisao-resp-nome { white-space: normal; }
 }
 

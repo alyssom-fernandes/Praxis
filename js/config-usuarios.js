@@ -10,7 +10,7 @@ import { renderNotificacoes } from './notificacoes.js'
 import { PERFIS, PERFIS_LABEL, t } from './constants.js'
 import { debounce, validarEmail, normalizarTexto, formatCNPJ, empresasDoUsuario, dataAbsoluta } from './utils.js'
 import { gravarAuditado } from './auditoria.js'
-import { PERFIL_NENHUM, PERFIL_PRESTADOR, PAPEIS_SERVICOS, PAPEIS_EQUIP, papelServicos, papelEquip } from './modulos.js'
+import { PERFIL_NENHUM, PERFIL_PRESTADOR, PAPEIS_SERVICOS, PAPEIS_EQUIP, PAPEIS_ALMOX, papelServicos, papelEquip, papelAlmox } from './modulos.js'
 import {
   ICO, tf, plural, cabecalho, resumoCarregando, botaoNovo, linhaVazia, linhasEsqueleto, esc,
   perfilHtml, dataAcesso, iniciais,
@@ -102,19 +102,19 @@ export async function renderConfigUsuarios() {
           <div class="cfg-aviso" id="usr-aviso-supremo" hidden>${ICO.cadeado()}<span>${t('cfgSomenteSupremo')}</span></div>
           <div class="form-grid form-grid-2 cfg-form">
             <div class="form-group col-span-2" data-campo="usr-nome">
-              <label for="usr-nome">${t('cfgNome')} <span class="cfg-req" aria-hidden="true">*</span></label>
+              <label for="usr-nome">${t('cfgNome')}</label>
               <input type="text" id="usr-nome" placeholder="${t('cfgNomeCompleto')}" maxlength="80" autocomplete="off">
             </div>
             <div class="form-group col-span-2" data-campo="usr-email">
               <label class="emp-opcao-check usr-sem-email" id="usr-sem-email-linha" hidden>
                 <input type="checkbox" id="usr-sem-email"> <span>${t('cfgSemEmail')}</span>
               </label>
-              <label for="usr-email" id="usr-email-rotulo">${t('cfgEmail')} <span class="cfg-req" aria-hidden="true">*</span></label>
+              <label for="usr-email" id="usr-email-rotulo">${t('cfgEmail')}</label>
               <input type="email" id="usr-email" placeholder="${t('cfgEmailPlaceholder')}" autocomplete="off">
               <span class="form-hint" id="usr-email-dica" hidden></span>
             </div>
             <div class="form-group" data-campo="usr-perfil">
-              <label for="usr-perfil">${t('modCompras')} <span class="cfg-req" aria-hidden="true">*</span></label>
+              <label for="usr-perfil">${t('modCompras')}</label>
               <select id="usr-perfil"></select>
             </div>
             <div class="form-group" data-campo="usr-ativo" id="usr-ativo-grupo">
@@ -139,9 +139,16 @@ export async function renderConfigUsuarios() {
                 ${PAPEIS_EQUIP.map(p => `<option value="${p}">${t(`papel_equipamentos_${p}`)}</option>`).join('')}
               </select>
             </div>
+            <div class="form-group" data-campo="usr-almox" id="usr-almox-grupo">
+              <label for="usr-almox">${t('modAlmoxarifado')}</label>
+              <select id="usr-almox">
+                <option value="">${t('papelNenhum')}</option>
+                ${PAPEIS_ALMOX.map(p => `<option value="${p}">${t(`papel_almoxarifado_${p}`)}</option>`).join('')}
+              </select>
+            </div>
             <p class="cfg-perfil-desc col-span-2" id="usr-modulos-desc">${t('cfgModulosDica')}</p>
             <div class="form-group col-span-2" data-campo="usr-prestadora" id="usr-prestadora-grupo" hidden>
-              <label for="usr-prestadora">${t('svPrestadora')} <span class="cfg-req" aria-hidden="true">*</span></label>
+              <label for="usr-prestadora">${t('svPrestadora')}</label>
               <select id="usr-prestadora"></select>
               <label class="emp-opcao-check usr-prestador-admin">
                 <input type="checkbox" id="usr-prestador-admin"> <span>${t('cfgContaDaPrestadora')}</span>
@@ -150,7 +157,7 @@ export async function renderConfigUsuarios() {
             </div>
             <div class="form-group col-span-2" data-campo="usr-empresas">
               <div class="cfg-rotulo-linha">
-                <span class="cfg-rotulo-campo" id="usr-empresas-rotulo">${t('cfgColEmpresas')} <span class="cfg-req" aria-hidden="true">*</span></span>
+                <span class="cfg-rotulo-campo" id="usr-empresas-rotulo">${t('cfgColEmpresas')}</span>
                 <button type="button" class="cfg-link" id="usr-empresas-todas">${t('cfgSelecionarTodas')}</button>
               </div>
               <div class="cfg-checklist" id="usr-empresas-checks" role="group" aria-labelledby="usr-empresas-rotulo"></div>
@@ -206,7 +213,8 @@ async function _carregar() {
     _prestadoras = fornSnap.docs.map(d => ({ id: d.id, ...d.data() }))
       .sort((a, b) => (a.nomeExibicao || a.nome || '').localeCompare(b.nomeExibicao || b.nome || '', 'pt-BR'))
     _convites = convites
-    _usuarios = usrSnap.docs.map(d => ({ id: d.id, ...d.data() }))
+    // A conta técnica da demonstração (perfil 'demo') não é uma pessoa da equipe
+    _usuarios = usrSnap.docs.map(d => ({ id: d.id, ...d.data() })).filter(u => u.perfil !== 'demo')
       // Na demo, a conta de login não aparece: quem está na tela são as pessoas da demonstração
       .filter(u => !(sessao.isDemo && u.email === 'demo@praxis.app'))
       .sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR'))
@@ -308,7 +316,7 @@ function _renderTabela() {
     } else {
       tbody.innerHTML = linhaVazia(COLUNAS, {
         titulo: t('cfgSemUsuariosTitulo'), texto: t('cfgSemUsuariosSub'),
-        acao: `<button class="btn-secondary btn-sm" data-acao-vazio="novo">${ICO.mais(13)}${t('btnNovoUsuario')}</button>`,
+        acao: `<button class="btn-secondary btn-sm" data-acao-vazio="novo">${t('btnNovoUsuario')}</button>`,
       })
     }
     return
@@ -364,6 +372,7 @@ function _modulosHtml(u) {
   const partes = []
   if (u.servicos) partes.push(`${t('modServicos')}: ${t(`papel_servicos_${u.servicos}`)}`)
   if (u.equipamentos) partes.push(`${t('modEquipamentos')}: ${t(`papel_equipamentos_${u.equipamentos}`)}`)
+  if (u.almoxarifado) partes.push(`${t('modAlmoxarifado')}: ${t(`papel_almoxarifado_${u.almoxarifado}`)}`)
   return partes.length ? `<span class="usr-modulos">${esc(partes.join(' · '))}</span>` : ''
 }
 
@@ -416,12 +425,13 @@ function _descreverPerfil() {
   el.textContent = p ? t(`perfilDesc_${p}`) : ''
   // O prestador (de fora) só tem Serviços, na prestadora dele
   const prest = p === PERFIL_PRESTADOR
-  for (const id of ['usr-servicos-grupo', 'usr-equip-grupo', 'usr-modulos-desc']) document.getElementById(id).hidden = prest
+  for (const id of ['usr-servicos-grupo', 'usr-equip-grupo', 'usr-almox-grupo', 'usr-modulos-desc']) document.getElementById(id).hidden = prest
   document.getElementById('usr-prestadora-grupo').hidden = !prest
 }
 function _preencherModulos(u = {}) {
   document.getElementById('usr-servicos').value = u.perfil === PERFIL_PRESTADOR ? '' : (papelServicos({ ...u, perfil: u.perfil === 'supremo' ? 'gestor' : u.perfil }) || '')
   document.getElementById('usr-equip').value = u.perfil === PERFIL_PRESTADOR ? '' : (papelEquip({ ...u, perfil: u.perfil === 'supremo' ? 'gestor' : u.perfil }) || '')
+  document.getElementById('usr-almox').value = u.perfil === PERFIL_PRESTADOR ? '' : (papelAlmox({ ...u, perfil: u.perfil === 'supremo' ? 'gestor' : u.perfil }) || '')
   document.getElementById('usr-prestadora').value = u.fornecedorId || ''
   document.getElementById('usr-prestador-admin').checked = u.prestadorAdmin === true
 }
@@ -431,6 +441,7 @@ function _camposDosModulos(perfil) {
   return {
     servicos: prest ? null : (document.getElementById('usr-servicos').value || null),
     equipamentos: prest ? null : (document.getElementById('usr-equip').value || null),
+    almoxarifado: prest ? null : (document.getElementById('usr-almox').value || null),
     fornecedorId: prest ? (document.getElementById('usr-prestadora').value || null) : null,
     prestadorAdmin: prest && document.getElementById('usr-prestador-admin').checked,
   }
@@ -445,7 +456,7 @@ function _atualizarBotaoTodas() {
 
 function _travarFormulario(travar) {
   const modal = document.getElementById('modal-usuario')
-  modal.querySelectorAll('#usr-nome, #usr-perfil, #usr-servicos, #usr-equip, #usr-prestadora, #usr-prestador-admin, .emp-check').forEach(el => { el.disabled = travar })
+  modal.querySelectorAll('#usr-nome, #usr-perfil, #usr-servicos, #usr-equip, #usr-almox, #usr-prestadora, #usr-prestador-admin, .emp-check').forEach(el => { el.disabled = travar })
   const wrap = document.getElementById('usr-ativo-wrap')
   wrap.setAttribute('aria-disabled', String(travar))
   wrap.tabIndex = travar ? -1 : 0
@@ -667,7 +678,7 @@ async function _salvarUsuario() {
   if (!perfil)                      marcarErro('usr-perfil', t('perfilObrigatorio'))
   const modulos = _camposDosModulos(perfil)
   if (perfil === PERFIL_PRESTADOR && !modulos.fornecedorId) marcarErro('usr-prestadora', t('cfgPrestadoraObrigatoria'))
-  if (perfil === PERFIL_NENHUM && !modulos.servicos && !modulos.equipamentos) marcarErro('usr-perfil', t('cfgSemModulo'))
+  if (perfil === PERFIL_NENHUM && !modulos.servicos && !modulos.equipamentos && !modulos.almoxarifado) marcarErro('usr-perfil', t('cfgSemModulo'))
   if (!empresas.length)             marcarErro('usr-empresas', t('empresaObrigatoria'))
   if (editando && id === _meuId() && !ativo) marcarErro('usr-ativo', t('cfgNaoDesativarVoce'))
   if (modal.querySelector('[data-campo].invalido')) { focarPrimeiroErro(modal); return }

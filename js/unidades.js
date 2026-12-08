@@ -91,11 +91,11 @@ function _modalUnidade() {
         <div class="modal-body">
           <div class="form-grid cfg-form">
             <div class="form-group" data-campo="un-nome">
-              <label for="un-nome">${t('unNome')} <span class="cfg-req" aria-hidden="true">*</span></label>
+              <label for="un-nome">${t('unNome')}</label>
               <input type="text" id="un-nome" maxlength="80" autocomplete="off" placeholder="${t('unNomeExemplo')}">
             </div>
             <div class="form-group" data-campo="un-empresa">
-              <label for="un-empresa">${t('unColEmpresa')} <span class="cfg-req" aria-hidden="true">*</span></label>
+              <label for="un-empresa">${t('unColEmpresa')}</label>
               <select id="un-empresa"></select>
             </div>
             <div class="form-group" data-campo="un-endereco">
@@ -105,7 +105,7 @@ function _modalUnidade() {
             <div class="form-group" data-campo="un-local">
               <span class="cfg-rotulo-campo">${t('unLocalizacao')}</span>
               <p class="form-hint" id="un-local-txt">${t('unLocalSem')}</p>
-              <button type="button" class="btn-secondary btn-sm" id="un-usar-local">${icone('local', 16)}${t('unUsarLocal')}</button>
+              <button type="button" class="btn-secondary btn-sm" id="un-usar-local">${t('unUsarLocal')}</button>
             </div>
             <div class="form-group" data-campo="un-ativa" id="un-ativa-grupo">
               <span class="cfg-rotulo-campo" id="un-ativa-rotulo">${t('cfgAcesso')}</span>
@@ -137,7 +137,7 @@ function _modalPlaca() {
         </div>
         <div class="modal-footer">
           <button class="btn-secondary" id="placa-novo-codigo">${t('unNovoCodigo')}</button>
-          <button class="btn-primary" id="placa-pdf">${icone('baixar', 16)}${t('unBaixarPlaca')}</button>
+          <button class="btn-primary" id="placa-pdf">${t('unBaixarPlaca')}</button>
         </div>
       </div>
     </div>`
@@ -175,7 +175,7 @@ async function _carregar() {
       <td class="c-empresa" data-rotulo="${t('unColEmpresa')}">${esc(nomeEmpresa(u.empresaId))}</td>
       <td class="c-local" data-rotulo="${t('unColLocal')}">${typeof u.lat === 'number' ? `<span>${t('unComLocal')}</span>` : `<span class="cfg-mudo">${t('unSemLocalCurto')}</span>`}</td>
       <td class="c-acoes">
-        <button class="btn-secondary btn-sm un-btn-placa" data-placa="${esc(u.id)}">${icone('qr', 16)}${t('unPlaca')}</button>
+        <button class="btn-secondary btn-sm un-btn-placa" data-placa="${esc(u.id)}">${t('unPlaca')}</button>
       </td>
     </tr>`).join('')
 }

@@ -2,11 +2,10 @@ import { db, collection, getDocs, consulta } from './firebase.js'
 import { renderTopbar, initTopbarEvents, renderFooter, atualizarLateral } from './app.js'
 import { sessao } from './estado.js'
 import { definirTema, preferenciaTema, atalhosLigados, definirAtalhos, btnComLoading, exigirConexao, prxToast } from './ui.js'
-import { abrirTour } from './tour.js'
 import { renderNotificacoes } from './notificacoes.js'
 import { t, idioma, trocarIdioma } from './constants.js'
 import { empresasDoUsuario, mensagemDeErro } from './utils.js'
-import { ICO, cabecalho, perfilHtml, iniciais, revelarItemLateral, completarContagensLateral, esc } from './config-comum.js'
+import { cabecalho, perfilHtml, iniciais, revelarItemLateral, completarContagensLateral, esc } from './config-comum.js'
 
 // Ajustes: quem é você no Praxis, as preferências deste navegador e a cópia
 // dos dados (js/exportar-dados.js). Restaurar os dados de demonstração fica na
@@ -16,9 +15,9 @@ const _OPCOES_TEMA = ['auto', 'dark', 'light']
 export async function renderConfigGeral() {
   const u    = sessao.usuario || {}
   const tema = preferenciaTema()
-  const opcaoTema = (valor, icone, rotulo) => `
+  const opcaoTema = (valor, rotulo) => `
     <button type="button" class="cfg-seg-op ${tema === valor ? 'active' : ''}" role="radio" aria-checked="${tema === valor}" tabindex="${tema === valor ? 0 : -1}" data-tema="${valor}">
-      ${icone}<span>${rotulo}</span>
+      <span>${rotulo}</span>
     </button>`
 
   const app = document.getElementById('app')
@@ -60,11 +59,12 @@ export async function renderConfigGeral() {
                 <p class="cfg-item-desc">${t('cfgAparenciaDesc')}</p>
               </div>
               <div class="cfg-seg" id="cfg-tema" role="radiogroup" aria-labelledby="cfg-aparencia-titulo">
-                ${opcaoTema('auto', ICO.auto(), t('cfgTemaAuto'))}
-                ${opcaoTema('dark', ICO.lua(), t('cfgTemaEscuro'))}
-                ${opcaoTema('light', ICO.sol(), t('cfgTemaClaro'))}
+                ${opcaoTema('auto', t('cfgTemaAuto'))}
+                ${opcaoTema('dark', t('cfgTemaEscuro'))}
+                ${opcaoTema('light', t('cfgTemaClaro'))}
               </div>
             </div>
+            ${sessao.isDemo ? `
             <div class="cfg-item">
               <div class="cfg-item-texto">
                 <div class="cfg-item-titulo" id="cfg-idioma-titulo">${t('idiomaTitulo')}</div>
@@ -73,8 +73,8 @@ export async function renderConfigGeral() {
               <div class="cfg-seg" id="cfg-idioma" role="radiogroup" aria-labelledby="cfg-idioma-titulo">
                 ${[['pt', t('idiomaNomePt')], ['en', t('idiomaNomeEn')]].map(([v, nome]) => `<button type="button" class="cfg-seg-op ${idioma() === v ? 'active' : ''}" role="radio" aria-checked="${idioma() === v}" tabindex="${idioma() === v ? 0 : -1}" data-idioma="${v}" lang="${v === 'en' ? 'en' : 'pt-BR'}"><span>${nome}</span></button>`).join('')}
               </div>
-            </div>
-            <div class="cfg-item">
+            </div>` : ''}
+            <div class="cfg-item cfg-item-teclado">
               <div class="cfg-item-texto">
                 <div class="cfg-item-titulo" id="cfg-atalhos-titulo">${t('cfgAtalhosTitulo')}</div>
                 <p class="cfg-item-desc">${t('cfgAtalhosDesc')}</p>
@@ -83,14 +83,6 @@ export async function renderConfigGeral() {
                 ${[true, false].map(v => `<button type="button" class="cfg-seg-op ${atalhosLigados() === v ? 'active' : ''}" role="radio" aria-checked="${atalhosLigados() === v}" tabindex="${atalhosLigados() === v ? 0 : -1}" data-atalhos="${v ? 'on' : 'off'}"><span>${t(v ? 'cfgAtalhosLigados' : 'cfgAtalhosDesligados')}</span></button>`).join('')}
               </div>
             </div>
-            ${sessao.isDemo ? '' : `
-            <div class="cfg-item">
-              <div class="cfg-item-texto">
-                <div class="cfg-item-titulo">${t('tourTitulo')}</div>
-                <p class="cfg-item-desc">${t('tourDesc')}</p>
-              </div>
-              <button class="btn-secondary btn-sm cfg-item-acao" id="btn-ver-tour">${ICO.play(12)}<span>${t('btnVerTour')}</span></button>
-            </div>`}
           </div>
         </section>
 
@@ -102,7 +94,7 @@ export async function renderConfigGeral() {
                 <div class="cfg-item-titulo">${t('cfgCopiaTitulo')}</div>
                 <p class="cfg-item-desc">${t(u.perfil === 'supremo' ? 'cfgCopiaDescTodas' : 'cfgCopiaDesc')}</p>
               </div>
-              <button class="btn-secondary btn-sm cfg-item-acao" id="btn-exportar-dados" type="button">${ICO.baixar(12)}<span>${t('cfgCopiaBotao')}</span></button>
+              <button class="btn-secondary cfg-item-acao" id="btn-exportar-dados" type="button"><span>${t('cfgCopiaBotao')}</span></button>
             </div>
           </div>
         </section>
@@ -203,8 +195,6 @@ function _bindEvents() {
     atalhos.querySelector(`[data-atalhos="${novo ? 'on' : 'off'}"]`)?.focus()
   })
 
-  // abrirTour leva ao quadro de pedidos e começa o tour lá
-  document.getElementById('btn-ver-tour')?.addEventListener('click', () => abrirTour())
 
   // Cópia dos dados: lê tudo o que a pessoa alcança e baixa um JSON
   const btnCopia = document.getElementById('btn-exportar-dados')

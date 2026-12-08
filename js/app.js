@@ -1,7 +1,7 @@
 import { auth, onAuthStateChanged, db, doc, getDoc, updateDoc, serverTimestamp, naProjetoDemo } from './firebase.js'
 import { initTheme, mostrarCeu, mostrarSpinner, esconderSpinner, mostrarDemoBanner, initOfflineWatcher, initCommandPalette, abrirCommandPalette, marcaPraxis, simboloPraxis, prxEscolha, consumirVoltarDeModal, quandoHistoricoLivre, empilharVoltar, desempilharVoltar } from './ui.js'
 import { mostrarEntrada, carregarUsuario, fazerLogout, avisarNaEntrada, pedirConfirmacaoNaEntrada, estaSaindo, lembrarSessao, esquecerSessao, entradaNaDemoPendente, continuarEntradaNaDemo } from './auth.js'
-import { PERFIS, PERFIS_LABEL, t, carregarIdioma } from './constants.js'
+import { PERFIS, PERFIS_LABEL, t, carregarIdioma, idioma, trocarIdioma } from './constants.js'
 import { gerarIniciais, esc, prefereMenosMovimento, marcarProjetoDemo } from './utils.js'
 import { iniciarCamposData } from './campo-data.js'
 import { PESSOAS_DEMO, pessoaEscolhida, escolherPessoa, esquecerPessoa } from './demo-pessoas.js'
@@ -10,7 +10,7 @@ import { icone } from './icones.js'
 import { papelCompras, papelServicos, papelEquip, modulosDe, telaInicial, moduloDaTela, papelNoModulo,
   cuidaDasUnidades, adminDaPrestadora, MODULOS } from './modulos.js'
 import { gruposDaLateral, ROTULO_MODULO } from './nav-modulos.js'
-import { renderBarraDeBaixo, atualizarContagensDaBarra, soCompras } from './barra-baixo.js'
+import { renderBarraDeBaixo, atualizarContagensDaBarra } from './barra-baixo.js'
 
 // ── Limpadores de listeners (2.13) ────────────────────────────
 const _limpadores = new Set()
@@ -166,6 +166,8 @@ onAuthStateChanged(auth, async (fireUser) => {
     sessao.usuario  = usuario
     sessao.fireUser = fireUser
     sessao.isDemo   = fireUser.email === 'demo@praxis.app'
+    // O inglês é da demonstração (para quem visita); no uso real, o app é em português
+    if (!sessao.isDemo && idioma() === 'en') { trocarIdioma('pt'); return }
     lembrarSessao()
     if (!sessao.isDemo) _registrarAcesso(fireUser.uid)
 
@@ -246,7 +248,7 @@ function _registrarAcesso(id) {
 // ── Pessoas da demonstração ───────────────────────────────────
 // Os módulos vêm da lista fixa (js/demo-pessoas.js): valem mesmo antes da
 // renovação gravar o perfil novo
-const _modulosDaPessoa = p => ({ servicos: p.servicos || null, equipamentos: p.equipamentos || null,
+const _modulosDaPessoa = p => ({ servicos: p.servicos || null, equipamentos: p.equipamentos || null, almoxarifado: p.almoxarifado || null,
   ...(p.fornecedorId ? { fornecedorId: p.fornecedorId, prestadorAdmin: p.prestadorAdmin === true } : {}) })
 async function _carregarPessoaDemo(id) {
   const base = PESSOAS_DEMO.find(p => p.id === id) || PESSOAS_DEMO[0]
@@ -295,9 +297,10 @@ export function navegar(tela, params = {}, { substituir = false } = {}) {
   })
 }
 
-// Os parâmetros de uma tela só de Serviços e Equipamentos (a unidade da placa,
-// o novo chamado ou aparelho já preenchido, o mês da conferência)
-const _PARAMS_DOS_MODULOS = ['u', 'c', 'eq', 'f', 'm', 'novo', 'desc', 'valor', 'forn', 'pedido', 'num', 'empresa', 'data']
+// Os parâmetros de uma tela só dos módulos (a unidade da placa, o novo chamado
+// ou aparelho já preenchido, o mês da conferência; no Almoxarifado, a empresa
+// do item e a ação que o QR da prateleira pede)
+const _PARAMS_DOS_MODULOS = ['u', 'c', 'eq', 'f', 'm', 'novo', 'desc', 'valor', 'forn', 'pedido', 'num', 'empresa', 'data', 'e', 'acao']
 
 // O voltar do celular (e do navegador) fecha primeiro a janela aberta; só
 // depois volta de tela (ui.js guarda uma entrada no histórico por janela)
@@ -465,6 +468,9 @@ const _TELAS = {
   'equipamentos':     ['./equipamentos.js',     'renderEquipamentos'],
   'equipamento':      ['./equipamento.js',      'renderEquipamento'],
   'contagem':         ['./contagem.js',         'renderContagem'],
+  // Almoxarifado (04/12/2026)
+  'almoxarifado':     ['./almoxarifado.js',     'renderAlmoxarifado'],
+  'almox-item':       ['./almox-item.js',       'renderAlmoxItem'],
   'unidades':         ['./unidades.js',         'renderUnidades'],
   // Catálogo do sistema visual, fora da navegação (docs/sistema.md)
   'sistema':          ['./sistema.js',          'renderSistema'],
@@ -547,6 +553,7 @@ function _itemAtivo(telaAtiva) {
   if (telaAtiva === 'config-alcadas') return 'alcadas'
   if (telaAtiva === 'chamado' || telaAtiva === 'qr') return 'servicos'
   if (telaAtiva === 'equipamento') return 'equipamentos'
+  if (telaAtiva === 'almox-item') return 'almoxarifado'
   if (telaAtiva === 'prestadora') return 'prestadoras'
   return telaAtiva
 }
@@ -559,7 +566,7 @@ const _ICONE_DO_ITEM = {
   pedidos: 'pedidos', fila: 'fila', relatorios: 'relatorios', 'cad-empresas': 'empresas', 'cad-categorias': 'categorias',
   'cad-fornecedores': 'fornecedores', usuarios: 'usuarios', alcadas: 'alcadas', auditoria: 'auditoria',
   servicos: 'servicos', conferencia: 'conferencia', prestadoras: 'prestadoras', equipamentos: 'equipamentos',
-  contagem: 'contagem', unidades: 'unidades',
+  contagem: 'contagem', unidades: 'unidades', almoxarifado: 'almoxarifado',
 }
 function _lateralRecolhida() {
   try { return localStorage.getItem(_CHAVE_LATERAL) === 'recolhida' } catch { return false }
@@ -591,6 +598,11 @@ function _carregarContagens() {
   try { Object.assign(sessao.lateral.contagens, JSON.parse(sessionStorage.getItem(_CHAVE_CONTAGENS) || '{}')) } catch {}
 }
 
+// Número na lateral só onde há algo a fazer (estética 08/12), como o Mail
+// conta só as não lidas: a fila, os chamados com a pessoa e o que é para
+// comprar já. Os totais (pedidos, cadastros, usuários) ficam nas telas
+const _CONTA_NA_LATERAL = new Set(['fila', 'servicos', 'almoxarifado'])
+
 function _contador(chave) {
   const n = sessao.lateral.contagens[chave]
   return Number.isFinite(n) ? String(n) : ''
@@ -609,7 +621,7 @@ export function renderTopbar(telaAtiva, modoConfig = false) {
     const dados = Object.entries(extra).map(([k, v]) => `data-${k}="${v}"`).join(' ')
     const on = ativo === chave
     const dica = _lateralRecolhida() ? ` data-tooltip="${esc(rotulo)}"` : ''
-    return `<a class="lateral-item ${on ? 'active' : ''}" href="?${qs}" data-nav="${tela}" data-item="${chave}" data-rotulo="${esc(rotulo)}"${dica} ${dados} ${on ? 'aria-current="page"' : ''}><span class="lateral-item-ico" aria-hidden="true">${icone(_ICONE_DO_ITEM[chave] || 'pedidos', 18)}</span><span class="lateral-item-rotulo">${rotulo}</span><span class="lateral-n" data-n="${chave}">${_contador(chave)}</span></a>`
+    return `<a class="lateral-item ${on ? 'active' : ''}" href="?${qs}" data-nav="${tela}" data-item="${chave}" data-rotulo="${esc(rotulo)}"${dica} ${dados} ${on ? 'aria-current="page"' : ''}><span class="lateral-item-ico" aria-hidden="true">${icone(_ICONE_DO_ITEM[chave] || 'pedidos', 18)}</span><span class="lateral-item-rotulo">${rotulo}</span>${_CONTA_NA_LATERAL.has(chave) ? `<span class="lateral-n" data-n="${chave}">${_contador(chave)}</span>` : ''}</a>`
   }
 
   return `
@@ -618,7 +630,6 @@ export function renderTopbar(telaAtiva, modoConfig = false) {
       <div class="lateral-topo">
         <span class="lateral-titulo" aria-hidden="true"></span>
         <a class="lateral-marca" href="?tela=${telaInicial(usuario)}" data-nav="${telaInicial(usuario)}"${telaInicial(usuario) === 'pedidos' ? ' data-filtro="todos"' : ''}>${marcaPraxis()}${simboloPraxis(26, 'lateral-simbolo')}<span class="sr-only">: ${t('navPedidos')}</span></a>
-        ${soCompras(usuario) ? '' : `<button type="button" class="lateral-icone lateral-buscar" id="btn-buscar-topo" aria-label="${t('navBuscar')}">${ICO.busca(19)}</button>`}
         <div class="notif-wrap" id="notif-wrap">
           <button type="button" class="lateral-icone" id="btn-notif" aria-label="${t('tooltipNotificacoes')}" aria-haspopup="dialog" aria-expanded="false" aria-controls="notif-dropdown" data-tooltip="${t('tooltipNotificacoes')}">
             ${ICO.sino(17)}
@@ -626,6 +637,7 @@ export function renderTopbar(telaAtiva, modoConfig = false) {
           </button>
           <div class="notif-dropdown" id="notif-dropdown" role="dialog" aria-label="${t('tooltipNotificacoes')}"></div>
         </div>
+        <div class="topo-acoes" id="topo-acoes"></div>
       </div>
 
       <nav class="lateral-nav" aria-label="${t('navNavegacao')}">
@@ -750,9 +762,6 @@ export function initTopbarEvents(_modoConfig = false) {
       navegar(tela, params)
     })
   })
-
-  // A lupa do alto (celular, quem não tem só Compras): a busca que a barra de baixo não tem
-  document.getElementById('btn-buscar-topo')?.addEventListener('click', () => abrirCommandPalette())
 
   document.getElementById('btn-avatar')?.addEventListener('click', e => {
     e.stopPropagation()
@@ -1084,7 +1093,8 @@ document.addEventListener('click', e => {
   const alvo = e.target.closest?.('[data-navegar]')
   if (!alvo || e.ctrlKey || e.metaKey || e.shiftKey || e.button > 0) return
   e.preventDefault()
-  navegar(alvo.dataset.navegar, alvo.dataset.id ? { id: alvo.dataset.id } : {})
+  // data-e: a empresa do item do Almoxarifado (almox/{empresa}/itens/{id})
+  navegar(alvo.dataset.navegar, { ...(alvo.dataset.id ? { id: alvo.dataset.id } : {}), ...(alvo.dataset.e ? { e: alvo.dataset.e } : {}) })
 })
 
 // ── Título grande que encolhe (celular) ───────────────────────
@@ -1101,6 +1111,7 @@ window.addEventListener('scroll', () => {
     if (faixa && faixa.getBoundingClientRect().height > 120) return
     const fora = !!(h1 && faixa && h1.getBoundingClientRect().bottom < faixa.getBoundingClientRect().bottom)
     document.documentElement.classList.toggle('titulo-fora', fora)
-    if (fora) { const alvo = faixa.querySelector('.lateral-titulo'); if (alvo && alvo.textContent !== h1.textContent) alvo.textContent = h1.textContent }
+    // innerText: só o nome à vista (o título dos módulos tem o nome curto do celular)
+    if (fora) { const alvo = faixa.querySelector('.lateral-titulo'); const txt = h1.innerText.trim(); if (alvo && alvo.textContent !== txt) alvo.textContent = txt }
   })
 }, { passive: true })

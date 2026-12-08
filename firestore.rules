@@ -66,8 +66,9 @@ service cloud.firestore {
     }
 
     // ── Acesso por módulo (27/11/2026) ─────────────────────────
-    // `perfil` é o papel em Compras (temPerfil acima). Serviços e Equipamentos
-    // têm papel próprio no usuário (`servicos`, `equipamentos`). Duas contas
+    // `perfil` é o papel em Compras (temPerfil acima). Serviços, Equipamentos
+    // e Almoxarifado têm papel próprio no usuário (`servicos`, `equipamentos`,
+    // `almoxarifado`). Duas contas
     // não têm Compras: 'nenhum' (pessoa da empresa só com os outros módulos)
     // e 'prestador' (técnico ou conta de uma prestadora, de fora: só os
     // chamados da prestadora dele, em `fornecedorId`). O supremo tem todos os
@@ -81,12 +82,14 @@ service cloud.firestore {
       let interno = perf in ['supremo', 'gestor', 'aprovador', 'comprador', 'financeiro', 'solicitante', 'nenhum'];
       let serv = doc.get('servicos', null);
       let equip = doc.get('equipamentos', null);
+      let almox = doc.get('almoxarifado', null);
       return {
         'perfil': perf,
         'supremo': perf == 'supremo',
         'compras': perf in ['supremo', 'gestor', 'aprovador', 'comprador', 'financeiro', 'solicitante'],
         'serv': perf == 'supremo' ? 'gestor' : (interno && serv in ['solicitante', 'financeiro', 'gestor'] ? serv : null),
         'equip': perf == 'supremo' ? 'gestor' : (interno && equip in ['consulta', 'responsavel', 'gestor'] ? equip : null),
+        'almox': perf == 'supremo' ? 'gestor' : (interno && almox in ['consulta', 'almoxarife', 'gestor'] ? almox : null),
         'forn': perf == 'prestador' ? doc.get('fornecedorId', '') : '',
         'padm': perf == 'prestador' && doc.get('fornecedorId', '') != '' && doc.get('prestadorAdmin', false) == true,
         'empresas': doc.get('empresas', [])
@@ -104,7 +107,7 @@ service cloud.firestore {
     // Pessoa da empresa com algum módulo (lê empresas, unidades e cadastros)
     function deDentro() {
       let a = acesso();
-      return estaLogado() && (a.compras || a.serv != null || a.equip != null);
+      return estaLogado() && (a.compras || a.serv != null || a.equip != null || a.almox != null);
     }
     // Quem cuida das unidades: quem administra (Compras) e os gestores dos outros módulos
     function cuidaDasUnidades() {
@@ -230,10 +233,11 @@ service cloud.firestore {
         return d.get('perfil', '') in ['supremo', 'gestor', 'aprovador', 'comprador', 'financeiro', 'solicitante', 'nenhum', 'prestador'] &&
           d.get('servicos', null) in [null, 'solicitante', 'financeiro', 'gestor'] &&
           d.get('equipamentos', null) in [null, 'consulta', 'responsavel', 'gestor'] &&
+          d.get('almoxarifado', null) in [null, 'consulta', 'almoxarife', 'gestor'] &&
           (d.get('perfil', '') != 'prestador' || (
             d.get('fornecedorId', '') is string && d.get('fornecedorId', '') != '' &&
             exists(/databases/$(database)/documents/fornecedores/$(d.get('fornecedorId', '-'))) &&
-            d.get('servicos', null) == null && d.get('equipamentos', null) == null)) &&
+            d.get('servicos', null) == null && d.get('equipamentos', null) == null && d.get('almoxarifado', null) == null)) &&
           (d.get('perfil', '') == 'prestador' || (d.get('fornecedorId', null) == null && d.get('prestadorAdmin', false) == false));
       }
       // A conta da prestadora (prestadorAdmin) cuida dos técnicos dela: só
@@ -245,7 +249,7 @@ service cloud.firestore {
         return estaLogado() && a.padm && request.auth.uid != userId &&
           d.get('perfil', '') == 'prestador' && d.get('fornecedorId', '') == a.forn &&
           d.get('prestadorAdmin', false) == false && d.get('empresas', []).hasOnly(a.empresas) &&
-          d.get('servicos', null) == null && d.get('equipamentos', null) == null &&
+          d.get('servicos', null) == null && d.get('equipamentos', null) == null && d.get('almoxarifado', null) == null &&
           (resource == null || (resource.data.get('fornecedorId', '') == a.forn &&
             resource.data.get('perfil', '') == 'prestador' && resource.data.get('prestadorAdmin', false) == false));
       }
@@ -295,9 +299,10 @@ service cloud.firestore {
           get(caminhoConvite()).data.expiraEm > request.time &&
           request.resource.data.keys().hasOnly(
             ['nome', 'email', 'perfil', 'empresas', 'ativo', 'convidadoPor', 'criadoEm', 'ultimoAcesso',
-             'servicos', 'equipamentos', 'fornecedorId', 'prestadorAdmin']) &&
+             'servicos', 'equipamentos', 'almoxarifado', 'fornecedorId', 'prestadorAdmin']) &&
           request.resource.data.get('servicos', null) == get(caminhoConvite()).data.get('servicos', null) &&
           request.resource.data.get('equipamentos', null) == get(caminhoConvite()).data.get('equipamentos', null) &&
+          request.resource.data.get('almoxarifado', null) == get(caminhoConvite()).data.get('almoxarifado', null) &&
           request.resource.data.get('fornecedorId', null) == get(caminhoConvite()).data.get('fornecedorId', null) &&
           request.resource.data.get('prestadorAdmin', false) == get(caminhoConvite()).data.get('prestadorAdmin', false) &&
           request.resource.data.get('nome', '') == get(caminhoConvite()).data.nome &&
@@ -347,15 +352,16 @@ service cloud.firestore {
         let d = request.resource.data;
         return d.keys().hasOnly(
             ['email', 'nome', 'perfil', 'empresas', 'ativo', 'criadoPor', 'criadoPorNome', 'criadoEm', 'expiraEm', 'auditoriaId',
-             'servicos', 'equipamentos', 'fornecedorId', 'prestadorAdmin']) &&
+             'servicos', 'equipamentos', 'almoxarifado', 'fornecedorId', 'prestadorAdmin']) &&
           d.email == email && email == email.lower() && email.matches('^[^@/ ]+@[^@/ ]+$') &&
           d.nome is string && d.nome.size() > 0 && d.nome.size() <= 80 &&
           d.perfil in ['supremo', 'gestor', 'aprovador', 'comprador', 'financeiro', 'solicitante', 'nenhum', 'prestador'] &&
           d.get('servicos', null) in [null, 'solicitante', 'financeiro', 'gestor'] &&
           d.get('equipamentos', null) in [null, 'consulta', 'responsavel', 'gestor'] &&
+          d.get('almoxarifado', null) in [null, 'consulta', 'almoxarife', 'gestor'] &&
           (d.perfil != 'prestador' || (d.get('fornecedorId', '') != '' &&
             exists(/databases/$(database)/documents/fornecedores/$(d.get('fornecedorId', '-'))) &&
-            d.get('servicos', null) == null && d.get('equipamentos', null) == null)) &&
+            d.get('servicos', null) == null && d.get('equipamentos', null) == null && d.get('almoxarifado', null) == null)) &&
           d.empresas is list && d.ativo == true &&
           d.criadoPor == request.auth.uid &&
           d.expiraEm is timestamp && d.expiraEm > request.time &&
@@ -389,7 +395,7 @@ service cloud.firestore {
     match /empresas/{empresaId} {
       function leEmpresa() {
         let a = acesso();
-        return estaLogado() && (a.compras || a.serv != null || a.equip != null || (a.forn != '' && empresaId in a.empresas));
+        return estaLogado() && (a.compras || a.serv != null || a.equip != null || a.almox != null || (a.forn != '' && empresaId in a.empresas));
       }
       allow read:   if temPerfil() || leEmpresa() || leDemo();
       allow create: if (temPerfil() && eGestor() && auditada('empresa', empresaId)) || gravaDemo(empresaId);
@@ -449,7 +455,7 @@ service cloud.firestore {
     match /fornecedores/{fornId} {
       function leFornecedor() {
         let a = acesso();
-        return estaLogado() && (a.compras || a.serv != null || a.equip != null || a.forn == fornId);
+        return estaLogado() && (a.compras || a.serv != null || a.equip != null || a.almox != null || a.forn == fornId);
       }
       allow read:   if temPerfil() || leFornecedor() || leDemo();
       allow create: if (temPerfil() && eComprador()) || gravaDemo(fornId);
@@ -1044,7 +1050,7 @@ service cloud.firestore {
       }
       function leUnidade(d) {
         let a = acesso();
-        return estaLogado() && (((a.compras || a.serv != null || a.equip != null) && alcanca(a, d.empresaId)) ||
+        return estaLogado() && (((a.compras || a.serv != null || a.equip != null || a.almox != null) && alcanca(a, d.empresaId)) ||
           (a.forn != '' && d.empresaId in a.empresas));
       }
       function gravaUnidade() {
@@ -1365,6 +1371,173 @@ service cloud.firestore {
       // regravada a cada renovação
       allow update: if gravaDemo(contagemId);
       allow delete: if leDemo();
+    }
+
+    // ══ Almoxarifado (04/12/2026) ══════════════════════════════════
+    // O material de consumo de cada empresa, em almox/{empresaId}: os itens,
+    // os movimentos e os pontos de apoio (umas poucas unidades num lugar de
+    // acesso fácil). O saldo é a soma dos movimentos: toda mudança de
+    // quantidade num item aponta (ultimoMovId) para um movimento novo do
+    // mesmo lote, assinado por quem grava, e a conta fecha no estoque central,
+    // em cada ponto de apoio e no consumo do mês. Nada fica negativo. O
+    // movimento não muda nem se apaga: o erro se desfaz com um estorno, que
+    // marca o original uma vez só. Registra o almoxarife ou o gestor; a
+    // consulta só lê. A demo decide pelo ID da empresa ("demo-"). Espelho do
+    // app em js/almox-regras.js e js/almox-dados.js.
+    match /almox/{empresaId} {
+      function demoAlmox() { return eDemo() && idDemo(empresaId); }
+      function veAlmox() { let a = acesso(); return estaLogado() && a.almox != null && alcanca(a, empresaId); }
+      function mexeAlmox(a) { return estaLogado() && a.almox in ['almoxarife', 'gestor'] && alcanca(a, empresaId); }
+      function caminhoItem(id) { return /databases/$(database)/documents/almox/$(empresaId)/itens/$(id); }
+      function caminhoMov(id) { return /databases/$(database)/documents/almox/$(empresaId)/movs/$(id); }
+      function inteiro(v, min, max) { return v is int && v >= min && v <= max; }
+      function textoOpc(d, campo, max) { return d.get(campo, '') is string && d.get(campo, '').size() <= max; }
+      // O mês de Brasília (UTC-3), com um dia de folga para o relógio do aparelho
+      function mesDoTempo(t) { return string(t.year()) + '-' + (t.month() < 10 ? '0' : '') + string(t.month()); }
+      function mesValido(mes) {
+        return mes == mesDoTempo(request.time - duration.value(27, 'h')) ||
+          mes == mesDoTempo(request.time - duration.value(3, 'h')) ||
+          mes == mesDoTempo(request.time + duration.value(21, 'h'));
+      }
+
+      // Os setores e as pessoas já usados nas retiradas (as sugestões)
+      function configValida() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['setores', 'pessoas', 'atualizadoEm']) &&
+          d.get('setores', []) is list && d.get('setores', []).size() <= 300 &&
+          d.get('pessoas', []) is list && d.get('pessoas', []).size() <= 300;
+      }
+      allow read: if demoAlmox() || veAlmox();
+      allow create, update: if demoAlmox() || (mexeAlmox(acesso()) && configValida());
+      allow delete: if demoAlmox();
+
+      match /itens/{itemId} {
+        function chavesDoItem(d) {
+          return d.keys().hasOnly(['nome', 'categoria', 'unidade', 'codigo', 'local', 'embalagem', 'porEmbalagem', 'minimo',
+            'prazo', 'central', 'apoioTotal', 'apoio', 'nivelApoio', 'consumoMes', 'custoMedio', 'ativo', 'criadoEm',
+            'atualizadoEm', 'ultimoMovId']);
+        }
+        function cadastroValido(d) {
+          return d.nome is string && d.nome.size() > 0 && d.nome.size() <= 80 &&
+            d.categoria in ['papel', 'escrita', 'impressao', 'arquivo', 'fixacao', 'informatica', 'copa', 'outros'] &&
+            d.unidade is string && d.unidade.size() > 0 && d.unidade.size() <= 12 &&
+            inteiro(d.minimo, 0, 100000) && inteiro(d.prazo, 1, 180) &&
+            (d.get('porEmbalagem', null) == null || inteiro(d.porEmbalagem, 1, 10000)) &&
+            textoOpc(d, 'codigo', 30) && textoOpc(d, 'local', 60) && textoOpc(d, 'embalagem', 20) &&
+            d.get('nivelApoio', {}) is map && d.ativo is bool;
+        }
+        // O item nasce com o saldo de abertura: o movimento "inicial" do lote
+        function itemNovo() {
+          let d = request.resource.data;
+          let m = getAfter(caminhoMov(d.ultimoMovId)).data;
+          return chavesDoItem(d) && cadastroValido(d) && d.ativo == true &&
+            d.criadoEm == request.time && d.atualizadoEm == request.time &&
+            d.apoioTotal == 0 && d.apoio == {} && d.consumoMes == {} && d.get('custoMedio', null) == null &&
+            m.itemId == itemId && m.tipo == 'inicial' && d.central == m.q;
+        }
+        // Só o cadastro (nome, mínimo, prazo…); desativar é do gestor
+        function edicao(a) {
+          let d = request.resource.data;
+          return chavesDoItem(d) && cadastroValido(d) && d.atualizadoEm == request.time &&
+            mudouSo(['nome', 'categoria', 'unidade', 'codigo', 'local', 'embalagem', 'porEmbalagem', 'minimo', 'prazo',
+              'nivelApoio', 'ativo', 'atualizadoEm']) &&
+            (d.ativo == resource.data.ativo || a.almox == 'gestor');
+        }
+        // Um movimento: a conta do item fecha com o movimento novo do lote
+        function movimento() {
+          let d = request.resource.data;
+          let r = resource.data;
+          let mid = d.ultimoMovId;
+          let m = getAfter(caminhoMov(mid)).data;
+          let p = m.get('ponto', '');
+          return mid is string && mid != r.ultimoMovId && !exists(caminhoMov(mid)) &&
+            m.itemId == itemId && d.atualizadoEm == request.time &&
+            mudouSo(['central', 'apoioTotal', 'apoio', 'consumoMes', 'custoMedio', 'ultimoMovId', 'atualizadoEm']) &&
+            d.central == r.central + m.dCentral && d.central >= 0 &&
+            d.apoioTotal == r.apoioTotal + m.dApoio && d.apoioTotal >= 0 &&
+            (p == '' ? d.apoio == r.apoio :
+              (d.apoio.diff(r.apoio).affectedKeys().hasOnly([p]) && d.apoio[p] == r.apoio.get(p, 0) + m.dApoio && d.apoio[p] >= 0)) &&
+            (m.dConsumo == 0 ? d.consumoMes == r.consumoMes :
+              (d.consumoMes.diff(r.consumoMes).affectedKeys().hasOnly([m.mes]) &&
+                d.consumoMes[m.mes] == r.consumoMes.get(m.mes, 0) + m.dConsumo)) &&
+            // A contagem parte do que o item tem agora
+            (m.tipo != 'acerto' || m.antes == r.central) &&
+            (m.tipo == 'entrada' ? (d.get('custoMedio', null) == null || (d.custoMedio is number && d.custoMedio >= 0))
+              : d.get('custoMedio', null) == r.get('custoMedio', null));
+        }
+        function atualizaItem() {
+          let a = acesso();
+          return mexeAlmox(a) && (edicao(a) || movimento());
+        }
+        allow read: if demoAlmox() || veAlmox();
+        allow create: if demoAlmox() || (mexeAlmox(acesso()) && itemNovo());
+        allow update: if demoAlmox() || atualizaItem();
+        allow delete: if demoAlmox();
+      }
+
+      match /movs/{movId} {
+        // O efeito de cada tipo (js/almox-regras.js: efeitoDoMovimento)
+        function efeitoCerto(d) {
+          let q = d.q;
+          return (d.tipo in ['inicial', 'entrada'] && d.dCentral == q && d.dApoio == 0 && d.dConsumo == 0) ||
+            (d.tipo == 'retirada' && d.dCentral == -q && d.dApoio == 0 && d.dConsumo == q) ||
+            (d.tipo == 'devolucao' && d.dCentral == q && d.dApoio == 0 && d.dConsumo == -q) ||
+            (d.tipo == 'para_apoio' && d.dCentral == -q && d.dApoio == q && d.dConsumo == 0) ||
+            (d.tipo == 'do_apoio' && d.dCentral == q && d.dApoio == -q && d.dConsumo == 0) ||
+            (d.tipo == 'consumo_apoio' && d.dCentral == 0 && d.dApoio == -q && d.dConsumo == q) ||
+            (d.tipo == 'acerto' && d.get('antes', null) is int && d.get('contado', null) is int && d.contado >= 0 &&
+              d.dCentral == d.contado - d.antes && d.dApoio == 0 && d.dConsumo == 0 && q == math.abs(d.dCentral));
+        }
+        // O estorno desfaz um movimento do mesmo item, que ainda não foi
+        // estornado, e o marca no mesmo lote
+        function estornoCerto(d, o) {
+          return d.estornoDe is string && o.itemId == d.itemId && !(o.tipo in ['inicial', 'estorno']) &&
+            o.get('estornadoPor', null) == null && d.estornoTipo == o.tipo && d.q == o.q && d.mes == o.mes &&
+            d.dCentral == -o.dCentral && d.dApoio == -o.dApoio && d.dConsumo == -o.dConsumo &&
+            d.get('ponto', '') == o.get('ponto', '') &&
+            getAfter(caminhoMov(d.estornoDe)).data.get('estornadoPor', '') == movId;
+        }
+        function movNovo() {
+          let d = request.resource.data;
+          let estorno = d.get('tipo', '') == 'estorno';
+          let o = estorno ? get(caminhoMov(d.get('estornoDe', '-'))).data : {};
+          return d.keys().hasOnly(['itemId', 'itemNome', 'unidade', 'tipo', 'q', 'dCentral', 'dApoio', 'dConsumo', 'mes',
+              'ponto', 'pontoNome', 'antes', 'contado', 'setor', 'recebidoPor', 'recebidoPorId', 'valorUnit', 'pedidoId',
+              'pedidoNum', 'nota', 'motivo', 'obs', 'estornoDe', 'estornoTipo', 'porId', 'porNome', 'em']) &&
+            d.porId == eu() && d.em == request.time && d.itemId is string && d.mes is string &&
+            d.tipo in ['inicial', 'entrada', 'retirada', 'devolucao', 'para_apoio', 'do_apoio', 'consumo_apoio', 'acerto', 'estorno'] &&
+            inteiro(d.q, d.tipo in ['inicial', 'acerto'] ? 0 : 1, 100000) &&
+            d.dCentral is int && d.dApoio is int && d.dConsumo is int &&
+            (estorno ? estornoCerto(d, o) : (efeitoCerto(d) && mesValido(d.mes))) &&
+            getAfter(caminhoItem(d.itemId)).data.ultimoMovId == movId &&
+            (d.tipo != 'retirada' || (d.get('setor', '') is string && d.get('setor', '').size() > 0 &&
+              d.get('recebidoPor', '') is string && d.get('recebidoPor', '').size() > 0)) &&
+            (!(d.tipo in ['para_apoio', 'do_apoio', 'consumo_apoio']) || (d.get('ponto', '') is string && d.get('ponto', '').size() > 0)) &&
+            (d.get('valorUnit', null) == null || (d.valorUnit is number && d.valorUnit >= 0)) &&
+            textoOpc(d, 'itemNome', 80) && textoOpc(d, 'setor', 60) && textoOpc(d, 'recebidoPor', 80) &&
+            textoOpc(d, 'motivo', 120) && textoOpc(d, 'obs', 200) && textoOpc(d, 'nota', 60) && textoOpc(d, 'pontoNome', 60);
+        }
+        allow read: if demoAlmox() || veAlmox();
+        allow create: if demoAlmox() || (mexeAlmox(acesso()) && movNovo());
+        // Só a marca do estorno, uma vez, no lote do próprio estorno
+        allow update: if demoAlmox() || (mexeAlmox(acesso()) && mudouSo(['estornadoPor']) &&
+          resource.data.get('estornadoPor', null) == null && !(resource.data.tipo in ['inicial', 'estorno']) &&
+          request.resource.data.estornadoPor is string &&
+          getAfter(caminhoMov(request.resource.data.estornadoPor)).data.get('estornoDe', '') == movId);
+        allow delete: if demoAlmox();
+      }
+
+      match /pontos/{pontoId} {
+        function pontoValido() {
+          let d = request.resource.data;
+          return d.keys().hasOnly(['nome', 'local', 'ativo', 'criadoEm', 'atualizadoEm']) &&
+            d.nome is string && d.nome.size() > 0 && d.nome.size() <= 60 && textoOpc(d, 'local', 60) &&
+            d.ativo is bool && d.atualizadoEm == request.time;
+        }
+        allow read: if demoAlmox() || veAlmox();
+        allow create, update: if demoAlmox() || (mexeAlmox(acesso()) && pontoValido());
+        allow delete: if demoAlmox();
+      }
     }
 
     // ── Notificações ───────────────────────────────────────────

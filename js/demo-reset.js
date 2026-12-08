@@ -30,6 +30,7 @@ import {
 import { PESSOAS_DEMO, COLEGAS_DEMO } from './demo-pessoas.js'
 import { retratoAprovacao } from './alcadas.js'
 import { servicosDaDemo, modulosDaDemo, TECNICOS_DEMO } from './demo-modulos.js'
+import { almoxDaDemo } from './demo-almox.js'
 
 // Serviços e Equipamentos: as coleções da demo e as subcoleções de cada uma
 const COLECOES_MODULOS = ['unidades', 'chamados', 'equipamentos', 'contagens']
@@ -91,7 +92,7 @@ function _lotes() {
 // ── Trava: um visitante renova de cada vez ────────────────────
 // A versão do conteúdo da demo: quando muda (dados novos, como os de Serviços
 // e Equipamentos em 27/11/2026), a demo renova no mesmo dia
-const VERSAO_DA_DEMO = 2
+const VERSAO_DA_DEMO = 3
 async function _pegarTrava(forcar) {
   const ref = doc(db, '_meta', 'demo')
   return runTransaction(db, async tx => {
@@ -139,6 +140,16 @@ async function _lerDemoAtual(uid) {
     const snaps = await Promise.all(SUBS_MODULOS[d.ref.parent.id].map(sub => getDocs(collection(d.ref, sub))))
     snaps.forEach(s => s.docs.forEach(x => subdocs.push(x.ref)))
   }))
+  // Almoxarifado: tudo o que fica em almox/{empresa da demo} (itens,
+  // movimentos, pontos de apoio e o documento com setores e pessoas)
+  const empresasDemo = (await getDocs(query(collection(db, 'empresas'), where('isDemo', '==', true)))).docs.map(d => d.id).filter(id => id.startsWith('demo-'))
+  const almox = []
+  await Promise.all(empresasDemo.map(async e => {
+    const snaps = await Promise.all(['itens', 'movs', 'pontos'].map(sub => getDocs(collection(db, 'almox', e, sub))))
+    snaps.forEach(s => s.docs.forEach(x => almox.push(x.ref)))
+    const cfg = await getDoc(doc(db, 'almox', e))
+    if (cfg.exists()) almox.push(cfg.ref)
+  }))
   const donos = [uid, ...PESSOAS_DEMO.map(p => p.id), ...COLEGAS_DEMO.map(p => p.id)]
   const avisos = (await Promise.all(donos.map(dono => getDocs(collection(db, 'notificacoes', dono, 'items')))))
     .flatMap(s => s.docs.map(d => d.ref))
@@ -147,7 +158,7 @@ async function _lerDemoAtual(uid) {
     fornecedores: fornecedores.docs.map(d => d.ref),
     auditoria: auditoria.docs.map(d => d.ref),
     perfisAntigos: perfisConta.docs.filter(d => d.id !== uid).map(d => d.ref),
-    modulos: modDocs.map(d => d.ref),
+    modulos: [...modDocs.map(d => d.ref), ...almox],
     subdocs, avisos,
   }
 }
@@ -225,7 +236,7 @@ async function _aplicarSeed(seed, usuario, antes, aoProgresso) {
       nome: p.nome, email: p.email, perfil: p.perfil, ativo: true, isDemo: true,
       empresas: empresasDe[p.id], ultimoAcesso: horasAtras(HORAS_SEM_ENTRAR[p.id] ?? 48), criadoEm: agoraTs,
       // Acesso por módulo (js/modulos.js)
-      servicos: p.servicos || null, equipamentos: p.equipamentos || null,
+      servicos: p.servicos || null, equipamentos: p.equipamentos || null, almoxarifado: p.almoxarifado || null,
       ...(p.fornecedorId ? { fornecedorId: p.fornecedorId, prestadorAdmin: p.prestadorAdmin === true } : {}),
     })
   }
@@ -394,6 +405,13 @@ async function _aplicarSeed(seed, usuario, antes, aoProgresso) {
     lote.set(ref, { ...d.dados, ...(ultimo ? { ultimoEventoId: ultimo.id } : {}), isDemo: true })
     gravados.add(ref.path)
     for (const [r, s] of subs) lote.set(r, { ...s.dados, isDemo: true })
+  }
+
+  // 7b. Almoxarifado (js/demo-almox.js): o material de escritório da Nexara,
+  // com quatro meses de movimentos
+  for (const d of almoxDaDemo({ agora, empresaMap, P, nomeDe })) {
+    lote.set(doc(db, d.caminho), d.dados)
+    gravados.add(d.caminho)
   }
 
   // 8. Contadores da demo (pedidos, chamados e etiquetas) e empresas da conta demo

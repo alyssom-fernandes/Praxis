@@ -13,6 +13,7 @@ import { t } from './constants.js'
 import { esc, formatCurrency, hojeISO } from './utils.js'
 import { tf } from './config-comum.js'
 import { icone } from './icones.js'
+import { botaoFiltrosHTML, ligarFolhaFiltros } from './folha-filtros.js'
 import { papelEquip, administra } from './modulos.js'
 import { TIPOS_EQUIP, ST_EQUIP, prefixoDoTipo, etiquetaDe, precisaAtencao, TROCA_PADRAO } from './equip-regras.js'
 import { consultaEquipamentos, consultaUnidades, proximoNumeroEtiqueta, gravarComEvento, novoId } from './modulos-dados.js'
@@ -39,13 +40,13 @@ export async function renderEquipamentos() {
         <header class="pedidos-head sv-head">
           <div class="pedidos-head-top">
             <div class="pedidos-head-titulo">
-              <h1 class="titulo-pagina">${t('modEquipamentos')}</h1>
+              <h1 class="titulo-pagina"><span class="nome-largo">${t('modEquipamentos')}</span><span class="nome-curto">${t('modEquipamentosBarra')}</span></h1>
               <p class="pedidos-resumo" id="eq-resumo" aria-live="polite">&nbsp;</p>
             </div>
             <div class="pedidos-head-acoes eq-head-acoes">
               <button class="btn-secondary" id="eq-etiquetas" aria-label="${t('eqEtiquetas')}" disabled>${icone('qr', 16)}<span class="so-largo">${t('eqEtiquetas')}</span></button>
               ${administra(u) ? `<button class="btn-secondary" id="eq-limites">${t('eqLimites')}</button>` : ''}
-              ${mexe ? `<button class="btn-primary" id="eq-novo">${icone('novo', 16)}${t('eqNovo')}</button>` : ''}
+              ${mexe ? `<button class="btn-primary" id="eq-novo">${t('eqNovo')}</button>` : ''}
             </div>
           </div>
           <div class="pedidos-controles sv-controles">
@@ -53,6 +54,7 @@ export async function renderEquipamentos() {
               ${icone('busca', 15)}
               <input type="search" id="eq-busca" placeholder="${t('eqBuscar')}" aria-label="${t('eqBuscar')}" autocomplete="off" enterkeyhint="search">
             </div>
+            ${botaoFiltrosHTML('eq-filtros-btn')}
             <div class="eq-filtros">
               <select id="eq-f-unidade" aria-label="${t('eqFiltroUnidade')}"><option value="">${t('eqTodasUnidades')}</option></select>
               <select id="eq-f-tipo" aria-label="${t('eqFiltroTipo')}"><option value="">${t('eqTodosTipos')}</option>
@@ -106,6 +108,8 @@ function _ligar(mexe) {
   busca.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => { E.busca = busca.value.trim().toLowerCase(); _desenhar() }, 120) })
   document.getElementById('eq-f-unidade').addEventListener('change', e => { E.unidade = e.target.value; _desenhar() })
   document.getElementById('eq-f-tipo').addEventListener('change', e => { E.tipo = e.target.value; _desenhar() })
+  // Celular: unidade e tipo numa folha "Filtros" (js/folha-filtros.js)
+  ligarFolhaFiltros(document.getElementById('eq-filtros-btn'), document.querySelector('.eq-filtros'), { ativo: () => !!(E.unidade || E.tipo) })
   document.querySelectorAll('[data-aba]').forEach(b => b.addEventListener('click', () => {
     E.aba = b.dataset.aba
     document.querySelectorAll('[data-aba]').forEach(x => x.setAttribute('aria-pressed', String(x === b)))
@@ -226,9 +230,9 @@ export function modalEquipamento() {
           <div class="np-linhas">
             ${campo('eqf-tipo', t('eqTipo'), `<select id="eqf-tipo">${TIPOS_EQUIP.map(x => `<option value="${x.id}">${esc(rotuloTipo(x.id))}</option>`).join('')}</select>`)}
             ${campo('eqf-desc', t('eqDescricao'), `<input type="text" id="eqf-desc" maxlength="120" placeholder="${t('eqDescricaoExemplo')}">`)}
-            ${campo('eqf-marca', t('eqMarca'), '<input type="text" id="eqf-marca" maxlength="60">')}
-            ${campo('eqf-modelo', t('eqModelo'), '<input type="text" id="eqf-modelo" maxlength="60">')}
-            ${campo('eqf-serie', t('eqSerie'), '<input type="text" id="eqf-serie" maxlength="60" autocapitalize="characters">')}
+            ${campo('eqf-marca', t('eqMarca'), `<input type="text" id="eqf-marca" maxlength="60" placeholder="${t('opcional')}">`)}
+            ${campo('eqf-modelo', t('eqModelo'), `<input type="text" id="eqf-modelo" maxlength="60" placeholder="${t('opcional')}">`)}
+            ${campo('eqf-serie', t('eqSerie'), `<input type="text" id="eqf-serie" maxlength="60" autocapitalize="characters" placeholder="${t('opcional')}">`)}
             ${campo('eqf-unidade', t('eqUnidade'), '<select id="eqf-unidade"></select>')}
             ${campo('eqf-setor', t('eqSetor'), `<input type="text" id="eqf-setor" maxlength="60" placeholder="${t('eqSetorExemplo')}">`)}
             ${campo('eqf-status', t('eqSituacao'), `<select id="eqf-status"><option value="uso">${t('eqSt_uso')}</option><option value="reserva">${t('eqSt_reserva')}</option></select>`, ' eqf-so-novo')}
@@ -236,13 +240,13 @@ export function modalEquipamento() {
           <span class="np-secao">${t('eqCompra')}</span>
           <div class="np-linhas">
             ${campo('eqf-data', t('eqDataCompra'), '<input type="date" id="eqf-data">')}
-            ${campo('eqf-valor', t('eqValorPago'), '<input type="number" id="eqf-valor" min="0" step="0.01" inputmode="decimal">')}
-            ${campo('eqf-forn', t('eqFornecedor'), '<input type="text" id="eqf-forn" maxlength="80">')}
+            ${campo('eqf-valor', t('eqValorPago'), `<input type="number" id="eqf-valor" min="0" step="0.01" inputmode="decimal" placeholder="${t('opcional')}">`)}
+            ${campo('eqf-forn', t('eqFornecedor'), `<input type="text" id="eqf-forn" maxlength="80" placeholder="${t('opcional')}">`)}
             ${campo('eqf-garantia', t('eqGarantiaAte'), '<input type="date" id="eqf-garantia">')}
-            ${campo('eqf-preco', t('eqPrecoNovo'), '<input type="number" id="eqf-preco" min="0" step="0.01" inputmode="decimal">')}
+            ${campo('eqf-preco', t('eqPrecoNovo'), `<input type="number" id="eqf-preco" min="0" step="0.01" inputmode="decimal" placeholder="${t('opcional')}">`)}
           </div>
           <p class="np-dica">${t('eqDicaPrecoNovo')}</p>
-          ${campo('eqf-notas', t('eqNotas'), '<textarea id="eqf-notas" rows="2" maxlength="500"></textarea>')}
+          ${campo('eqf-notas', `${t('eqNotas')} <span class="np-opcional">${t('opcional')}</span>`, '<textarea id="eqf-notas" rows="2" maxlength="500"></textarea>')}
         </div>
         <div class="modal-footer">
           <button class="btn-secondary" data-close-modal>${t('btnCancelar')}</button>
