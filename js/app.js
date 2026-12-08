@@ -587,6 +587,8 @@ function _alternarLateral() {
     if (rec) el.setAttribute('data-tooltip', el.dataset.rotulo)
     else el.removeAttribute('data-tooltip')
   })
+  // O recolher é só ícone nos dois estados: a dica diz o que ele faz agora
+  btn?.setAttribute('data-tooltip', t(rec ? 'navAbrirLateral' : 'navRecolherLateral'))
 }
 document.addEventListener('click', e => { if (e.target.closest?.('#btn-recolher')) _alternarLateral() })
 
@@ -645,7 +647,7 @@ export function renderTopbar(telaAtiva, modoConfig = false) {
       </nav>
 
       <div class="lateral-rodape">
-        <button type="button" class="lateral-recolher" id="btn-recolher" aria-pressed="${_lateralRecolhida()}" aria-label="${t(_lateralRecolhida() ? 'navAbrirLateral' : 'navRecolherLateral')}" data-rotulo="${t('navAbrirLateral')}"${_lateralRecolhida() ? ` data-tooltip="${t('navAbrirLateral')}"` : ''}>
+        <button type="button" class="lateral-recolher" id="btn-recolher" aria-pressed="${_lateralRecolhida()}" aria-label="${t(_lateralRecolhida() ? 'navAbrirLateral' : 'navRecolherLateral')}" data-rotulo="${t('navAbrirLateral')}" data-tooltip="${t(_lateralRecolhida() ? 'navAbrirLateral' : 'navRecolherLateral')}">
           ${icone(_lateralRecolhida() ? 'expandir' : 'recolher', 18)}<span class="lateral-recolher-rotulo" aria-hidden="true">${t('navRecolherLateral')}</span>
         </button>
         <button type="button" class="lateral-conta" id="btn-avatar" aria-haspopup="menu" aria-expanded="false" aria-controls="user-menu" aria-label="${t('tooltipConta')}: ${esc(usuario.nome)}">

@@ -161,7 +161,11 @@ function _desenhar() {
   const lista = abas[E.aba]
   if (!lista.length) {
     alvo.innerHTML = `<div class="sv-vazio-bloco">${ilustracao(!E.lista.length ? 'coluna' : 'lupa')}<p class="sv-vazio-tit">${!E.lista.length ? t('eqVazioTitulo') : t('eqNadaAqui')}</p>
-      <p>${!E.lista.length ? t('eqVazioTexto') : E.aba === 'atencao' ? t('eqNadaAtencao') : t('eqNadaFiltro')}</p></div>`
+      <p>${!E.lista.length ? t('eqVazioTexto') : E.aba === 'atencao' ? t('eqNadaAtencao') : t('eqNadaFiltro')}</p>
+      ${!E.lista.length && document.getElementById('eq-novo') ? `<button type="button" class="btn-primary" data-empty-novo>${t('eqNovo')}</button>` : ''}</div>`
+    // O vazio pede o cadastro: o botão faz o mesmo que o "Novo equipamento"
+    // do alto (no computador, o do alto basta e este some, css/telas.css)
+    alvo.querySelector('[data-empty-novo]')?.addEventListener('click', () => abrirFormEquipamento(null))
     return
   }
   // Agrupados por unidade, na ordem do nome

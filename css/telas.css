@@ -184,6 +184,13 @@
   }
   .lateral-recolher:hover { color: var(--text); }
   .lateral-recolher:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+  /* Aberta: o pé é uma linha só, a conta e o recolher em ícone ao lado, com
+     dica (estética 08/12: o texto do recolher competia com a conta) */
+  html:not(.lateral-recolhida) .lateral-rodape { display: flex; align-items: center; gap: var(--esp-050); }
+  html:not(.lateral-recolhida) .lateral-conta { flex: 1 1 auto; width: auto; min-width: 0; margin-right: 0; }
+  html:not(.lateral-recolhida) .lateral-recolher { order: 2; flex-shrink: 0; justify-content: center; width: 32px; min-height: 32px; height: 32px; margin: 0; border-radius: var(--radius-sm); }
+  html:not(.lateral-recolhida) .lateral-recolher:hover { background: var(--card2); }
+  html:not(.lateral-recolhida) .lateral-recolher-rotulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
   /* Recolhida: um trilho de 68 px com os ícones da marca; o quadro ganha
      168 px. Os nomes ficam para o leitor de tela e aparecem na dica */
@@ -1254,7 +1261,7 @@ th.sortable .sort-ico.ativo { opacity: 1; color: var(--gold); }
   letter-spacing: 0;
   color: var(--text3);
   text-align: left;
-  border-bottom: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--line);   /* fio fino: o de tinta, em cima, já encabeça a tabela */
   white-space: nowrap;
 }
 .pedidos-tabela tbody tr { border-bottom: 1px solid var(--line); cursor: pointer; }
@@ -2134,8 +2141,8 @@ th.sortable .sort-ico.ativo { opacity: 1; color: var(--gold); }
 .pedidos-filtros-wrap { position: relative; flex-shrink: 0; margin-left: auto; }
 .pedidos-btn-filtros { height: 36px; min-height: 36px; padding: 0 var(--esp-150) 0 var(--esp-150); gap: var(--esp-100); font-size: var(--t-corpo); }
 @media (min-width: 1280px), (min-width: 1024px) and (pointer: fine) {
-  .pedidos-btn-filtros > svg { display: none; }
-  [data-empty-novo] { display: none; }   /* o "Novo pedido" já está no cabeçalho */   /* "Filtros" escrito, sem ícone */
+  .pedidos-btn-filtros > svg { display: none; }   /* "Filtros" escrito, sem ícone */
+  [data-empty-novo] { display: none; }   /* o "Novo pedido" e o "Novo equipamento" já estão no cabeçalho */
 }
 .pedidos-btn-filtros svg { color: var(--text3); }
 .pedidos-btn-filtros.aberto { background: var(--card3); }
@@ -3930,8 +3937,10 @@ input.cfg-mono { font-size: var(--t-corpo); }
 .emp-num dt { font-size: var(--t-corpo); font-weight: 600; color: var(--text); }
 .emp-num-sub { margin: var(--esp-025) 0 0; font-size: var(--t-pequeno); color: var(--text3); }
 .emp-num-sub span { color: var(--text2); }
+/* Inativa: o cartão inteiro esmaece (antes só os números), e o ponto
+   "Inativa" continua dizendo por quê */
+.emp-cartao.is-inativa > :not(.emp-cab) { opacity: 0.6; }
 .emp-cartao.is-inativa .emp-nome { color: var(--text2); }
-.emp-cartao.is-inativa :is(.numeral, .emp-num dt) { color: var(--text3); }
 
 /* Categorias: ponto quadrado na cor da categoria e a régua de uso */
 .cfg-cat { display: inline-flex; align-items: center; gap: var(--esp-150); min-width: 0; max-width: 100%; }

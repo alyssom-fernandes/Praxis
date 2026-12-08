@@ -304,9 +304,11 @@ function _conversa() {
         <div class="sv-msg-corpo"><span class="sv-msg-cab"><strong>${esc(c.autorNome || '')}</strong> · ${_dt(c.criadoEm)}</span><p>${esc(c.texto)}</p></div>
       </li>`).join('')}</ol>
     <form class="sv-composer" id="ch-composer">
-      <label for="ch-msg" class="sr-only">${t('svMensagem')}</label>
-      <textarea id="ch-msg" rows="2" maxlength="2000" placeholder="${t('svMensagemDica')}"></textarea>
-      <button class="btn-secondary btn-sm" type="submit">${t('svEnviar')}</button>
+      <div class="comentario-campo">
+        <label for="ch-msg" class="sr-only">${t('svMensagem')}</label>
+        <textarea id="ch-msg" rows="2" maxlength="2000" placeholder="${t('svMensagemDica')}"></textarea>
+        <div class="comentario-rodape"><button class="btn-secondary btn-sm" type="submit">${t('svEnviar')}</button></div>
+      </div>
     </form></section>`
 }
 

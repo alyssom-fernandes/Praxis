@@ -180,8 +180,10 @@ a.sv-item, button.sv-item, label.sv-item { cursor: pointer; }
 .sv-msg.minha .sv-msg-corpo { background: var(--card2); }
 .sv-msg-cab { display: block; margin-bottom: var(--esp-050); font-size: var(--t-legenda); color: var(--text3); }
 .sv-msg-corpo p { margin: 0; font-size: var(--t-corpo); line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
-.sv-composer { display: flex; align-items: flex-end; gap: var(--esp-100); }
-.sv-composer textarea { flex: 1; min-width: 0; resize: vertical; }
+/* A caixa da conversa é a mesma do pedido: o "Enviar" dentro dela, no canto
+   de baixo (estética 08/12; antes ficava solto fora do campo) */
+.sv-composer { display: block; }
+.sv-composer .comentario-rodape { justify-content: flex-end; }
 
 .sv-registro { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .sv-registro > li {
@@ -250,18 +252,17 @@ html .btn-link { min-height: 0; }
 /* ── Conferência ── */
 .cf-filtros { display: flex; flex-wrap: wrap; gap: var(--esp-150) var(--esp-200); margin-bottom: var(--esp-300); }
 .cf-filtros .form-group { min-width: 220px; margin: 0; }
+/* O indicador do app (estética 08/12): numeral sobre fio de tinta, rótulo
+   embaixo, sem caixa, como as colunas do quadro, os Relatórios e o painel do
+   Almoxarifado (o <dl> fica na ordem de leitura; a coluna inverte à vista) */
 .cf-numeros {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 1px;
-  margin: 0 0 var(--esp-300);
-  background: var(--line);
-  border-radius: var(--radius-card);
-  overflow: hidden;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--esp-250) var(--esp-300);
+  margin: 0 0 var(--esp-400);
 }
-.light .cf-numeros { box-shadow: var(--shadow-sm); }
-.cf-numero { min-width: 0; padding: var(--esp-200); background: var(--card); }
-.cf-numero dt { margin-bottom: var(--esp-075); font-size: var(--t-legenda); font-weight: 600; color: var(--text3); }
+.cf-numero { display: flex; flex-direction: column-reverse; justify-content: flex-end; min-width: 0; padding-top: var(--esp-150); border-top: 2px solid var(--tinta); }
+.cf-numero dt { margin-top: var(--esp-075); font-size: var(--t-corpo); font-weight: 600; color: var(--text2); }
 .cf-numero dd { margin: 0; font-family: var(--display); font-size: var(--t-display-m); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums lining-nums; overflow-wrap: anywhere; }
 .cf-numero.ruim dd { color: var(--red); }
 .cf-numero.is-esqueleto { min-height: 88px; }
@@ -567,7 +568,8 @@ html .btn-link { min-height: 0; }
   color: var(--text2);
 }
 .al-item > .al-ico { grid-area: ico; align-self: center; }
-.al-acabou > .al-ico { color: var(--red); background: var(--red-dim); }
+/* "Acabou": o vermelho fica no número (0 resma); o ícone segue neutro como os
+   outros (estética 08/12: era a única ilustração colorida da lista) */
 .al-cob {
   grid-area: cob;
   position: relative;
@@ -640,6 +642,9 @@ span.al-estornar { display: block; }
 .al-setor.al-pessoa { grid-template-areas: "nome num"; }
 
 /* Ficha do item: números, régua de quanto dura e consumo por mês */
+/* Quatro números na ficha: com 110 px cabem os quatro numa linha ao lado do
+   painel (tablet e computador) e dois por linha no celular, sem um sozinho */
+.al-numeros { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
 .al-numeros .al-num-un { margin-left: var(--esp-050); font-family: var(--font); font-size: var(--t-legenda); font-weight: 600; color: var(--text3); }
 .al-regua { padding: var(--esp-200); background: var(--card); border-radius: var(--radius-card); }
 .light .al-regua, .light .al-meses { box-shadow: var(--shadow-sm); }
@@ -662,8 +667,10 @@ span.al-estornar { display: block; }
 }
 .al-mes { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: var(--esp-050); min-width: 0; height: 100%; }
 .al-mes-barra { display: flex; align-items: flex-end; justify-content: center; flex: 1; width: 100%; }
-.al-mes-barra > span { display: block; width: 100%; max-width: 40px; height: 0; min-height: 2px; border-radius: var(--radius-sm) var(--radius-sm) 0 0; background: var(--tinta); }
-.al-mes.atual .al-mes-barra > span { opacity: 0.5; }
+/* As barras na regra dos Relatórios (estética 08/12): série em bronze, sem
+   cantos; o mês em andamento, parcial, em contorno com hachura a 45° */
+.al-mes-barra > span { display: block; box-sizing: border-box; width: 100%; max-width: 40px; height: 0; min-height: 2px; background: var(--gold-fill); }
+.al-mes.atual .al-mes-barra > span { border: 2px solid var(--gold-fill); border-bottom: 0; background: repeating-linear-gradient(45deg, var(--gold-fill) 0 2px, transparent 2px 7px); }
 .al-mes-n { min-height: 1.3em; font-size: var(--t-pequeno); font-weight: 600; color: var(--text2); font-variant-numeric: tabular-nums; }
 .al-mes-nome { font-size: var(--t-pequeno); color: var(--text3); }
 

@@ -112,8 +112,10 @@ select option {
     scroll-snap-type: x proximity;
     scroll-padding: 0 var(--esp-200);
     scrollbar-width: none;
-    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 0.75rem, #000 calc(100% - 2rem), transparent);
-    mask-image: linear-gradient(to right, transparent 0, #000 0.75rem, #000 calc(100% - 2rem), transparent);
+    /* O fim esmaece mais cedo (4 rem): a etapa que espia some aos poucos, em
+       vez de parecer cortada no meio da palavra */
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 0.75rem, #000 calc(100% - 4rem), transparent);
+    mask-image: linear-gradient(to right, transparent 0, #000 0.75rem, #000 calc(100% - 4rem), transparent);
   }
   .caminho::-webkit-scrollbar { display: none; }
   .caminho .regua-etapa { flex: 0 0 102px; scroll-snap-align: start; padding-top: var(--esp-100); }
@@ -754,6 +756,9 @@ select option {
   /* O fio grosso fica onde encabeça um bloco; sobre o estado vazio, sob a
      busca, ele cortava a tela sem título acima */
   :is(.vazio:not(.solto), .sv-vazio-bloco) { border-top: 0; padding-top: var(--esp-300); }
+  /* Vazio de tela inteira: no meio da área livre, ainda alinhado à esquerda
+     (o tom das telas), em vez de colado no alto com meia tela vazia embaixo */
+  :is(#pedidos-view > .vazio, .sv-lista > .sv-vazio-bloco) { min-height: 50dvh; justify-content: center; }
   /* Folha de Filtros com o mesmo puxador das outras */
   .painel-filtros { padding-top: var(--esp-300); }
   .painel-filtros::before {
@@ -900,6 +905,19 @@ select option {
   .decisao-resp .decisao-resp-txt { align-items: flex-start; }
   .decisao-valor .dt-numeral { font-size: var(--t-display-m); }
   .decisao-resp-nome { white-space: normal; }
+  /* O título volta ao tamanho do computador: 20 px numa tela de 768 parecia
+     nota de rodapé */
+  .detalhe-titulo { font-size: var(--t-display-m); }
+  /* No painel ao lado (300 a 360 px), os fatos em lista, como no computador:
+     em duas colunas o valor grande quebrava no meio ("R$ 2.800,0 | 0") */
+  .detalhe-aside .decisao-fatos { grid-template-columns: 1fr; margin: 0 calc(var(--esp-200) * -1); }
+  .detalhe-aside .decisao-fato { display: flex; align-items: baseline; justify-content: space-between; gap: var(--esp-150); padding: var(--esp-150) var(--esp-200); }
+  .detalhe-aside .decisao-fato dt { margin: 0; flex-shrink: 0; max-width: 50%; white-space: normal; line-height: 1.35; }
+  .detalhe-aside .decisao-fato dd { align-items: flex-end; text-align: right; }
+  .detalhe-aside .decisao-valor { white-space: nowrap; }
+  .detalhe-aside .decisao-valor .dt-numeral { font-size: var(--t-titulo-2); }
+  .detalhe-aside .decisao-resp dd { flex-direction: row-reverse; text-align: right; }
+  .detalhe-aside .decisao-resp .decisao-resp-txt { align-items: flex-end; }
 }
 
 /* Tablet de pé (768 a 1023 px): o pedido em duas colunas, o conteúdo e um
@@ -908,7 +926,6 @@ select option {
 @media (min-width: 768px) and (max-width: 1023px) {
   .detalhe-cols { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--esp-400); align-items: start; }
   .detalhe-main, .detalhe-aside { display: flex; flex-direction: column; gap: var(--esp-400); min-width: 0; }
-  .detalhe-aside .decisao-fatos { grid-template-columns: 1fr; }
 }
 
 /* Tablet em paisagem (toque, 1024 a 1279 px): três colunas no quadro, e o
@@ -917,7 +934,4 @@ select option {
   .kanban-col.atual .kanban-cards, .meus-lista { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .detalhe-cols { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--esp-500); align-items: start; }
   .detalhe-main, .detalhe-aside { display: flex; flex-direction: column; gap: var(--esp-400); min-width: 0; }
-  .detalhe-aside .decisao-fatos { grid-template-columns: 1fr 1fr; }
-  .detalhe-aside .decisao-fato:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .detalhe-aside .decisao-fatos:has(.largo) { grid-template-columns: 1fr; }
 }
