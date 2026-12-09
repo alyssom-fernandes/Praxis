@@ -9,7 +9,7 @@
 // uma página nunca mistura módulos de duas versões.
 
 // <gerado por scripts/gerar-sw.mjs: não editar à mão>
-const VERSAO = 'e1eece272090'
+const VERSAO = 'd2ffc299155a'
 const ARQUIVOS = [
   '/index.html',
   '/manifest.json',

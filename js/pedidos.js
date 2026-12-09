@@ -12,7 +12,7 @@ import { sessao, registrarPedidos } from './estado.js'
 import { prxAlert, atalhosLigados, abrirModal, fecharModal, empilharVoltar, desempilharVoltar } from './ui.js'
 import { renderNotificacoes } from './notificacoes.js'
 import { STATUS, KANBAN_COLUNAS, MOTIVO_OUTROS, t } from './constants.js'
-import { hojeISO, maisXDiasISO, debounce, prefereMenosMovimento } from './utils.js'
+import { hojeISO, maisXDiasISO, debounce, prefereMenosMovimento, iniciarTransicao } from './utils.js'
 import {
   _limparErroCampo, _resetarModalNovoPedido, _marcarPrazo, _submeterNovoPedido,
   _iniciarListenerPedidos, _renderView, _moverPorTeclado, _andarEntreItens, enviarGuardados,
@@ -70,7 +70,7 @@ export function _renderMostrandoMudancas() {
     const antigo = document.querySelector(`.kcard[data-id="${CSS.escape(id)}"]`)
     if (antigo) antigo.style.viewTransitionName = _nomeTransicao(id)
   })
-  document.startViewTransition(desenhar)
+  iniciarTransicao(desenhar)
 }
 export const _nomeTransicao = id => `kc-${String(id).replace(/[^\w-]/g, '')}`
 export const _TERMINAIS = [STATUS.PAGO, STATUS.REPROVADO, STATUS.CANCELADO]

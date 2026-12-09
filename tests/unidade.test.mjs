@@ -10,7 +10,7 @@ import {
   agruparPor, ordenarPor, validarEmail, validarNumeroPositivo,
   dividirEmParcelas, vencimentosMensais, arquivoIndisponivel, impedimentoDeFuncao,
   empresasDoUsuario, textoPrazo, dataAbsoluta, dataEHora, dataComRelativo, formatarDataRelativa,
-  mensagemDeErro,
+  mensagemDeErro, iniciarTransicao,
 } from '../js/utils.js'
 import {
   tomDaCor, corCategoria, TONS_CATEGORIA,
@@ -291,6 +291,33 @@ test('jsPDF e ExcelJS servidos pelo próprio site, com a licença junto', () => 
   }
   assert.match(ui, /vendor\/jspdf-2\.5\.1\/jspdf\.umd\.min\.js/)
   assert.match(ui, /vendor\/exceljs-4\.4\.0\/exceljs\.min\.js/)
+})
+
+test('transição de tela: a que o navegador pula não vira erro no console', async () => {
+  // Só o js/utils.js chama o navegador; o resto do app usa o iniciarTransicao
+  const comChamada = readdirSync(new URL('../js/', import.meta.url))
+    .filter(n => n.endsWith('.js') && /document\.startViewTransition\(/.test(_ler(`js/${n}`).toString()))
+  assert.deepEqual(comChamada, ['utils.js'])
+  // Uma transição nova pula a anterior: o ready dela é rejeitado com AbortError
+  const antes = globalThis.document
+  const naoTratadas = []
+  const ouvir = motivo => naoTratadas.push(motivo)
+  process.on('unhandledRejection', ouvir)
+  try {
+    let pular, recebeu = null
+    const vt = { ready: new Promise((_, rejeitar) => { pular = rejeitar }), finished: Promise.resolve() }
+    globalThis.document = { startViewTransition: atualizar => { recebeu = atualizar; return vt } }
+    const atualizar = () => {}
+    assert.equal(iniciarTransicao(atualizar), vt)
+    assert.equal(recebeu, atualizar)
+    pular(new DOMException('Transition was skipped', 'AbortError'))
+    await new Promise(ok => setTimeout(ok, 20))
+    assert.deepEqual(naoTratadas, [])
+  } finally {
+    process.off('unhandledRejection', ouvir)
+    if (antes === undefined) delete globalThis.document
+    else globalThis.document = antes
+  }
 })
 
 test('datas: dd/mm/aaaa à vista, o relativo como complemento e a hora no title', () => {

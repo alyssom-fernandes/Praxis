@@ -267,6 +267,17 @@ export function prefereMenosMovimento() {
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 }
 
+// ── Transição de tela ─────────────────────────────────────────
+// Toda transição do app passa por aqui. Se uma começa antes de a anterior
+// acabar (toque rápido, o quadro que muda durante a navegação), o navegador
+// pula a anterior e rejeita o ready dela com AbortError; o finished segue
+// normal. Sem tratar, isso vira "Uncaught (in promise)" no console
+export function iniciarTransicao(atualizar) {
+  const vt = document.startViewTransition(atualizar)
+  vt.ready.catch(() => {})
+  return vt
+}
+
 // ── Animação de contagem ──────────────────────────────────────
 export function animarNumero(elemento, valorFinal, duracaoMs = 900, formatador = null) {
   if (!elemento) return

@@ -2,7 +2,7 @@ import { auth, onAuthStateChanged, db, doc, getDoc, updateDoc, serverTimestamp, 
 import { initTheme, mostrarCeu, mostrarSpinner, esconderSpinner, mostrarDemoBanner, initOfflineWatcher, initCommandPalette, abrirCommandPalette, marcaPraxis, simboloPraxis, prxEscolha, consumirVoltarDeModal, quandoHistoricoLivre, empilharVoltar, desempilharVoltar } from './ui.js'
 import { mostrarEntrada, carregarUsuario, fazerLogout, avisarNaEntrada, pedirConfirmacaoNaEntrada, estaSaindo, lembrarSessao, esquecerSessao, entradaNaDemoPendente, continuarEntradaNaDemo } from './auth.js'
 import { PERFIS, PERFIS_LABEL, t, carregarIdioma, idioma, trocarIdioma } from './constants.js'
-import { gerarIniciais, esc, prefereMenosMovimento, marcarProjetoDemo } from './utils.js'
+import { gerarIniciais, esc, prefereMenosMovimento, iniciarTransicao, marcarProjetoDemo } from './utils.js'
 import { iniciarCamposData } from './campo-data.js'
 import { PESSOAS_DEMO, pessoaEscolhida, escolherPessoa, esquecerPessoa } from './demo-pessoas.js'
 import { sessao, registrarNavegacao, registrarTrocaDePessoa } from './estado.js'
@@ -361,7 +361,7 @@ function _trocarTela(executar) {
   if (pode && id && item.tela !== 'detalhe') {
     const raiz = document.documentElement
     raiz.dataset.vtAba = item === para ? 'frente' : 'tras'
-    document.startViewTransition(() => executar()).finished.finally(() => { delete raiz.dataset.vtAba })
+    iniciarTransicao(() => executar()).finished.finally(() => { delete raiz.dataset.vtAba })
     return
   }
   const tituloNaLista = () => id && document.querySelector(`.kcard[data-id="${CSS.escape(id)}"] .kcard-title, tr[data-id="${CSS.escape(id)}"] .lp-titulo`)
@@ -374,11 +374,11 @@ function _trocarTela(executar) {
     if (!pode || ia < 0 || ib < 0 || ia === ib) { executar(); return }
     const raiz = document.documentElement
     raiz.dataset.vtAba = ib > ia ? 'frente' : 'tras'
-    document.startViewTransition(() => executar()).finished.finally(() => { delete raiz.dataset.vtAba })
+    iniciarTransicao(() => executar()).finished.finally(() => { delete raiz.dataset.vtAba })
     return
   }
   origem.style.viewTransitionName = _TITULO_VT
-  const vt = document.startViewTransition(() => new Promise(fim => {
+  const vt = iniciarTransicao(() => new Promise(fim => {
     executar()
     const t0 = performance.now()
     const procurar = () => {
