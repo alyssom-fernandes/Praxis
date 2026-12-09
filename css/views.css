@@ -249,6 +249,9 @@
 }
 /* Nomes a 12 px, sem corte: cada um pode avançar sobre o vão até a etapa seguinte */
 .entrada-etapas .regua-nome { overflow: visible; text-overflow: clip; font-size: var(--t-pequeno); font-weight: 500; }
+/* Até 1279 px o vão não comporta "Em aprovação": o nome quebra em duas linhas
+   em vez de avançar sobre o vizinho */
+@media (max-width: 1279px) { .entrada-etapas .regua-nome { white-space: normal; line-height: 1.2; } }
 .entrada-etapas .regua-etapa {
   animation: etapaPassa 0.6s ease both;
   animation-delay: calc(0.5s + var(--i) * 0.42s);
@@ -458,7 +461,7 @@
 }
 /* Celular: uma coluna. Marca, título curto, o formulário e, na base da
    página, o friso de meandro; os medalhões e a divisória saem */
-@media (max-width: 1023px), (max-width: 1279px) and (pointer: coarse) {
+@media (max-width: 1023px) {
   .login-page { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; align-content: stretch; }
   .entrada-lado { display: contents; }
   .entrada-miolo { order: 1; }
@@ -475,8 +478,11 @@
   .login-card-sub { margin-bottom: var(--esp-250); }
   .login-afn { margin-top: var(--esp-300); }
   .sent-icon { width: 52px; height: 52px; }
-  /* Toques de 44 px: o link de texto ganha a área em volta sem mudar o
-     desenho; o olho da senha cresce dentro do campo de 48 */
+}
+/* Toques de 44 px, no celular e no tablet de toque (1024 px ou mais, dedo):
+   o link de texto ganha a área em volta sem mudar o desenho; o olho da senha
+   cresce dentro do campo */
+@media (max-width: 1023px), (min-width: 1024px) and (pointer: coarse) {
   .login-link { position: relative; }
   .login-link::after { content: ''; position: absolute; inset: -15px -8px; }
   /* "Esqueci a senha" desce para uma linha própria abaixo do campo, à direita,
@@ -515,27 +521,10 @@
   max-width: 1640px;
   width: 100%;
 }
-/* Grade sutil no alto da tela, esmaecendo para baixo (como no quadro aprovado) */
-.main-content::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 280px;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    linear-gradient(var(--grade) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grade) 1px, transparent 1px);
-  background-size: 32px 32px;
-  background-position: -1px -1px;
-  -webkit-mask-image: linear-gradient(#000 30%, transparent);
-  mask-image: linear-gradient(#000 30%, transparent);
-}
-
 /* Computador: o conteúdo ocupa ao menos a tela, então o rodapé da assinatura
    começa abaixo dela. Antes ele aparecia no pé da tela enquanto o pedido
    carregava e depois era empurrado para baixo (deslocamento de 0,06 a 1280 px) */
-@media (min-width: 1024px) and (pointer: fine), (min-width: 1280px) {
+@media (min-width: 1024px) {
   .main-content { min-height: 100vh; }
 }
 

@@ -21,8 +21,8 @@ body {
   line-height: 1.45;
 }
 
-/* Grade sutil de 32px: fundo inteiro nas telas de entrada (body.ceu) e,
-   esmaecendo, no alto das telas de trabalho (.main-content::before) */
+/* Grade sutil de 32px: só no fundo das telas de entrada (body.ceu); desde
+   08/12 as telas de trabalho não têm mais a grade no alto (era enfeite de site) */
 body.ceu {
   background-image:
     linear-gradient(var(--grade) 1px, transparent 1px),
@@ -68,7 +68,7 @@ code, kbd { font-family: var(--mono); }
 .titulo-pagina {
   font-family: var(--display);
   font-weight: 700;
-  font-size: var(--t-display-g);
+  font-size: var(--t-titulo-tela);
   line-height: 1.05;
   letter-spacing: 0;
   color: var(--text);
@@ -111,7 +111,7 @@ code, kbd { font-family: var(--mono); }
    cabeçalho dos grupos (.sv-grupo-cab) e das seções do detalhe (.dt-secao) */
 .rotulo-secao {
   font-family: var(--font);
-  font-size: var(--t-legenda);
+  font-size: var(--t-secao);
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: 0.04em;
@@ -472,7 +472,7 @@ body:has(#app:empty) .spinner-simbolo { display: block; }
 @keyframes toastOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(6px); } }
 
 /* Celular: avisos centralizados na largura útil, acima da barra inferior */
-@media (max-width: 1023px), (max-width: 1279px) and (pointer: coarse) {
+@media (max-width: 1023px) {
   #toast-container { left: 0.75rem; right: 0.75rem; bottom: 0.75rem; align-items: stretch; }
   body:has(#bottom-nav) #toast-container { bottom: calc(var(--barra-inferior-h) + env(safe-area-inset-bottom, 0px) + 0.6rem); }
   .toast { width: auto; min-width: 0; max-width: none; }
@@ -497,7 +497,7 @@ body:has(#app:empty) .spinner-simbolo { display: block; }
 }
 .modal-overlay.visible { display: flex; }
 /* Celular: a página fica parada atrás de modal, busca e folha da conta */
-@media (max-width: 1023px), (max-width: 1279px) and (pointer: coarse) {
+@media (max-width: 1023px) {
   body:has(.modal-overlay.visible, .cmd-palette-overlay.visible, .user-menu.folha.open) { overflow: hidden; }
 }
 
@@ -593,7 +593,7 @@ body:has(#app:empty) .spinner-simbolo { display: block; }
 .dialog-actions > button { min-height: 40px; padding-inline: var(--esp-250); }
 
 /* Celular: o diálogo vira folha de baixo, como os modais */
-@media (max-width: 1023px), (max-width: 1279px) and (pointer: coarse) {
+@media (max-width: 1023px) {
   .dialog-overlay { padding: 0; align-items: flex-end; }
   .dialog {
     max-width: none;
@@ -603,7 +603,7 @@ body:has(#app:empty) .spinner-simbolo { display: block; }
     border-radius: var(--radius) var(--radius) 0 0;
     position: relative;
     padding: var(--esp-400) var(--esp-250) calc(var(--esp-200) + env(safe-area-inset-bottom, 0px));
-    animation: folhaSobe 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: folhaSobe 0.42s var(--curva-folha);
   }
   /* A alça no alto, como em toda folha do celular (confirmar, escolher, "Mais") */
   .dialog::before {
@@ -629,7 +629,7 @@ html input[type="checkbox"], html input[type="radio"] {
    campos e botões); os ajustes de cada tela ficam em themes.css, que chega
    depois. O "html" na frente mantém a precedência de quando estas regras
    vinham por último */
-@media (max-width: 1023px), (max-width: 1279px) and (pointer: coarse) {
+@media (max-width: 1023px) {
   html { -webkit-tap-highlight-color: transparent; }
   button, a, label, summary, [role="button"], [role="tab"], .chip { touch-action: manipulation; }
   html .main-footer { display: none; }
@@ -654,10 +654,11 @@ html input[type="checkbox"], html input[type="radio"] {
   html .seg-op { min-height: 48px; }
 }
 
-/* Ícones de traço (24 × 24): pontas e junções retas e traço fino, como a
-   pedra cortada da marca e os fios das inscrições. O CSS vence os atributos
-   de cada SVG, então a regra vale para todos sem reescrever um por um */
-svg[viewBox="0 0 24 24"][fill="none"] { stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: miter; }
+/* Ícones de traço (24 × 24): pontas e junções redondas, como os símbolos do
+   sistema (08/12; antes, retas), e traço de 1,75 (2 no celular, abaixo). O
+   CSS vence os atributos de cada SVG, então a regra vale para todos sem
+   reescrever um por um */
+svg[viewBox="0 0 24 24"][fill="none"] { stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Avatar */
 .avatar {
@@ -762,9 +763,10 @@ main:focus { outline: none; }
   .skeleton::after { animation: none; }
 }
 
-/* Celular: o título de tela em 28 px, em caixa baixa, como o título grande
-   do iOS (o de 34 da Apple ocupava a primeira dobra; em caixa alta, 24 já
-   pesava) */
-@media (max-width: 1023px), (max-width: 1279px) and (pointer: coarse) {
-  .titulo-pagina { font-size: var(--t-display-m); }
+/* Celular: o título grande do iOS (34 px, por --t-titulo-tela), a
+   entrelinha do texto do iPhone (1,35; 1,45 soava a site) e o traço dos
+   ícones com 2 px, o peso dos símbolos do sistema no tamanho do toque */
+@media (max-width: 1023px) {
+  body { line-height: 1.35; }
+  svg[viewBox="0 0 24 24"][fill="none"] { stroke-width: 2; }
 }

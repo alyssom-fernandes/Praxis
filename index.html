@@ -58,13 +58,13 @@
   <!-- Módulos pedidos em paralelo. Os da tela de entrada (js/entrada.js) vêm
        com prioridade normal: a entrada aparece sem esperar o Firebase. O SDK e
        o resto, com prioridade baixa: chegam enquanto a pessoa digita.
-       O integrity confere o SDK do gstatic com o publicado no npm (o mesmo dos
-       testes, ver tests/unidade.test.mjs): o import usa o módulo já conferido.
-       O SDK do Storage não entra aqui: vem sob demanda, com o mesmo integrity
-       (js/firebase.js, armazenamento) -->
-  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js" integrity="sha384-27tS/85dn4W68Z7BnI9M5M3mHUztf+VUfnpa3F37TMTiu0oJo4GVAPOAXweoB3AP" crossorigin fetchpriority="low">
-  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js" integrity="sha384-w+r+PkUpbBmdc2CgCBCTzKE8pSbh0d+vv75Am+aW4qrsdYekG+bhI3S/HRRz8g+U" crossorigin fetchpriority="low">
-  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js" integrity="sha384-wV3Yly7PWjAYGDvy7c61tJmWdhDDGLyQTiFYsT5j6RfjB0u52463NudBEnSFeuEs" crossorigin fetchpriority="low">
+       O SDK do Firebase é um pacote do próprio site (vendor/sdk/, gerado do
+       pacote do npm por scripts/gerar-sdk.mjs), só com o que o app usa. O do
+       Storage não entra aqui: vem sob demanda (js/firebase.js, armazenamento) -->
+  <!-- sdk: gerado por scripts/gerar-sdk.mjs -->
+  <link rel="modulepreload" href="/vendor/sdk/principal.js" fetchpriority="low">
+  <link rel="modulepreload" href="/vendor/sdk/comum-JBRIUQL3.js" fetchpriority="low">
+  <!-- /sdk -->
   <link rel="modulepreload" href="/js/firebase.js" fetchpriority="low">
   <link rel="modulepreload" href="/js/constants.js">
   <link rel="modulepreload" href="/js/ui.js">
@@ -85,18 +85,12 @@
   <link rel="icon" href="/assets/logo/praxis-favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="apple-touch-icon" href="/assets/logo/praxis-apple-touch.png">
 
-  <!-- CSS -->
-  <link rel="stylesheet" href="/css/fontes.css?v=56">
-  <link rel="stylesheet" href="/css/tokens.css?v=56">
-  <link rel="stylesheet" href="/css/base.css?v=56">
-  <link rel="stylesheet" href="/css/components.css?v=56">
-  <link rel="stylesheet" href="/css/views.css?v=56">
-  <!-- As telas do app e os ajustes por largura não seguram a primeira pintura:
-       js/entrada.js troca o media para "all" e o app espera as duas folhas
-       antes da primeira tela -->
-  <link rel="stylesheet" href="/css/telas.css?v=56" media="print" id="css-telas">
-  <link rel="stylesheet" href="/css/modulos.css?v=56" media="print" id="css-modulos">
-  <link rel="stylesheet" href="/css/themes.css?v=56" media="print" id="css-themes">
+  <!-- CSS: dois arquivos gerados e compactados de css/ (scripts/gerar-css.mjs).
+       O de entrada segura a primeira pintura; o do app (telas, módulos e os
+       ajustes por largura e tema) não: js/entrada.js troca o media para "all"
+       e o app espera a folha antes da primeira tela -->
+  <link rel="stylesheet" href="/css/entrada.min.css?v=57">
+  <link rel="stylesheet" href="/css/app.min.css?v=57" media="print" id="css-app">
 
   <style>
     /* Splash de carregamento inicial — usa os tokens, então segue o tema salvo.

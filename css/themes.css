@@ -26,7 +26,7 @@ select option {
 
 
 /* Responsive — Tablet */
-@media (max-width: 1023px), (max-width: 1279px) and (pointer: coarse) {
+@media (max-width: 1023px) {
   .dash-grid-1 { grid-template-columns: 1fr 1fr; }
   .dash-grid-2 { grid-template-columns: 1fr 1fr; }
   /* Detalhe: uma coluna; as seções das duas colunas entram numa ordem única,
@@ -42,7 +42,7 @@ select option {
 .pull-indicator { display: none; }
 
 /* Responsive — Mobile */
-@media (max-width: 1023px), (max-width: 1279px) and (pointer: coarse) {
+@media (max-width: 1023px) {
   .main-content { padding: var(--esp-200); }
 
 
@@ -93,9 +93,11 @@ select option {
   .detalhe-head-linha + .detalhe-head { margin-top: calc(var(--esp-100) - var(--esp-300)); }
   .detalhe-head { gap: var(--esp-100); }
   .detalhe-head-linha { gap: var(--esp-100); }
-  /* Cabeçalho mais curto: título de 20 px; quem abriu sai (está em Pessoas
-     e no começo da atividade); o caminho "Pedidos" com 44 px para o dedo */
-  .detalhe-titulo { font-size: var(--t-titulo-2); line-height: 1.25; }
+  /* Cabeçalho mais curto: quem abriu sai (está em Pessoas e no começo da
+     atividade); o caminho "Pedidos" com 44 px para o dedo. O título fica com
+     28 px, o "título 1" do iOS (08/12): com o corpo de 17, o de 20 px na
+     Neohellenic parecia do tamanho do texto */
+  .detalhe-titulo { font-size: var(--t-display-m); line-height: 1.12; }
   .detalhe-meta { flex-direction: column; align-items: flex-start; gap: 1px; font-size: var(--t-corpo); }
   .detalhe-meta > .detalhe-meta-sep, .detalhe-meta > .detalhe-meta-aberto { display: none; }
   .detalhe-trilha a { display: inline-flex; align-items: center; min-height: 44px; }
@@ -269,21 +271,29 @@ select option {
   /* Barra lateral no celular: vira a faixa do topo, com a marca e as
      notificações. Busca, navegação e conta ficam na barra inferior. */
   .main-layout { display: flex; flex-direction: column; }
+  /* Como a barra de navegação do iPhone (08/12): em repouso ela é o próprio
+     fundo, sem fio; quando o título grande passa por baixo dela
+     (html.titulo-fora), ganha o vidro e o fio */
   .lateral {
     height: auto;
-    min-height: 56px;
+    min-height: var(--barra-topo-h);
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
     padding: 0 var(--esp-200);
     overflow: visible;
+    background: var(--bg);
+    border-right: none;
+    border-bottom: 1px solid transparent;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  html.titulo-fora .lateral {
     background: color-mix(in srgb, var(--bg) 88%, transparent);
     backdrop-filter: saturate(140%) blur(12px);
     -webkit-backdrop-filter: saturate(140%) blur(12px);
-    border-right: none;
-    border-bottom: 1px solid var(--line);
+    border-bottom-color: var(--line);
   }
-  .lateral-topo { position: relative; flex: 1 0 100%; height: 56px; margin: 0; }
+  .lateral-topo { position: relative; flex: 1 0 100%; height: var(--barra-topo-h); margin: 0; }
   /* O título grande que encolhe: ao rolar, ele aparece no meio da faixa e a
      marca dá lugar (estilo novo, 27/11) */
   .lateral-titulo {
@@ -363,8 +373,9 @@ select option {
   /* Filtros de relatórios: ver bloco rel-* em views.css */
 
   /* ── Pedidos no celular ── */
-  /* Cabeçalho numa linha só: PEDIDOS e o "+" (nome acessível "Novo pedido") */
-  .pedidos-head { margin-bottom: var(--esp-200); }
+  /* Cabeçalho numa linha só: PEDIDOS e o "+" (nome acessível "Novo pedido").
+     O título grande sobe 8 px, para perto da barra, como no iPhone (08/12) */
+  .pedidos-head { margin-top: calc(var(--esp-100) * -1); margin-bottom: var(--esp-200); }
   .pedidos-head-top { align-items: flex-start; gap: var(--esp-150); }
   .pedidos-resumo { margin-top: var(--esp-100); font-size: var(--t-corpo); line-height: 1.5; }
   /* Mesmo botão dos cadastros no celular: "+ Novo" */
@@ -390,7 +401,7 @@ select option {
     align-items: center;   /* filtros de 36 px, sem esticar até a altura da faixa */
     margin: var(--esp-025) calc(var(--esp-200) * -1) 0;
     padding: 0 var(--esp-200);
-    gap: var(--esp-250);
+    gap: var(--esp-100);   /* cápsulas de filtro a 8 px, como as do iPhone (antes, 20) */
     border-bottom: 1px solid var(--line);
     -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
     mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
@@ -398,7 +409,8 @@ select option {
   /* Controles do topo com altura de app (estética 08/12): filtros de 36 px à
      vista e 44 de toque (o ::after estende a área); a busca preenchida, como a
      do iPhone, com os 44 px do toque; antes, tudo com 48 px à vista */
-  .rapido { min-height: var(--controle-h); font-size: var(--t-corpo); }
+  /* Texto das cápsulas com 15 px, o da linha de apoio (17 é o do corpo) */
+  .rapido { min-height: var(--controle-h); font-size: var(--t-legenda); }
   .rapido::after { content: ''; position: absolute; inset: calc(var(--esp-050) * -1) 0; }
   html .search-input-wrap input[type="search"] { height: 44px; min-height: 44px; background: var(--preenchido); border-color: transparent; border-radius: var(--radius-card); }
   html .search-input-wrap input[type="search"]:focus { border-color: var(--gold-border); }
@@ -418,7 +430,7 @@ select option {
     border: none;
     border-radius: var(--radius) var(--radius) 0 0;
     box-shadow: var(--shadow-lg);
-    animation: folhaSobe 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: folhaSobe 0.42s var(--curva-folha);
   }
   .pf-fundo { display: block; position: fixed; inset: 0; z-index: calc(var(--z-folha) - 1); background: var(--overlay); }
   body.pf-aberto { overflow: hidden; }
@@ -471,7 +483,7 @@ select option {
     grid-template-columns: repeat(var(--cols, 7), minmax(0, 1fr));
     gap: var(--esp-050);
     position: sticky;
-    top: calc(var(--faixa-demo-h, 0px) + 56px);
+    top: calc(var(--faixa-demo-h, 0px) + var(--barra-topo-h));
     z-index: 20;
     margin: 0 calc(var(--esp-200) * -1);
     padding: 0 var(--esp-100);
@@ -498,7 +510,7 @@ select option {
   .regua-item .regua-n { margin-bottom: 0; font-size: 1.5rem; color: var(--text2); }
   /* O nome inteiro, em até duas linhas ("Em / aprovação"), no lugar das reticências */
   .regua-item .regua-nome { font-family: var(--display); font-size: var(--t-pequeno); font-weight: 700; line-height: 1.1; white-space: normal; overflow: visible; text-overflow: clip; min-height: 2.2em; }
-  .regua-item.zero .regua-n { color: var(--text3); opacity: 0.55; }
+  .regua-item.zero .regua-n { color: var(--text-apagado); }
   .regua-item.ativa .regua-n { opacity: 1; }
   .regua-item.eh-fila:not(.zero) .regua-n { color: var(--gold); opacity: 1; }
   .regua-item:focus-visible { outline: 2px solid var(--foco); outline-offset: -2px; }
@@ -516,7 +528,7 @@ select option {
   .kanban-board { display: block; overflow: visible; padding-bottom: 0; }
   .kanban-col { display: none; }
   .kanban-col.atual { display: flex; }
-  .kanban-col-header { flex-direction: row; align-items: baseline; justify-content: space-between; gap: var(--esp-200); padding: var(--esp-200) 0 var(--esp-150); margin-bottom: 0; border-top: none; }
+  .kanban-col-header { flex-direction: row; align-items: baseline; justify-content: space-between; gap: var(--esp-200); padding: var(--esp-150) 0 var(--esp-100); margin-bottom: 0; border-top: none; }
   .kanban-col-header .etapa-n { display: none; }
   .etapa-nome { margin-top: 0; font-size: var(--t-titulo-3); font-weight: 700; }
   .etapa-soma { font-size: var(--t-corpo); color: var(--text2); }
@@ -571,7 +583,7 @@ select option {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-folha);
     padding: var(--esp-400) var(--esp-250) calc(var(--esp-300) + env(safe-area-inset-bottom, 0px));
     background: var(--card); border-radius: var(--radius) var(--radius) 0 0; box-shadow: var(--shadow-lg);
-    animation: folhaSobe 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: folhaSobe 0.42s var(--curva-folha);
   }
   .ff-folha::before { content: ''; position: absolute; top: var(--esp-100); left: calc(50% - 18px); width: 36px; height: 5px; border-radius: 3px; background: var(--border-strong); }
   .ff-cab { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-150); margin-bottom: var(--esp-200); }
@@ -628,7 +640,7 @@ select option {
   /* Puxar para atualizar */
   .pull-indicator {
     position: fixed;
-    top: 52px;
+    top: calc(var(--faixa-demo-h, 0px) + var(--barra-topo-h) + var(--esp-100));
     left: 50%;
     transform: translateX(-50%) translateY(-70px);
     width: 36px;
@@ -660,7 +672,7 @@ select option {
 /* ── Bottom Navigation Bar ───────────────────────────── */
 .bottom-nav { display: none; }
 
-@media (max-width: 1023px), (max-width: 1279px) and (pointer: coarse) {
+@media (max-width: 1023px) {
   .bottom-nav {
     display: flex;
     position: fixed;
@@ -687,7 +699,7 @@ select option {
     min-width: 0;
     min-height: 56px;
     padding: 0 var(--esp-025);
-    font: 600 var(--t-pequeno)/1 var(--font);
+    font: 600 var(--t-aba)/1 var(--font);
     letter-spacing: 0.01em;
     color: var(--text3);
     border: none;
@@ -709,6 +721,24 @@ select option {
      muda: com o negrito, o rótulo alargava e cortava a 360 px) */
   .bottom-nav-item.active { color: var(--gold); }
   .bottom-nav-item.active svg { color: var(--gold); }
+  /* E uma cápsula atrás do ícone, como a barra do iOS 26 e a do Material 3:
+     a aba ativa não depende só da cor (08/12). Ela cresce a partir do meio */
+  .bottom-nav-item::before {
+    content: '';
+    position: absolute;
+    top: 5px;
+    left: 50%;
+    width: 56px;
+    height: 30px;
+    border-radius: var(--radius-tag);
+    background: color-mix(in srgb, var(--gold) 18%, transparent);
+    opacity: 0;
+    transform: translateX(-50%) scaleX(0.5);
+    transition: opacity 0.2s ease, transform 0.3s var(--curva-folha);
+    pointer-events: none;
+  }
+  .bottom-nav-item.active::before { opacity: 1; transform: translateX(-50%); }
+  .bottom-nav-item > :not(.bnav-contagem) { position: relative; }
   .bottom-nav-item[aria-expanded="true"] { color: var(--text); }
   .bottom-nav-item:focus-visible { outline: 2px solid var(--foco); outline-offset: -4px; }
   /* "Conta" usa as iniciais do usuário no lugar do ícone */
@@ -736,7 +766,7 @@ select option {
     max-width: none;
     height: 18px;
     padding: 0 var(--esp-050);
-    font: 700 var(--t-pequeno)/18px var(--font);
+    font: 700 var(--t-aba)/18px var(--font);
     letter-spacing: 0;
     text-align: center;
     color: var(--on-gold);
@@ -772,14 +802,17 @@ select option {
 /* Quadro no celular: o resumo numa linha e os filtros rápidos no topo da
    folha "Filtros" (js/pedidos.js move o elemento), para o primeiro pedido
    aparecer mais cedo */
-@media (max-width: 1023px), (max-width: 1279px) and (pointer: coarse) {
+@media (max-width: 1023px) {
   /* Até duas linhas, sem cortar a frase no meio */
   .pedidos-resumo { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   /* A explicação da fila e o "Ver os antigos" não podem sumir no corte: o
      resumo fica numa linha e a explicação, inteira, na de baixo */
   .pedidos-resumo:has(.resumo-extra) { display: block; overflow: visible; }
   .pedidos-resumo .resumo-extra { display: block; }
-  .pf-corpo > .pedidos-rapidos { order: -1; flex-wrap: wrap; align-self: stretch; overflow: visible; }
+  /* Na folha de filtros as cápsulas quebram linha em vez de rolar: sem a
+     máscara do esmaecido (ela cortava a área de toque na borda) e com folga
+     acima do fio (a segunda linha encostava nele) */
+  .pf-corpo > .pedidos-rapidos { order: -1; flex-wrap: wrap; align-self: stretch; overflow: visible; padding-bottom: var(--esp-200); -webkit-mask-image: none; mask-image: none; }
 }
 
 /* ── Celular como app ──────────────────────────────────── */
@@ -787,10 +820,10 @@ select option {
    texto de 14 px (o iPhone dá zoom ao tocar), botões abaixo de 44 px e o
    rodapé de site no meio da tela. Aqui, o toque de app */
 .um-so-movel { display: none; }
-@media (max-width: 1023px), (max-width: 1279px) and (pointer: coarse) {
+@media (max-width: 1023px) {
   .ord-lancamento { order: 1; }
 }
-@media (max-width: 1023px), (max-width: 1279px) and (pointer: coarse) {
+@media (max-width: 1023px) {
   /* O toque (campos de 16 px e 48 px, botões de 44 px) foi para base.css:
      a entrada precisa dele na primeira pintura */
 
@@ -809,7 +842,7 @@ select option {
 
   /* Janelas: sobem de baixo como folha e descem ao fechar, como os diálogos
      (no computador, o surgir de janela fica como está) */
-  .modal-overlay .modal { animation: folhaSobe 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .modal-overlay .modal { animation: folhaSobe 0.42s var(--curva-folha); }
   /* Alça no alto da folha: arrastar para baixo fecha (js/ui.js) */
   .modal-overlay .modal > .modal-header:has(.btn-icon) { touch-action: none; }
   .modal-overlay .modal > .modal-header:has(.btn-icon)::before {
@@ -841,7 +874,7 @@ select option {
     position: sticky;
     top: var(--faixa-demo-h, 0px);   /* abaixo da faixa da demonstração, quando há */
     z-index: var(--z-barra);
-    min-height: 52px;
+    min-height: var(--barra-topo-h);   /* a mesma altura da faixa das listas */
     margin: calc(var(--esp-200) * -1) calc(var(--esp-200) * -1) 0;
     padding: env(safe-area-inset-top, 0px) var(--esp-200) 0 var(--esp-150);
     background: var(--vidro);
@@ -862,7 +895,7 @@ select option {
     border: none;
     border-radius: var(--radius) var(--radius) 0 0;
     box-shadow: 0 0 0 100vmax var(--overlay);
-    animation: folhaSobe 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: folhaSobe 0.42s var(--curva-folha);
   }
   .detalhe-head-linha .menu-acoes { padding-top: var(--esp-400); }
   .detalhe-head-linha .menu-acoes::before {
@@ -879,7 +912,7 @@ select option {
    toques de 44 px), com mais espaço. Antes o tablet recebia a barra lateral do
    computador e via três colunas e meia do quadro. Aqui os cartões da etapa e
    "Meus pedidos" vão em duas colunas e a margem cresce */
-@media (min-width: 600px) and (max-width: 1023px), (min-width: 600px) and (max-width: 1279px) and (pointer: coarse) {
+@media (min-width: 600px) and (max-width: 1023px) {
   .main-content { padding-left: var(--esp-400); padding-right: var(--esp-400); }
   .detalhe-head-linha { margin-left: calc(var(--esp-400) * -1); margin-right: calc(var(--esp-400) * -1); padding-left: var(--esp-300); padding-right: var(--esp-400); }
   .kanban-col.atual .kanban-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
@@ -892,7 +925,7 @@ select option {
    largura de um formulário (640 e 520 px, centrados), e não a tela inteira.
    No pedido, os fatos da decisão voltam à grade do computador, com o rótulo
    acima do valor, em vez de linhas com 700 px entre um e outro */
-@media (min-width: 768px) and (max-width: 1023px), (min-width: 768px) and (max-width: 1279px) and (pointer: coarse) {
+@media (min-width: 768px) and (max-width: 1023px) {
   .modal { max-width: 640px; border-left: 1px solid var(--border-strong); border-right: 1px solid var(--border-strong); }
   #modal-lancamento .modal { border-left: 1px solid var(--border-strong); border-right: 1px solid var(--border-strong); }
   .dialog-overlay { justify-content: center; }
@@ -928,10 +961,48 @@ select option {
   .detalhe-main, .detalhe-aside { display: flex; flex-direction: column; gap: var(--esp-400); min-width: 0; }
 }
 
-/* Tablet em paisagem (toque, 1024 a 1279 px): três colunas no quadro, e o
-   pedido em duas, como no computador (a ação continua na barra de baixo) */
-@media (min-width: 1024px) and (max-width: 1279px) and (pointer: coarse) {
-  .kanban-col.atual .kanban-cards, .meus-lista { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .detalhe-cols { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--esp-500); align-items: start; }
-  .detalhe-main, .detalhe-aside { display: flex; flex-direction: column; gap: var(--esp-400); min-width: 0; }
+/* Tablet deitado e tela de toque grande (1024 px ou mais, dedo): o layout do
+   computador, com a barra lateral, como no iPad, mas com 44 px em tudo que se
+   toca. Antes, de 1024 a 1279 px o tablet era o celular esticado */
+@media (min-width: 1024px) and (pointer: coarse) {
+  :root { --controle-h: 44px; }
+  .lateral-nav a, .lateral-nav button { min-height: 44px; }
+  /* O recolher fica com 32 px (o nome da conta cabe ao lado) e a área de
+     toque cresce para fora; a dica usa o ::before */
+  html:not(.lateral-recolhida) .lateral-recolher { position: relative; }
+  html:not(.lateral-recolhida) .lateral-recolher::after { content: ''; position: absolute; inset: -6px; }
+  .lateral-topo .notif-wrap > button { min-width: 44px; min-height: 44px; }
+  .lateral-marca, .lateral-conta { min-height: 44px; }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select { min-height: 44px; }
+  .btn-primary, .btn-secondary, .btn-ghost, .btn-danger, .btn-sm { min-height: 44px; }
+  .btn-icon { min-width: 44px; min-height: 44px; }
+  .detalhe-voltar, .kanban-ver-mais, .menu-acoes-item, .um-item, .cfg-filtro { min-height: 44px; }
+  .cfg-cor { width: 44px; height: 44px; min-height: 44px; }
+  .cmd-item, .dialog-opcoes > button { min-height: 44px; }
+  .eq-filtros select, .dialog-actions > button, html .chip, .np-modal .np-prazos .chip, html .seg-op, .rel-empresa { min-height: 44px; }
+  .rel-seg-btn { height: 44px; min-height: 44px; }
+  .rel-mini-seg button { width: 44px; height: 44px; }
+  .cfg-seg-op, .itens-ed-tipo button, .notif-marcar, .pf-salvar, .pf-campo select { min-height: 44px; }
+  /* Sem o mouse não há dica com o nome inteiro: até duas linhas, como no celular */
+  .rel-linha-tit, .rel-linha-sub { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.35; white-space: normal; }
+  /* O fechar do aviso cresce sobre a margem do aviso, como no celular */
+  .toast-fechar { width: 44px; height: 44px; min-height: 44px; margin: calc(var(--esp-150) * -1) calc(var(--esp-100) * -1) calc(var(--esp-150) * -1) 0; }
+  .view-toggle button, .kanban-nav { width: 44px; height: 44px; }
+  /* Links de texto ("Tirar agora", "Registrar à mão", o dado citado): a área
+     de toque completa 48 px em volta, como no celular (css/modulos.css) */
+  .btn-link, .sv-link-dado { position: relative; }
+  .btn-link::after, .sv-link-dado::after { content: ''; position: absolute; top: calc((48px - 100%) / -2); bottom: calc((48px - 100%) / -2); left: -6px; right: -6px; }
+  /* Pequenos de propósito (a faixa da demo, as ações do comentário): a área de
+     toque cresce para fora, sem mudar o desenho. O item citado nos movimentos
+     já abre pela linha inteira (css/modulos.css) */
+  #demo-faixa-menu { position: relative; }
+  #demo-faixa-menu::after { content: ''; position: absolute; top: calc((44px - 100%) / -2); bottom: calc((44px - 100%) / -2); left: 0; right: 0; }
+  .coment-acao { position: relative; z-index: 1; }
+  .cfg-link, .reaberto-link, .toast-acao { position: relative; }
+  .cfg-link::after, .reaberto-link::after { content: ''; position: absolute; inset: -15px -6px; }
+  /* "Selecionar todas" fica a 8 px da lista de empresas: a linha do rótulo
+     ganha folga para a área de toque do link não cair na primeira empresa */
+  .cfg-rotulo-linha { margin-bottom: var(--esp-100); }
+  .toast-acao::after { content: ''; position: absolute; inset: -14px -8px; }
+  .coment-acao::after { content: ''; position: absolute; inset: -10px -6px; }
 }

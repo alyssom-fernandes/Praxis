@@ -258,3 +258,43 @@ test('módulos: unidade, serviço contratado, chamado e aparelho', async () => {
   await sup.context().close()
   assert.deepEqual(erros.slice(antes), [])
 })
+
+test('desfazer: o comentário apagado some na hora, volta com "Desfazer" e só sai do banco quando o aviso termina', async () => {
+  const antes = erros.length
+  const ped = (await banco.collection('pedidos').limit(1).get()).docs[0]
+  const ges = await entrar('gestor@praxis.app')
+  await ges.goto(`${BASE}/?tela=detalhe&id=${ped.id}`); await ges.waitForSelector('#input-comentario')
+  const texto = `Comentário E2E ${Date.now()}`
+  const noFeed = () => ges.evaluate(t => (document.getElementById('activity-feed')?.textContent || '').includes(t), texto)
+  await ges.fill('#input-comentario', texto)
+  await ges.click('#btn-enviar-comentario')
+  await ges.waitForFunction(t => (document.getElementById('activity-feed')?.textContent || '').includes(t), texto)
+  // O comentário pode ter ido como nota interna (equipe): procura nas duas coleções
+  let alvo = null
+  for (let i = 0; i < 20 && !alvo; i++) {
+    for (const col of ['comentarios', 'notasInternas']) {
+      const s = await banco.collection(`pedidos/${ped.id}/${col}`).where('texto', '==', texto).get()
+      if (!s.empty) alvo = s.docs[0].ref
+    }
+    if (!alvo) await new Promise(r => setTimeout(r, 300))
+  }
+  assert.ok(alvo, 'o comentário foi gravado')
+  // Apagar: some na hora, sem diálogo; o "Desfazer" do aviso o devolve
+  await ges.click(`[data-coment-acao="apagar"][data-coment-id="${alvo.id}"]`)
+  await ges.waitForFunction(t => !(document.getElementById('activity-feed')?.textContent || '').includes(t), texto)
+  assert.equal(await ges.locator('#prx-confirm-ok').count(), 0, 'apagar não abre diálogo')
+  await ges.click('#toast-container .toast-acao:has-text("Desfazer")')
+  await ges.waitForFunction(t => (document.getElementById('activity-feed')?.textContent || '').includes(t), texto)
+  assert.ok((await alvo.get()).exists, 'desfeito: o comentário continua no banco')
+  // Apagar de novo e deixar o aviso terminar: aí sai do banco
+  await ges.click(`[data-coment-acao="apagar"][data-coment-id="${alvo.id}"]`)
+  await ges.waitForFunction(t => !(document.getElementById('activity-feed')?.textContent || '').includes(t), texto)
+  assert.ok((await alvo.get()).exists, 'durante o aviso, a gravação ainda espera')
+  let apagado = false
+  for (let i = 0; i < 40 && !apagado; i++) { apagado = !(await alvo.get()).exists; if (!apagado) await new Promise(r => setTimeout(r, 500)) }
+  assert.ok(apagado, 'depois do aviso, o comentário sai do banco')
+  await ges.goto(`${BASE}/?tela=detalhe&id=${ped.id}`); await ges.waitForSelector('#input-comentario')
+  assert.equal(await noFeed(), false, 'reaberto o pedido, o comentário não volta')
+  await ges.context().close()
+  assert.deepEqual(erros.slice(antes), [])
+})

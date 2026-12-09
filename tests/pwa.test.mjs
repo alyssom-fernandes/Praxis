@@ -24,10 +24,12 @@ test('todo arquivo guardado pelo service worker existe', async () => {
   const { arquivos, sdk } = await listaDoSw()
   const faltam = arquivos.filter(u => u !== '/js/config.js' && !fs.existsSync(path.join(RAIZ, u.split('?')[0])))
   assert.deepEqual(faltam, [])
-  // O SDK guardado é o mesmo que o index.html pré-carrega e o js/firebase.js importa
-  const fb = ler('js/firebase.js')
-  for (const u of sdk) assert.ok(fb.includes(u), `js/firebase.js importa ${u}`)
-  assert.equal(sdk.length, 3, 'app, auth e firestore')
+  // O SDK vem do próprio site (vendor/sdk/): nada do gstatic, e o pacote local
+  // inteiro fica guardado (sem ele o app não abre sem internet)
+  assert.deepEqual(sdk, [], 'nenhum SDK de fora')
+  const sdkLocal = fs.readdirSync(path.join(RAIZ, 'vendor', 'sdk')).filter(n => n.endsWith('.js')).map(n => `/vendor/sdk/${n}`)
+  assert.ok(sdkLocal.length >= 3, 'principal, storage e o pedaço comum')
+  for (const u of sdkLocal) assert.ok(arquivos.includes(u), `o service worker guarda ${u}`)
 })
 
 test('todo módulo do app entra na lista (um módulo de fora quebraria o app sem internet)', async () => {
@@ -36,10 +38,23 @@ test('todo módulo do app entra na lista (um módulo de fora quebraria o app sem
   assert.deepEqual(fora, [])
 })
 
-test('os CSS têm a mesma versão (?v=) no index.html e no 404.html', () => {
-  const versoes = arquivo => [...ler(arquivo).matchAll(/\/css\/[\w-]+\.css\?v=(\d+)/g)].map(m => m[1])
-  const todas = new Set([...versoes('index.html'), ...versoes('404.html')])
+test('os CSS têm a mesma versão (?v=) no index.html, no 404.html e na apresentação', () => {
+  const versoes = arquivo => [...ler(arquivo).matchAll(/\/css\/[\w.-]+\.css\?v=(\d+)/g)].map(m => m[1])
+  const todas = new Set([...versoes('index.html'), ...versoes('404.html'), ...versoes('apresentacao.html')])
   assert.equal(todas.size, 1, `versões diferentes: ${[...todas].join(', ')}`)
+})
+
+test('o index.html e o 404.html carregam o CSS gerado, e ele está em dia com css/ (node scripts/gerar-css.mjs)', async () => {
+  const { gerarCss, PACOTES } = await import('../scripts/gerar-css.mjs')
+  const gerado = await gerarCss()
+  for (const [nome, texto] of Object.entries(gerado)) {
+    assert.equal(ler(`css/${nome}`).replace(/\r\n/g, '\n'), texto, `css/${nome} desatualizado: rode node scripts/gerar-css.mjs depois de mudar css/`)
+  }
+  const index = ler('index.html')
+  for (const nome of Object.keys(PACOTES)) assert.ok(index.includes(`/css/${nome}?v=`), `index.html carrega ${nome}`)
+  // Nenhuma fonte de css/ que já está num gerado é pedida de novo
+  for (const fonte of Object.values(PACOTES).flat()) assert.ok(!index.includes(`/css/${fonte}?v=`), `index.html não pede ${fonte} de novo`)
+  assert.ok(ler('404.html').includes('/css/entrada.min.css?v='), '404.html carrega o CSS de entrada gerado')
 })
 
 test('manifest: identidade, ícones, atalhos e capturas existem', () => {

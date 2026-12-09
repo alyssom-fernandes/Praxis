@@ -32,7 +32,6 @@ import {
 import { digitoDaChave, conferirNota, formatarNota, chaveDoQr } from '../js/nota.js'
 import acessoDemo from '../functions/src/demo-acesso.js'
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
-import { createHash } from 'node:crypto'
 
 // O Intl separa "R$" do número com um espaço não separável
 const semNbsp = s => s.replace(/\u00a0/g, ' ')
@@ -255,31 +254,33 @@ test('empresas da pessoa sempre como lista, qualquer que seja o formato gravado'
 // ── Dependências do site ───────────────────────────────────────
 const _ler = caminho => readFileSync(new URL(`../${caminho}`, import.meta.url))
 
-test('o SDK do Firebase do site é o mesmo dos testes, conferido pelo integrity', () => {
-  const versao = JSON.parse(_ler('node_modules/firebase/package.json')).version
-  const html = _ler('index.html').toString()
-  const preloads = [...html.matchAll(/<link rel="modulepreload" href="https:\/\/www\.gstatic\.com\/firebasejs\/([^/]+)\/(firebase-[a-z]+\.js)"([^>]*)>/g)]
-  assert.equal(preloads.length, 3)
-  const sri = arquivo => 'sha384-' + createHash('sha384').update(_ler(`node_modules/firebase/${arquivo}`)).digest('base64')
-  for (const [, v, arquivo, resto] of preloads) {
-    assert.equal(v, versao, `${arquivo}: versão do site igual à dos testes`)
-    assert.ok(resto.includes(`integrity="${sri(arquivo)}"`), `${arquivo}: integrity igual ao do pacote do npm`)
-  }
-  // O Storage vem sob demanda (js/firebase.js), com o integrity no próprio código
+test('o SDK do Firebase é o pacote local gerado do npm, em dia, e nada vem do gstatic', async () => {
+  // vendor/sdk/ é exatamente o que scripts/gerar-sdk.mjs gera agora, do mesmo
+  // pacote firebase que os testes usam (outra versão gera outro conteúdo)
+  const { gerarSdk } = await import('../scripts/gerar-sdk.mjs')
+  const { arquivos, bloco } = await gerarSdk()
+  for (const a of arquivos) assert.equal(_ler(`vendor/sdk/${a.nome}`).toString().replace(/\r\n/g, '\n'), a.texto, `vendor/sdk/${a.nome} desatualizado: rode node scripts/gerar-sdk.mjs`)
+  assert.ok(_ler('index.html').toString().replace(/\r\n/g, '\n').includes(bloco), 'index.html com o bloco do SDK desatualizado: rode node scripts/gerar-sdk.mjs')
+  assert.ok(existsSync(new URL('../vendor/sdk/LICENSE', import.meta.url)), 'licença do SDK junto do pacote')
+  // Todo nome que o app usa está na entrada do pacote (senão o esbuild o deixa de fora)
   const fb = _ler('js/firebase.js').toString()
-  const [, vSto, arqSto] = fb.match(/const SDK_STORAGE = 'https:\/\/www\.gstatic\.com\/firebasejs\/([^/]+)\/(firebase-storage\.js)'/)
-  assert.equal(vSto, versao, 'Storage: versão do site igual à dos testes')
-  assert.ok(fb.includes(`const SRI_STORAGE = '${sri(arqSto)}'`), 'Storage: integrity igual ao do pacote do npm')
-  assert.ok(!/from 'https:\/\/www\.gstatic\.com\/firebasejs\/[^']+\/firebase-storage\.js'/.test(fb), 'o Storage não é importado na primeira visita')
-  // Todo import do SDK no app usa a mesma versão, e nenhum script vem do cdnjs
+  const usados = fb.match(/import \{([^}]+)\} from '\.\.\/vendor\/sdk\/principal\.js'/)[1].split(',').map(s => s.trim()).filter(Boolean)
+  const entrada = _ler('scripts/sdk/principal.mjs').toString()
+  const exportados = new Set([...entrada.matchAll(/export \{([^}]+)\}/g)].flatMap(m => m[1].split(',').map(s => s.trim()).filter(Boolean)))
+  assert.deepEqual(usados.filter(n => !exportados.has(n)), [], 'nomes usados em js/firebase.js que faltam em scripts/sdk/principal.mjs')
+  // O Storage vem sob demanda, do mesmo pacote
+  assert.ok(!/from '\.\.\/vendor\/sdk\/storage\.js'/.test(fb), 'o Storage não é importado na primeira visita')
+  assert.ok(fb.includes("import('../vendor/sdk/storage.js')"), 'o Storage vem do pacote local')
+  // Nenhum módulo do app vem do gstatic ou do cdnjs, e a CSP não os libera
   for (const nome of readdirSync(new URL('../js/', import.meta.url)).filter(n => n.endsWith('.js'))) {
     const codigo = _ler(`js/${nome}`).toString()
-    for (const [, v] of codigo.matchAll(/gstatic\.com\/firebasejs\/([^/]+)\//g)) assert.equal(v, versao, `js/${nome}`)
+    assert.ok(!codigo.includes('gstatic.com/firebasejs'), `js/${nome} sem o SDK do gstatic`)
     assert.ok(!codigo.includes('cdnjs.cloudflare.com'), `js/${nome} sem cdnjs`)
   }
   const csp = JSON.parse(_ler('firebase.json')).hosting.headers
     .flatMap(h => h.headers).find(h => h.key === 'Content-Security-Policy').value
   assert.ok(!csp.includes('cdnjs'), 'a CSP não libera o cdnjs')
+  assert.ok(!csp.includes('gstatic'), 'a CSP não libera o gstatic')
 })
 
 test('jsPDF e ExcelJS servidos pelo próprio site, com a licença junto', () => {

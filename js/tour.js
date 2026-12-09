@@ -9,7 +9,7 @@ import { navegar, podeNavegar } from './estado.js'
 // acima ou, sem espaço, preso à borda de baixo da tela.
 export function _getTourPassos() {
   // No celular o quadro é a régua das etapas (não há colunas) e o pedido novo sai do "+"
-  const celular = window.matchMedia('(max-width: 1023px), (max-width: 1279px) and (pointer: coarse)').matches
+  const celular = window.matchMedia('(max-width: 1023px)').matches
   return [
     { alvo: ['#pedidos-view'],                                        titulo: t('tourStep1Titulo'), desc: t(celular ? 'tourStep1DescCelular' : 'tourStep1Desc') },
     { alvo: ['#btn-novo-pedido', '#bnav-novo'],                       titulo: t('tourStep2Titulo'), desc: t(celular ? 'tourStep2DescCelular' : 'tourStep2Desc') },

@@ -9,18 +9,12 @@
 // uma página nunca mistura módulos de duas versões.
 
 // <gerado por scripts/gerar-sw.mjs: não editar à mão>
-const VERSAO = '977ba01ffccf'
+const VERSAO = 'e1eece272090'
 const ARQUIVOS = [
   '/index.html',
   '/manifest.json',
-  '/css/fontes.css?v=56',
-  '/css/tokens.css?v=56',
-  '/css/base.css?v=56',
-  '/css/components.css?v=56',
-  '/css/views.css?v=56',
-  '/css/telas.css?v=56',
-  '/css/modulos.css?v=56',
-  '/css/themes.css?v=56',
+  '/css/entrada.min.css?v=57',
+  '/css/app.min.css?v=57',
   '/js/acesso.js',
   '/js/alcadas.js',
   '/js/almox-cadastro.js',
@@ -51,6 +45,7 @@ const ARQUIVOS = [
   '/js/demo-modulos.js',
   '/js/demo-pessoas.js',
   '/js/demo-reset.js',
+  '/js/desfazer.js',
   '/js/deslizar.js',
   '/js/detalhe-acoes.js',
   '/js/detalhe-dados.js',
@@ -113,6 +108,9 @@ const ARQUIVOS = [
   '/js/ui.js',
   '/js/unidades.js',
   '/js/utils.js',
+  '/vendor/sdk/comum-JBRIUQL3.js',
+  '/vendor/sdk/principal.js',
+  '/vendor/sdk/storage.js',
   '/assets/fonts/gfs-didot-400-greek.woff2',
   '/assets/fonts/gfs-didot-400-latin.woff2',
   '/assets/fonts/gfs-neohellenic-400-greek.woff2',
@@ -129,11 +127,7 @@ const ARQUIVOS = [
   '/assets/logo/praxis-icon-192.png',
   '/js/config.js'
 ]
-const SDK = [
-  'https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js',
-  'https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js',
-  'https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js'
-]
+const SDK = []
 // </gerado>
 
 const CACHE_APP = `praxis-app-${VERSAO}`

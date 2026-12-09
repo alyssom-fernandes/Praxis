@@ -14,12 +14,16 @@
     "lighthouse": "node scripts/lighthouse.mjs",
     "gerar-entrada": "node scripts/gerar-entrada.mjs",
     "gerar-sw": "node scripts/gerar-sw.mjs",
-    "medir-desempenho": "firebase emulators:exec --only auth,firestore,storage --project demo-praxis-e2e \"node scripts/seed-emulator.js && node scripts/medir-desempenho.mjs\""
+    "medir-desempenho": "firebase emulators:exec --only auth,firestore,storage --project demo-praxis-e2e \"node scripts/seed-emulator.js && node scripts/medir-desempenho.mjs\"",
+    "gerar-css": "node scripts/gerar-css.mjs",
+    "gerar-sdk": "node scripts/gerar-sdk.mjs",
+    "gerar": "node scripts/gerar-css.mjs && node scripts/gerar-sdk.mjs && node scripts/gerar-sw.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@firebase/rules-unit-testing": "6.0.0",
     "axe-core": "4.14.1",
+    "esbuild": "0.28.2",
     "eslint": "^10.14.0",
     "firebase": "13.3.0",
     "firebase-tools": "^15.36.0",

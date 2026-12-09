@@ -145,6 +145,8 @@
 .lateral-conta:hover,
 .lateral-conta[aria-expanded="true"] { background: var(--card2); color: var(--text2); }
 .lateral-conta-nome { min-width: 0; font-size: var(--t-corpo); color: var(--text2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Na lateral de 212 px (1024 a 1279 px), o nome em texto pequeno: "Fernanda Costa" cabe */
+@media (max-width: 1279px) { .lateral-conta-nome { font-size: var(--t-pequeno); } }
 
 /* O título que encolhe (js/app.js): só no celular e no tablet */
 .lateral-titulo { display: none; }
@@ -152,7 +154,7 @@
 /* Ícones e iniciais só aparecem com a lateral recolhida; o botão de recolher,
    só no computador (no celular e no tablet a lateral vira a faixa do topo) */
 .lateral-item-ico, .lateral-simbolo, .lateral-conta-ini, .lateral-recolher { display: none; }
-@media (min-width: 1024px) and (pointer: fine), (min-width: 1280px) {
+@media (min-width: 1024px) {
   /* Estilo novo (27/11): ícone em cada item e a seleção num bloco
      arredondado, como a barra lateral dos apps do Mac. O pé (recolher e
      conta) fica como era; o grupo de cadastros, só com o fio, sem título */
@@ -545,7 +547,7 @@
    nome na vertical, e a largura que sobra vai para as colunas com cartões
    (--modelo vem de js/pedidos-quadro.js). Nas colunas estreitas, o título do
    cartão vai até quatro linhas antes das reticências */
-@media (min-width: 1024px) and (pointer: fine), (min-width: 1280px) {
+@media (min-width: 1024px) {
   .kanban-board { --col-recolhida: 56px; grid-template-columns: var(--modelo, repeat(var(--cols, 7), minmax(128px, 1fr))); }
   .kanban-col.recolhida .kanban-col-header { align-items: center; }
   .kanban-col.recolhida .etapa-nome { margin-top: var(--esp-150); writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
@@ -618,7 +620,7 @@
 }
 .etapa-topo { display: flex; align-items: baseline; gap: var(--esp-100); }
 .etapa-fila { font-size: var(--t-pequeno); font-weight: 700; color: var(--gold); white-space: nowrap; }
-.etapa-n.zero { color: var(--text3); opacity: 0.55; }
+.etapa-n.zero { color: var(--text-apagado); }
 .kanban-col.eh-fila .etapa-n:not(.zero) { color: var(--gold); opacity: 1; }
 .etapa-nome {
   max-width: 100%;
@@ -714,7 +716,9 @@ html[data-vt-aba] .main-content { view-transition-name: conteudo; }
    isso, a imagem do conteúdo (a página inteira) a cobria durante a troca */
 html[data-vt-aba] .bottom-nav { view-transition-name: barra-baixo; }
 ::view-transition-group(barra-baixo), ::view-transition-old(barra-baixo), ::view-transition-new(barra-baixo) { animation: none; }
-::view-transition-group(conteudo) { animation: none; }
+/* O conteúdo entra deslocado 24 px: o corte não deixa a imagem passar da
+   borda da tela durante a troca */
+::view-transition-group(conteudo) { animation: none; overflow: clip; }
 ::view-transition-old(conteudo) { animation: abaSai 0.16s ease-in both; }
 ::view-transition-new(conteudo) { animation: abaEntra 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) 0.06s both; }
 html[data-vt-aba="tras"]::view-transition-old(conteudo) { animation-name: abaSaiTras; }
@@ -798,7 +802,7 @@ html[data-vt-aba="tras"]::view-transition-new(conteudo) { animation-name: abaEnt
 }
 .kcard-prazo svg { flex-shrink: 0; width: 11px; height: 11px; margin-top: 0.2em; }
 /* Colunas estreitas (até 1440): um pouco menos de respiro para o prazo caber numa linha */
-@media (max-width: 1439px) and (min-width: 1024px) and (pointer: fine), (max-width: 1439px) and (min-width: 1280px) {
+@media (max-width: 1439px) and (min-width: 1024px) {
   .kcard { padding-left: var(--esp-150); padding-right: var(--esp-150); }
   .kcard-top { column-gap: var(--esp-050); }
   .kcard-urg { padding: 1px var(--esp-050) 0; }
@@ -1349,10 +1353,10 @@ th.sortable .sort-ico.ativo { opacity: 1; color: var(--gold); }
 }
 .lp-nulo { color: var(--text3); font-size: var(--t-pequeno); font-weight: 400; }
 /* O solicitante só entra com folga (a partir de 1440); antes disso o título ganha o espaço */
-@media (max-width: 1439px) and (min-width: 1024px) and (pointer: fine), (max-width: 1439px) and (min-width: 1280px) {
+@media (max-width: 1439px) and (min-width: 1024px) {
   .pedidos-tabela .c-solic { display: none; }
 }
-@media (max-width: 1100px) and (min-width: 1024px) and (pointer: fine) {
+@media (max-width: 1100px) and (min-width: 1024px) {
   .pedidos-tabela .c-data { display: none; }
 }
 
@@ -1456,7 +1460,7 @@ th.sortable .sort-ico.ativo { opacity: 1; color: var(--gold); }
 /* No celular a navegação fica na barra inferior (themes.css). O menu da
    conta e o painel de notificações viram folhas que sobem de baixo, com a
    alça, como as janelas, e o resto da tela escurecido (#notif-fundo). */
-@media (max-width: 1023px), (max-width: 1279px) and (pointer: coarse) {
+@media (max-width: 1023px) {
   .user-menu.folha {
     left: 0; right: 0; bottom: 0;
     top: auto !important;
@@ -1467,7 +1471,7 @@ th.sortable .sort-ico.ativo { opacity: 1; color: var(--gold); }
     border-bottom: none;
     border-radius: var(--radius) var(--radius) 0 0;
     padding: var(--esp-300) 0 calc(var(--esp-100) + env(safe-area-inset-bottom, 0px));
-    animation: folhaSobe 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: folhaSobe 0.42s var(--curva-folha);
   }
   /* A alça das folhas (a conta e os avisos sobem de baixo, como as janelas) */
   .user-menu.folha::before, .notif-dropdown.open::before {
@@ -1504,7 +1508,7 @@ th.sortable .sort-ico.ativo { opacity: 1; color: var(--gold); }
     border-bottom: none;
     border-radius: var(--radius) var(--radius) 0 0;
     z-index: var(--z-folha);
-    animation: folhaSobe 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: folhaSobe 0.42s var(--curva-folha);
   }
   .notif-list { max-height: calc(85dvh - 54px - var(--esp-200) - env(safe-area-inset-bottom, 0px)); }
   /* Os avisos moram dentro da barra do alto, que tem desfoque: aberto o
@@ -1523,7 +1527,7 @@ th.sortable .sort-ico.ativo { opacity: 1; color: var(--gold); }
   }
 }
 .notif-fundo[hidden] { display: none; }
-@media (min-width: 1024px) and (pointer: fine), (min-width: 1280px) { .notif-fundo { display: none; } }
+@media (min-width: 1024px) { .notif-fundo { display: none; } }
 @keyframes folhaSobe { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes folhaDesce { from { transform: none; } to { transform: translateY(100%); } }
 
@@ -1801,7 +1805,7 @@ th.sortable .sort-ico.ativo { opacity: 1; color: var(--gold); }
 .cmd-palette-footer .cmd-footer-atalho { margin-left: auto; }
 
 /* Celular: rente ao alto, na largura toda, acima da barra inferior */
-@media (max-width: 1023px), (max-width: 1279px) and (pointer: coarse) {
+@media (max-width: 1023px) {
   .cmd-palette-overlay { padding: 0; align-items: flex-start; }
   .cmd-palette {
     max-width: none;
@@ -1892,7 +1896,7 @@ th.sortable .sort-ico.ativo { opacity: 1; color: var(--gold); }
 .tour-actions-dir { display: flex; gap: var(--esp-075); }
 .tour-actions .btn-ghost { border-color: transparent; padding-left: var(--esp-100); padding-right: var(--esp-100); margin-left: calc(var(--esp-100) * -1); color: var(--text3); }
 .tour-actions .btn-ghost:hover:not(:disabled) { color: var(--text); border-color: transparent; }
-@media (max-width: 1023px), (max-width: 1279px) and (pointer: coarse) {
+@media (max-width: 1023px) {
   .tour-actions .btn-sm { min-height: 44px; }
 }
 
@@ -2140,7 +2144,7 @@ th.sortable .sort-ico.ativo { opacity: 1; color: var(--gold); }
 /* Botão "Filtros" e o painel que ele abre */
 .pedidos-filtros-wrap { position: relative; flex-shrink: 0; margin-left: auto; }
 .pedidos-btn-filtros { height: 36px; min-height: 36px; padding: 0 var(--esp-150) 0 var(--esp-150); gap: var(--esp-100); font-size: var(--t-corpo); }
-@media (min-width: 1280px), (min-width: 1024px) and (pointer: fine) {
+@media (min-width: 1024px) {
   .pedidos-btn-filtros > svg { display: none; }   /* "Filtros" escrito, sem ícone */
   [data-empty-novo] { display: none; }   /* o "Novo pedido" e o "Novo equipamento" já estão no cabeçalho */
 }
@@ -2313,7 +2317,7 @@ th.sortable .sort-ico.ativo { opacity: 1; color: var(--gold); }
 
 /* Telas médias: os filtros rápidos descem para uma linha própria (até 1365 px:
    em 1280, com a lateral aberta, "Encerrados" e "Baixados" saíam da tela) */
-@media (max-width: 1365px) and (min-width: 1024px) and (pointer: fine) {
+@media (max-width: 1365px) and (min-width: 1024px) {
   .pedidos-controles { flex-wrap: wrap; gap: var(--esp-100) var(--esp-150); padding-top: var(--esp-025); }
   .pedidos-busca { flex: 1 1 240px; }
   .pedidos-filtros-wrap { margin-left: 0; }
@@ -2370,7 +2374,7 @@ th.sortable .sort-ico.ativo { opacity: 1; color: var(--gold); }
 .np-modal .np-itens > .form-label-falso,
 .np-secao {
   display: block; padding: 0 var(--esp-050) var(--esp-075);
-  font-size: var(--t-legenda); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text3);
+  font-size: var(--t-secao); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text3);
 }
 .np-onde { display: flex; flex-direction: column; min-width: 0; }
 .np-linhas {
@@ -2436,7 +2440,7 @@ th.sortable .sort-ico.ativo { opacity: 1; color: var(--gold); }
   .np-modal .np-prazos .chip { justify-content: center; padding: 0 var(--esp-050); }
 }
 /* Toque: 44 px para o dedo nos atalhos do prazo */
-@media (max-width: 1023px), (max-width: 1279px) and (pointer: coarse) {
+@media (max-width: 1023px) {
   .np-modal .np-prazos .chip { min-height: 44px; }
 }
 
@@ -3051,7 +3055,7 @@ th.sortable .sort-ico.ativo { opacity: 1; color: var(--gold); }
   .rel-mensal { grid-template-columns: minmax(0, 1fr) 200px; gap: var(--esp-400); }
   .rel-grade { column-gap: var(--esp-400); }
 }
-@media screen and (max-width: 1023px), screen and (max-width: 1279px) and (pointer: coarse) {
+@media screen and (max-width: 1023px) {
   .rel-larg-6 { grid-column: span 12; }
   .rel-kpis-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rel-mensal { grid-template-columns: minmax(0, 1fr); gap: var(--esp-300); }
@@ -3063,7 +3067,7 @@ th.sortable .sort-ico.ativo { opacity: 1; color: var(--gold); }
   .rel-processo { grid-template-columns: minmax(0, 1fr); gap: var(--esp-400); }
   .rel-ciclo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--esp-250); }
 }
-@media screen and (max-width: 1023px), screen and (max-width: 1279px) and (pointer: coarse) {
+@media screen and (max-width: 1023px) {
   .rel-head { margin-bottom: var(--esp-200); }
   .rel-frase { margin-top: var(--esp-100); font-size: var(--t-corpo); }
   .rel-frase-emp { display: none; }   /* a empresa aparece no seletor logo abaixo */
@@ -3155,7 +3159,6 @@ th.sortable .sort-ico.ativo { opacity: 1; color: var(--gold); }
   html:has(.rel-page) .rel-page * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   html:has(.rel-page) :is(.lateral, .bottom-nav, .demo-faixa, .offline-banner, #toast-container, .cmd-palette-overlay) { display: none !important; }
   html:has(.rel-page) .main-layout { display: block; min-height: 0; }
-  html:has(.rel-page) .main-content::before { display: none; }
   /* O desenho da tela larga, reduzido e mais justo, cabe em duas folhas */
   .rel-page { max-width: none; padding: 0 !important; zoom: 0.76; }
   .rel-print-head {
@@ -3418,7 +3421,7 @@ th.sortable .sort-ico.ativo { opacity: 1; color: var(--gold); }
 /* Trilho de contexto do detalhe (computador): o próximo passo no topo, os
    fatos em duas colunas (o último sozinho ocupa a linha toda, sem deixar
    um vão), depois dados, pessoas e tempo por etapa */
-@media (min-width: 1024px) and (pointer: fine), (min-width: 1280px) {
+@media (min-width: 1024px) {
   /* O trilho cresce com a tela (340 px a 1024, 400 px a 1440): os fatos em duas
      colunas cabem sem quebrar nome nem valor */
   .detalhe-layout .detalhe-cols { grid-template-columns: minmax(0, 1fr) clamp(340px, 30vw - 30px, 420px); gap: var(--esp-500); }
@@ -3511,20 +3514,20 @@ th.sortable .sort-ico.ativo { opacity: 1; color: var(--gold); }
   align-items: baseline;
   gap: var(--esp-100);
   font-family: var(--font);
-  font-size: var(--t-legenda);
+  font-size: var(--t-secao);
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--text3);
 }
-.dt-contagem { font-size: var(--t-legenda); letter-spacing: 0.04em; color: var(--text3); font-variant-numeric: tabular-nums lining-nums; }
+.dt-contagem { font-size: var(--t-secao); letter-spacing: 0.04em; color: var(--text3); font-variant-numeric: tabular-nums lining-nums; }
 .dt-card-acoes { display: flex; align-items: center; gap: var(--esp-200); min-width: 0; }
 .dt-legenda { font-size: var(--t-pequeno); color: var(--text3); white-space: nowrap; }
 .dt-upload { font-size: var(--t-pequeno); padding: 0 var(--esp-150); min-height: 32px; }
 /* Recolher a seção: só no celular (css/themes.css); no computador tudo fica aberto */
 .dt-recolher { display: none; }
-@media (min-width: 1024px) and (pointer: fine), (min-width: 1280px) { .dt-feed-mais { display: none; } }
+@media (min-width: 1024px) { .dt-feed-mais { display: none; } }
 
 /* Dados: lista agrupada, o rótulo à esquerda e o valor à direita */
 .detalhe-meta-grid {
@@ -3865,7 +3868,9 @@ input.cfg-mono { font-size: var(--t-corpo); }
   color: var(--gold);
 }
 .cfg-marca-inativo { color: var(--text3); }
-.cfg-linha-inativa :is(.usr-nome-txt, .usr-email, .usr-avatar, .cfg-perfil, .usr-emp) { opacity: 0.55; }
+/* Inativo: o texto passa ao terciário (com opacidade, ficava abaixo de 4,5:1) */
+.cfg-linha-inativa :is(.usr-nome-txt, .usr-email, .cfg-perfil, .usr-emp, .usr-emp *) { color: var(--text3); }
+.cfg-linha-inativa .usr-avatar { color: var(--text3); background: transparent; border-color: var(--line); }
 .usr-emp { display: inline-flex; align-items: baseline; gap: var(--esp-100); max-width: 100%; min-width: 0; }
 .usr-emp-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .usr-emp-mais { flex-shrink: 0; font-family: var(--display); font-weight: 700; }
@@ -3937,9 +3942,9 @@ input.cfg-mono { font-size: var(--t-corpo); }
 .emp-num dt { font-size: var(--t-corpo); font-weight: 600; color: var(--text); }
 .emp-num-sub { margin: var(--esp-025) 0 0; font-size: var(--t-pequeno); color: var(--text3); }
 .emp-num-sub span { color: var(--text2); }
-/* Inativa: o cartão inteiro esmaece (antes só os números), e o ponto
-   "Inativa" continua dizendo por quê */
-.emp-cartao.is-inativa > :not(.emp-cab) { opacity: 0.6; }
+/* Inativa: o texto do cartão inteiro passa ao terciário (antes, opacidade,
+   abaixo de 4,5:1), e o ponto "Inativa" continua dizendo por quê */
+.emp-cartao.is-inativa > :not(.emp-cab), .emp-cartao.is-inativa > :not(.emp-cab) * { color: var(--text3); }
 .emp-cartao.is-inativa .emp-nome { color: var(--text2); }
 
 /* Categorias: ponto quadrado na cor da categoria e a régua de uso */
@@ -4305,7 +4310,7 @@ html:not(.light) .alc-empresa { background: var(--card2); }
 .cfg-seg-op:focus-visible { outline: 2px solid var(--foco); outline-offset: -2px; }
 
 /* ── Configurações no celular ── */
-@media (max-width: 1023px), (max-width: 1279px) and (pointer: coarse) {
+@media (max-width: 1023px) {
   /* Folha do modal fica sobre a barra inferior (sem ela, Salvar ficaria coberto) */
   body:has(#modal-usuario.visible, #modal-empresa.visible, #modal-categoria.visible, #modal-forn-edit.visible, #modal-importar.visible, #modal-alcada.visible) .bottom-nav { display: none; }
 
@@ -4364,7 +4369,9 @@ html:not(.light) .alc-empresa { background: var(--card2); }
   .alc-modal .modal-footer > * { flex: 1 1 0; min-height: 44px; }
   .alc-modal .modal-footer > .cfg-acao-esquerda { flex-basis: 100%; margin-right: 0; }
 
-  .cfg-toolbar { flex-direction: column; align-items: stretch; gap: var(--esp-100); }
+  /* Uma coluna só, sem quebra: com quebra, cada linha media o item mais largo
+     (as abas, 355 px em 360) e a página rolava de lado */
+  .cfg-toolbar { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: var(--esp-100); }
   /* As abas (Todos, Ativos, Inativos, Convites) rolam de lado em vez de
      alargar a tela, com a borda esmaecida como as da administração */
   .cfg-filtros {
@@ -4433,6 +4440,14 @@ html:not(.light) .alc-empresa { background: var(--card2); }
   .usr-tabela td.c-perfil { grid-area: perfil; margin-top: var(--esp-050) !important; font-size: var(--t-corpo); }
   .usr-tabela td.c-acesso { grid-area: acesso; justify-self: end; margin-top: var(--esp-050) !important; font-size: var(--t-pequeno); }
   .usr-tabela td.c-empresas { grid-area: emp; font-size: var(--t-corpo); color: var(--text3); }
+  /* Celular (até 599 px): nome e e-mail vão até o lápis, e o último acesso
+     desce para uma linha própria. Na coluna da direita, ele (ou o "Convite
+     válido até…") tomava a largura do nome: em 360 px o e-mail quebrava no
+     meio, o nome saía cortado e a página rolava de lado */
+  @media (max-width: 599px) {
+    .usr-tabela tbody tr { grid-template-areas: "usr usr acoes" ". perfil perfil" ". emp emp" ". acesso acesso"; }
+    .usr-tabela td.c-acesso { justify-self: start; margin-top: 0 !important; }
+  }
   .usr-cel { gap: var(--esp-150); }
   .usr-tabela td.c-acesso::before {
     content: attr(data-rotulo) " ";
@@ -4458,14 +4473,19 @@ html:not(.light) .alc-empresa { background: var(--card2); }
   .forn-tabela td.c-nome { grid-area: nome; }
   .forn-tabela td.c-acoes { grid-area: acoes; }
   .forn-tabela td.c-cnpj { grid-area: cnpj; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  /* Telas estreitas (360): o CNPJ ganha a linha toda; pedidos e valor descem */
-  @media (max-width: 389px) {
-    .forn-tabela tbody tr { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "nome nome acoes" "cnpj cnpj cnpj" "num valor valor"; }
-    .forn-tabela td.c-num { text-align: left; }
-  }
   .forn-tabela td.c-num { grid-area: num; font-size: var(--t-corpo) !important; text-align: right; }
   .forn-tabela td.c-num::after { content: attr(data-sufixo); font-family: var(--font); font-weight: 500; color: var(--text3); }
   .forn-tabela td.c-valor { grid-area: valor; font-size: var(--t-corpo) !important; text-align: right; }
+  /* Celular (até 599 px): o CNPJ ganha a linha toda e o nome vai até o lápis;
+     pedidos (à esquerda) e valor (à direita) descem. Na linha do CNPJ com
+     pedidos e valor, ele saía cortado ("22.222.222/000…") e o nome perdia a
+     largura da coluna do valor. Depois das regras acima, para o alinhamento
+     à esquerda valer (antes, a regra de baixo o desfazia) */
+  @media (max-width: 599px) {
+    .forn-tabela tbody tr { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "nome nome acoes" "cnpj cnpj cnpj" "num valor valor"; }
+    .forn-tabela td.c-nome { white-space: normal; overflow-wrap: anywhere; }
+    .forn-tabela td.c-num { text-align: left; }
+  }
 
   /* Empresas */
   .emp-grade { grid-template-columns: 1fr; gap: var(--esp-200); }
@@ -4543,7 +4563,7 @@ html:not(.light) .alc-empresa { background: var(--card2); }
 .sis-espacos li { display: grid; grid-template-columns: 96px 110px 56px 1fr; gap: var(--esp-150); align-items: center; padding: var(--esp-075) 0; border-bottom: 1px solid var(--line); }
 .sis-barra-esp { height: var(--esp-150); background: var(--gold-fill); }
 .sis-vazios { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--esp-300); margin-top: var(--esp-400); align-items: start; }
-@media (max-width: 1023px), (max-width: 1279px) and (pointer: coarse) {
+@media (max-width: 1023px) {
   .sis-tipos li, .sis-camadas li { grid-template-columns: 1fr; gap: var(--esp-050); }
   .sis-espacos li { grid-template-columns: 80px 1fr; }
   .sis-espacos .sis-mudo { grid-column: 1 / -1; }
@@ -4557,13 +4577,13 @@ html:not(.light) .alc-empresa { background: var(--card2); }
 .meus-grupo { display: flex; flex-direction: column; gap: var(--esp-150); }
 .meus-grupo-titulo {
   display: flex; align-items: baseline; gap: var(--esp-100); margin: 0;
-  font-size: var(--t-legenda); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text3);
+  font-size: var(--t-secao); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text3);
 }
 /* Contagem pequena na fonte do texto: o "1" da Neohellenic, sozinho, parece um "I" */
 .meus-grupo-titulo .numeral { font-family: var(--font); font-variant-numeric: tabular-nums; color: var(--gold); letter-spacing: 0; }
 .meus-lista { display: flex; flex-direction: column; gap: var(--esp-150); }
 /* No computador, os cartões em grade (o mesmo cartão do quadro, mais largo) */
-@media (min-width: 1024px) and (pointer: fine), (min-width: 1280px) {
+@media (min-width: 1024px) {
   .meus { max-width: 1180px; }
   .meus-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--esp-200); }
 }
@@ -4680,7 +4700,13 @@ html:not(.light) .alc-empresa { background: var(--card2); }
 .fat-data { color: var(--text3); font-size: var(--t-pequeno); }
 .fat-valor { font-variant-numeric: tabular-nums; text-align: right; }
 .fat-total { margin: 0; font-weight: 600; text-align: right; }
-@media (max-width: 600px) { .fat-linha { grid-template-columns: 24px minmax(0, 1fr) auto; min-height: 44px; } .fat-num, .fat-data { display: none; } }
+/* Celular: sem número e data; o nome do pedido vai a duas linhas (em 360 px,
+   com o texto de 17, "Cabo flexível 4 mm (100 m)" saía cortado) */
+@media (max-width: 600px) {
+  .fat-linha { grid-template-columns: 24px minmax(0, 1fr) auto; min-height: 44px; }
+  .fat-num, .fat-data { display: none; }
+  .fat-tit { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
+}
 .lembretes { margin: 0 0 var(--esp-200); padding: var(--esp-150) var(--esp-200); border: 1px solid var(--gold-border); background: var(--gold-dim); border-radius: var(--radius-card); }
 .lembretes-tit { margin: 0 0 var(--esp-075); font-size: var(--t-pequeno); letter-spacing: 0.06em; text-transform: uppercase; color: var(--gold); }
 .lembretes-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--esp-050); }

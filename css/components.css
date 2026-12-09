@@ -36,7 +36,7 @@
   border-radius: var(--radius-tag);
   word-break: break-all;
 }
-@media (max-width: 1023px), (max-width: 1279px) and (pointer: coarse) {
+@media (max-width: 1023px) {
   .pagina-404 { align-items: flex-start; min-height: 0; padding-top: var(--esp-400); }
   .p404-simbolo { width: 48px; height: 48px; }
   .p404-titulo { margin-top: var(--esp-250); font-size: 2rem; }
@@ -86,7 +86,7 @@
 /* Régua do pedido: o nome da etapa quebra em duas linhas (tablet, inglês) em vez de cortar */
 .caminho .regua-nome { white-space: normal; overflow-wrap: normal; line-height: 1.2; }
 /* Tablet: sete etapas em pouco espaço; o nome desce um degrau para caber sem partir a palavra */
-@media (min-width: 1024px) and (pointer: fine) and (max-width: 1199px) { .caminho .regua-nome { font-size: var(--t-pequeno); } }
+@media (min-width: 1024px) and (max-width: 1199px) { .caminho .regua-nome { font-size: var(--t-pequeno); } }
 .regua-sub { font-size: var(--t-pequeno); font-variant-numeric: tabular-nums lining-nums; }
 .regua-etapa.feita { border-top-color: var(--tinta); }
 .regua-etapa.feita .regua-n { color: var(--text); }
@@ -97,13 +97,13 @@
 .regua-etapa:is(.atual, .parou) .regua-nome { font-weight: 700; }
 .regua-etapa:is(.atual, .parou) .regua-sub { color: var(--text2); font-weight: 600; }
 .regua-etapa.parou .regua-sub { white-space: normal; }
-.regua-etapa.futura .regua-n { opacity: 0.45; }
+.regua-etapa.futura .regua-n { color: var(--text-apagado); }
 .regua-etapa.cortada { border-top-style: dashed; }
 /* Etapa que o caminho pula (requisição, compra já feita): fio tracejado em tinta */
 .regua-etapa.pulada { border-top-style: dashed; border-top-color: var(--tinta); }
-.regua-etapa.pulada .regua-n { opacity: 0.35; }
+.regua-etapa.pulada .regua-n { color: var(--text-apagado); }
 .regua-etapa.pulada .regua-nome, .regua-etapa.pulada .regua-sub { color: var(--text3); }
-.regua-etapa.cortada .regua-n { opacity: 0.25; }
+.regua-etapa.cortada .regua-n { color: var(--text-apagado); }
 .regua-etapa.cortada .regua-nome { text-decoration: line-through; text-decoration-color: var(--text3); }
 
 /* A régua do quadro só existe no celular (themes.css) */
@@ -129,8 +129,7 @@
   font-weight: 700;
   line-height: 0.9;
   letter-spacing: 0.02em;
-  color: var(--text3);
-  opacity: 0.55;
+  color: var(--text-apagado);
   font-variant-numeric: tabular-nums lining-nums;
 }
 .vazio-icone { display: flex; margin-bottom: var(--esp-150); color: var(--red); }
@@ -142,7 +141,7 @@
 .vazio.compacto .vazio-titulo { font-size: var(--t-corpo); font-weight: 600; }
 .vazio.compacto .vazio-texto { margin-top: var(--esp-050); line-height: 1.55; }
 .vazio.painel { max-width: none; border-top: 0; padding: var(--esp-250) var(--esp-200) var(--esp-300); }
-.vazio.painel .vazio-n { margin-bottom: var(--esp-100); font-size: var(--t-display-g); opacity: 0.7; }
+.vazio.painel .vazio-n { margin-bottom: var(--esp-100); font-size: var(--t-display-g); }
 .vazio.painel .vazio-texto { color: var(--text3); }
 
 /* Ilustrações dos estados vazios (js/ilustracoes.js, 30/11): traço fino no tom
@@ -345,7 +344,7 @@ body.com-offline { padding-bottom: var(--esp-800); }
   from { opacity: 0; transform: translate(-50%, 6px); }
   to   { opacity: 1; transform: translate(-50%, 0); }
 }
-@media (max-width: 1023px), (max-width: 1279px) and (pointer: coarse) {
+@media (max-width: 1023px) {
   .offline-banner {
     left: 1rem;
     right: 1rem;
@@ -444,7 +443,7 @@ body.com-offline { padding-bottom: var(--esp-800); }
 .demo-faixa-lista button:focus-visible { outline: 2px solid var(--foco); outline-offset: -2px; background: var(--card2); }
 /* No toque (celular e tablet) a faixa fica fina e o botão ganha área de toque
    por cima e por baixo, até 44 px */
-@media (max-width: 1023px), (max-width: 1279px) and (pointer: coarse) {
+@media (max-width: 1023px) {
   /* Faixa fina, como uma barra de status (estética 08/12): fio fino e o
      "Opções" como texto em bronze, sem contorno */
   .demo-faixa { padding-top: var(--esp-025); padding-bottom: var(--esp-025); border-bottom: 1px solid var(--line); }
@@ -455,7 +454,7 @@ body.com-offline { padding-bottom: var(--esp-800); }
 body.com-demo { padding-top: var(--faixa-demo-h); }
 body.com-demo .main-layout { min-height: calc(100vh - var(--faixa-demo-h)); }
 body.com-demo .lateral { top: var(--faixa-demo-h); height: calc(100dvh - var(--faixa-demo-h)); }
-@media (max-width: 1023px), (max-width: 1279px) and (pointer: coarse) {
+@media (max-width: 1023px) {
   body.com-demo .lateral { height: auto; }
 }
 /* Celular: o aviso curto e o menu numa linha; em telas bem estreitas o aviso

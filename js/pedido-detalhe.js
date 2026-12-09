@@ -38,6 +38,7 @@ import {
 import { D } from './detalhe-estado.js'
 import { icone } from './icones.js'
 import { papelEquip, mexeNoAlmox } from './modulos.js'
+import { ocultos } from './desfazer.js'
 
 // Posição na régua da última renderização, e de onde o pedido acabou de
 // avançar (null quando não avançou): a régua anima só o passo que mudou
@@ -64,7 +65,7 @@ export async function _lerComentarios() {
   return [
     ...com.docs.map(d => ({ id: d.id, _col: 'comentarios', ...d.data() })),
     ...notas.docs.map(d => ({ id: d.id, _col: _COL_INTERNA, interno: true, ...d.data() })),
-  ].sort((a, b) => _tsMs(a.criadoEm) - _tsMs(b.criadoEm))
+  ].filter(c => !ocultos.has(c.id)).sort((a, b) => _tsMs(a.criadoEm) - _tsMs(b.criadoEm))
 }
 
 // ── Render ────────────────────────────────────────────────────
@@ -177,7 +178,7 @@ export async function _carregarSubcollections() {
   D.cotacoes    = cotSnap.docs.map(d => ({ id: d.id, ...d.data() }))
   D.comentarios = comentarios
   D.parcelas    = parcSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => a.numero - b.numero)
-  D.anexos      = anexSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => _tsMs(a.criadoEm) - _tsMs(b.criadoEm))
+  D.anexos      = anexSnap.docs.map(d => ({ id: d.id, ...d.data() })).filter(a => !ocultos.has(a.id)).sort((a,b) => _tsMs(a.criadoEm) - _tsMs(b.criadoEm))
 }
 
 export async function _carregarAuxiliares() {

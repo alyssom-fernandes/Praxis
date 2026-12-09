@@ -7,7 +7,7 @@
 //   ligarDeslizar(lista, { seletor, pode(el), rotulo(el), agir(el) })
 //
 // A linha (seletor) fica dentro de um .desliza, que leva a camada da ação.
-const _celular = () => window.matchMedia('(max-width: 1023px), (max-width: 1279px) and (pointer: coarse)').matches
+const _celular = () => window.matchMedia('(max-width: 1023px)').matches
 
 export function ligarDeslizar(lista, { seletor, pode = () => true, rotulo, agir }) {
   if (!lista || lista._deslizar) return

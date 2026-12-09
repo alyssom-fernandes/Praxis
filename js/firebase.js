@@ -1,7 +1,10 @@
 import { FIREBASE_CONFIG, FIREBASE_CONFIG_DEMO } from './config.js'
 import { empresasDoUsuario, marcaProjetoDemo } from './utils.js'
-import { initializeApp, deleteApp } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js'
+// O SDK vem do próprio site (vendor/sdk/, scripts/gerar-sdk.mjs): um pacote
+// do npm só com o que o app usa, no lugar dos módulos inteiros do gstatic
 import {
+  initializeApp,
+  deleteApp,
   initializeAuth,
   indexedDBLocalPersistence,
   browserLocalPersistence,
@@ -15,8 +18,6 @@ import {
   sendEmailVerification,
   signOut,
   sendPasswordResetEmail,
-} from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js'
-import {
   initializeFirestore,
   persistentLocalCache,
   persistentMultipleTabManager,
@@ -45,7 +46,7 @@ import {
   writeBatch,
   increment,
   arrayUnion,
-} from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js'
+} from '../vendor/sdk/principal.js'
 // O SDK do Storage não entra na primeira visita: só anexos, cotações com
 // arquivo e comprovantes usam (armazenamento(), abaixo).
 // O SDK de Cloud Functions não é importado: o app não chama nenhuma função
@@ -89,27 +90,14 @@ if (_isLocal && !globalThis.__praxisEmuladoresConectados) {
 }
 
 // ── Storage sob demanda ───────────────────────────────────────
-// Carregado no primeiro envio ou remoção de arquivo. O integrity continua
-// valendo: um modulepreload posto na hora confere o arquivo do gstatic com o
-// do npm (tests/unidade.test.mjs), e o import() reaproveita o módulo já
-// conferido. Se a conferência falhar, nada é carregado
-const SDK_STORAGE = 'https://www.gstatic.com/firebasejs/13.3.0/firebase-storage.js'
-const SRI_STORAGE = 'sha384-XI/vZ0ZW0hYp5K15yEQUhMAyUpTh4R4f132KKsjw8UlKc1Fqe74pLpd8xQQVFysw'
+// Carregado no primeiro envio ou remoção de arquivo, do mesmo pacote local
+// (vendor/sdk/storage.js), que reaproveita o núcleo do Firebase já carregado
 let _armazenamento = null
 function armazenamento() {
   if (!_armazenamento) {
     _armazenamento = (async () => {
-      await new Promise((ok, erro) => {
-        const link = document.createElement('link')
-        link.rel = 'modulepreload'
-        link.href = SDK_STORAGE
-        link.integrity = SRI_STORAGE
-        link.crossOrigin = 'anonymous'
-        link.onload = ok
-        link.onerror = () => erro(new Error('Não foi possível carregar o envio de arquivos.'))
-        document.head.appendChild(link)
-      })
-      const sdk = await import(SDK_STORAGE)
+      let sdk
+      try { sdk = await import('../vendor/sdk/storage.js') } catch { throw new Error('Não foi possível carregar o envio de arquivos.') }
       const storage = sdk.getStorage(app)
       if (_isLocal) sdk.connectStorageEmulator(storage, 'localhost', 9199)
       return {

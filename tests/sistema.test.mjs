@@ -86,6 +86,27 @@ test('texto: 4,5:1 sobre o fundo, os painéis e os campos, no hover e nos dois t
   conferir(['--text', '--text2', '--text3'], [...SUPERFICIES, '--card3'], 4.5) // --card3: o cartão sob o mouse
 })
 
+// Numeral apagado (etapa futura, contagem zero, estado vazio): é sempre texto
+// grande (24 px ou mais, em negrito), então vale 3:1. Antes era o --text3 com
+// opacidade, abaixo disso
+test('numeral apagado: 3:1 sobre o fundo, os painéis e os campos, nos dois temas', () => {
+  conferir(['--text-apagado'], SUPERFICIES, 3)
+})
+
+// Texto não se apaga com opacidade: o contraste deixa de ser o do token.
+// Esmaecer só o que não é texto (ícone, barra, a régua durante o arrasto)
+test('nenhum texto esmaecido por opacidade', () => {
+  // O último seletor de cada regra com opacidade entre 0 e 1 não pode ser
+  // de texto (título, apoio, nome, numeral, valor, rótulo)
+  const TEXTO = /(-tit|-sub|-nome|-n\b|numeral|texto|email|perfil|valor|rotulo)/
+  const fora = REGRAS
+    .filter(r => /(?<![\w-])opacity\s*:\s*0?\.\d/.test(r.corpo))
+    .filter(r => !/:(hover|active|disabled)|arrastando|skeleton|sk-|placeholder|::/.test(r.seletor))
+    .filter(r => r.seletor.split(',').some(s => TEXTO.test(s.trim().split(/\s+/).pop())))
+    .map(r => `${r.nome}: ${r.seletor}`)
+  assert.deepEqual(fora, [])
+})
+
 test('selo Urgente: o texto do contorno com 4,5:1 nas superfícies, nos dois temas', () => {
   conferir(['--urgente-texto'], [...SUPERFICIES, '--card3'], 4.5)
 })
@@ -106,7 +127,8 @@ test('o anel de foco não é a terracota', () => {
 })
 
 // ── Foco nos CSS ──────────────────────────────────────────────
-const CSS = fs.readdirSync(path.join(RAIZ, 'css')).filter(n => n.endsWith('.css'))
+// As fontes de css/ (os .min.css são gerados delas por scripts/gerar-css.mjs)
+const CSS = fs.readdirSync(path.join(RAIZ, 'css')).filter(n => n.endsWith('.css') && !n.endsWith('.min.css'))
 const REGRAS = CSS.flatMap(nome =>
   [...ler(nome).matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m => ({ nome, seletor: m[1].trim().replace(/\s+/g, ' '), corpo: m[2] })))
 
@@ -301,4 +323,21 @@ test('o foco não usa a terracota nem como sombra', () => {
     .filter(r => /:focus/.test(r.seletor) && /(box-shadow|outline)\s*:[^;]*var\(--gold/.test(r.corpo))
     .map(r => `${r.nome}: ${r.seletor}`)
   assert.deepEqual(terracota, [])
+})
+
+// Uma troca de bloco por script deixou regras fora de qualquer @media
+// (08/12): valiam para todas as telas e alargavam o celular. As chaves
+// precisam fechar e nenhuma declaração pode ficar fora de uma regra
+test('CSS: chaves equilibradas e nenhuma declaração solta fora de regra', () => {
+  for (const nome of fs.readdirSync(path.join(RAIZ, 'css')).filter(n => n.endsWith('.css') && !n.endsWith('.min.css'))) {
+    const css = ler(nome)
+    let nivel = 0, trecho = ''
+    for (const c of css) {
+      if (c === '{') { nivel++; trecho = '' }
+      else if (c === '}') { nivel--; assert.ok(nivel >= 0, `${nome}: "}" a mais`); trecho = '' }
+      else if (c === ';' && nivel === 0) { assert.match(trecho, /@(import|charset|layer)/, `${nome}: declaração fora de regra: ${trecho.trim().slice(0, 60)}`); trecho = '' }
+      else trecho += c
+    }
+    assert.equal(nivel, 0, `${nome}: chave aberta sem fechar`)
+  }
 })

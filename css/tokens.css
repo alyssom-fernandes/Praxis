@@ -2,9 +2,10 @@
    Praxis — "Mármore e bronze" (16/11/2026; antes, "Inscrição em terracota")
    Escuro: grafite de pedra, texto em osso, acento bronze. Claro: mármore.
    Cantos arredondados (desde 27/11), linhas finas, hierarquia pela tipografia: GFS Neohellenic
-   nos títulos e numerais, GFS Didot nos momentos de marca, Hanken Grotesk
-   na interface. Os nomes --gold* ficaram por compatibilidade: hoje são o
-   acento bronze, e a urgência tem cor própria (--urgente).
+   nos títulos e numerais, GFS Didot nos momentos de marca e a fonte do
+   sistema na interface (desde 08/12; antes, Hanken Grotesk). Os nomes --gold*
+   ficaram por compatibilidade: hoje são o acento bronze, e a urgência tem cor
+   própria (--urgente).
    ══════════════════════════════════════════════════════════════ */
 :root {
   color-scheme: dark;
@@ -25,16 +26,18 @@
   --urgente-texto: #E3907F;
   --urgente-borda: rgba(180, 71, 58, 0.75);
 
-  /* Superfícies */
-  --bg: #141311;
-  --card: #1B1A17;                       /* superfície 1: painéis, modais */
-  --card2: #22201C;                      /* superfície 2: cartões do quadro, campos, itens aninhados */
-  --card3: #2B2924;                      /* superfície 3: hover, trilhos */
-  --overlay: rgba(8, 7, 6, 0.74);
-  --lateral: #11100E;                    /* barra lateral, um tom abaixo do fundo */
-  --preenchido: #2B2924;                 /* botão secundário, controle segmentado, filtro */
-  --preenchido-hover: #36332D;
-  --vidro: rgba(20, 19, 17, 0.78);       /* barras translúcidas (com desfoque) */
+  /* Superfícies: degraus visíveis entre o fundo e cada camada, como o
+     escuro do iOS (#000, #1C1C1E, #2C2C2E), no mesmo tom quente (08/12;
+     antes o cartão ficava a um passo do fundo e as camadas se fundiam) */
+  --bg: #0C0B0A;
+  --card: #1D1B18;                       /* superfície 1: painéis, modais */
+  --card2: #272421;                      /* superfície 2: cartões do quadro, campos, itens aninhados */
+  --card3: #322F2A;                      /* superfície 3: hover, trilhos */
+  --overlay: rgba(6, 5, 4, 0.74);
+  --lateral: #11100E;                    /* barra lateral, um tom acima do fundo */
+  --preenchido: #2D2A26;                 /* botão secundário, controle segmentado, filtro */
+  --preenchido-hover: #38352F;
+  --vidro: rgba(12, 11, 10, 0.78);       /* barras translúcidas (com desfoque) */
 
   /* Aliases usados em partes antigas do código */
   --surface2: var(--card2);
@@ -42,11 +45,11 @@
   --text1: var(--text);
 
   /* Bordas e fios */
-  --border: #2E2B26;
-  --border-strong: #3D3933;
-  --line: #2E2B26;
+  --border: #36322C;
+  --border-strong: #46413A;
+  --line: #36322C;
   --tinta: #EEE9DF;                      /* fio grosso das inscrições (topo das colunas, frisos) */
-  --grade: rgba(238, 233, 223, 0.035);   /* grade sutil do fundo */
+  --grade: rgba(238, 233, 223, 0.035);   /* grade sutil do fundo da entrada */
   --borda-campo: #7A7264;                /* borda que identifica o campo: 3:1 sobre as superfícies (WCAG 1.4.11) */
 
   /* Foco: o anel de teclado usa a tinta (osso no escuro, preto no claro) e
@@ -54,9 +57,13 @@
   --foco: var(--tinta);
 
   /* Texto */
-  --text: #EEE9DF;
-  --text2: #B8B0A2;
-  --text3: #9A9283;
+  --text: #F4EFE6;
+  --text2: #C5BDAE;
+  --text3: #A79F8F;
+  /* Numeral apagado (etapa futura, contagem zero, estado vazio): só em texto
+     grande, com 3:1 no fundo, nos painéis e nos campos. Antes era o --text3
+     com opacidade, abaixo de 3:1 (o axe não media por causa da grade) */
+  --text-apagado: #736D64;
 
   /* Semânticas (afinadas com a paleta quente; urgência usa o próprio acento) */
   --green: #8FB07A;
@@ -111,10 +118,18 @@
   --t-lista: 0.9375rem;                  /* 15 px: itens da lateral e das listas agrupadas (estilo novo) */
   --t-legenda: 0.8125rem;                /* 13 px: contador da lateral, cabeçalho de grupo (estilo novo) */
   --t-titulo-2: 1.25rem;                 /* 20 px: título de seção e de diálogo */
-  --t-display-g: 2.5rem;                 /* 40 px: título de tela, numeral da coluna, KPI em destaque */
+  --t-display-g: 2.5rem;                 /* 40 px: numeral da coluna, KPI em destaque */
   --t-display-m: 1.75rem;                /* 28 px: título do pedido, numerais da régua, KPIs */
-  --font: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --display: 'GFS Neohellenic', 'Hanken Grotesk', system-ui, sans-serif;   /* títulos, numerais, números de pedido */
+  --t-titulo-tela: 1.75rem;              /* 28 px no computador, como nos apps (40 soava a site); 34 no celular */
+  --t-secao: 0.8125rem;                  /* 13 px: cabeçalho de grupo em caixa alta, como o do iOS, nos dois tamanhos */
+  --t-aba: 0.75rem;                      /* 12 px: rótulo da barra de abas (fixo: "Aparelhos" cabe a 360 px) */
+  /* Texto na fonte do sistema (SF no iPhone e no Mac, Segoe no Windows,
+     Roboto no Android), como os apps de cada plataforma; a marca fica nos
+     títulos e numerais (Neohellenic), no letreiro (Didot) e no bronze */
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text', 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
+  /* Os algarismos vêm da Hanken Grotesk ('Praxis Algarismos' em fontes.css):
+     a Neohellenic só tem algarismos de largura fixa e o "1" abria espaço */
+  --display: 'Praxis Algarismos', 'GFS Neohellenic', 'Hanken Grotesk', system-ui, sans-serif;   /* títulos, numerais, números de pedido */
   --marca: 'GFS Didot', 'Didot', Georgia, 'Times New Roman', serif;        /* letreiro e momentos de marca */
   --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace; /* códigos e a marca AFN */
 
@@ -144,6 +159,10 @@
   --controle-h: 36px;                    /* busca, filtros rápidos e botões da barra de controles */
   --barra-inferior-h: 56px;              /* barra de navegação de baixo */
   --acoes-fixas-h: 65px;                 /* barra de ação do detalhe, acima dela */
+
+  /* A folha que sobe de baixo: curva de mola amortecida (sai rápida, assenta
+     devagar, sem quicar). Navegador sem linear() fica com a curva de antes */
+  --curva-folha: cubic-bezier(0.2, 0.8, 0.2, 1);
   --rodape-janela-h: 73px;               /* rodapé de janela no celular: 12 + botão de 48 + 12 + fio */
 
   /* Camadas (z-index): nove, de baixo para cima (cap. 15 do estudo, na
@@ -166,6 +185,9 @@
   --transition: 0.2s ease;
   --transition-fast: 0.14s ease;
 }
+@supports (animation-timing-function: linear(0, 1)) {
+  :root { --curva-folha: linear(0, 0.09 5%, 0.264 10%, 0.442 15%, 0.594 20%, 0.713 25%, 0.801 30%, 0.908 40%, 0.96 50%, 0.983 60%, 0.993 70%, 0.997 80%, 1); }
+}
 
 .light {
   color-scheme: light;
@@ -182,7 +204,8 @@
   --urgente-texto: #9E3A2E;
   --urgente-borda: rgba(166, 61, 49, 0.55);
 
-  --bg: #F5F3EE;
+  /* Fundo um passo abaixo do branco dos grupos, como o cinza agrupado do iOS */
+  --bg: #F1F0EB;
   --card: #FFFFFF;
   --card2: #FAF8F4;
   --card3: #EDE9E1;
@@ -190,11 +213,11 @@
   --lateral: #EFECE6;
   --preenchido: #E9E4DA;
   --preenchido-hover: #DFD9CC;
-  --vidro: rgba(245, 243, 238, 0.8);
+  --vidro: rgba(241, 240, 235, 0.8);
 
   --border: #DDD7CC;
   --border-strong: #C8C0B2;
-  --line: #E3DED4;
+  --line: #E0DBD1;
   --tinta: #1B1915;
   --grade: rgba(27, 25, 21, 0.045);
   --borda-campo: #8E8676;
@@ -202,6 +225,7 @@
   --text: #1B1915;
   --text2: #4F493F;
   --text3: #6B6457;
+  --text-apagado: #8A8274;
 
   --green: #456B32;
   --green-dim: rgba(69, 107, 50, 0.10);
@@ -237,13 +261,20 @@
   --afn-sys: #505050;
 }
 
-/* Celular e tablet (estilo novo, 27/11): o texto do iOS, 17 px nos títulos
-   de linha e nos campos, 15 px no corpo */
-@media (max-width: 1023px), (max-width: 1279px) and (pointer: coarse) {
+/* Celular e tablet: a escala de texto do iOS (08/12; antes, corpo de 15):
+   corpo, linhas e campos com 17 px, a linha de apoio com 15, a nota com 13 e
+   o título de tela com 34 */
+@media (max-width: 1023px) {
   :root {
-    --t-corpo: 0.9375rem;                /* 15 px */
+    --t-pequeno: 0.8125rem;              /* 13 px */
+    --t-legenda: 0.9375rem;              /* 15 px */
+    --t-corpo: 1.0625rem;                /* 17 px */
     --t-titulo-3: 1.0625rem;             /* 17 px */
     --t-lista: 1.0625rem;
+    --t-titulo-tela: 2.125rem;           /* 34 px */
+    /* A faixa do alto (marca, sino, "+" e Conta) com a altura da barra de
+       navegação do iPhone; antes, 56 */
+    --barra-topo-h: 44px;
     /* Cantos de app (estética 08/12): folhas de 16, botões de 12 e campos de
        10, como no iPhone; no computador ficam 12, 8 e 8 */
     --radius: 16px;

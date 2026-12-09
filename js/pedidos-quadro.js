@@ -3,7 +3,7 @@
 import { db, collection, doc, serverTimestamp, writeBatch, consulta, consultaUsuarios, lerRapido } from './firebase.js'
 import { sessao, chaveLido } from './estado.js'
 import {
-  prxToast, prxConfirm, estadoVazio, mostrarSpinner, esconderSpinner, abrirModal, fecharModal,
+  prxToast, estadoVazio, mostrarSpinner, esconderSpinner, abrirModal, fecharModal,
   exigirConexao, estaOnline,
 } from './ui.js'
 import {
@@ -24,6 +24,7 @@ import {
 } from './pedidos-fluxo.js'
 import { Q } from './pedidos-estado.js'
 import { preencherItensNovoPedido } from './novo-pedido.js'
+import { comDesfazer } from './desfazer.js'
 
 // ── Quadro ────────────────────────────────────────────────────
 export function _renderKanban(lista) {
@@ -707,15 +708,27 @@ export function _renomearView(viewId) {
   })
 }
 
+// Remover a visão com "Desfazer" no aviso (js/desfazer.js): ela fica só neste
+// navegador, então sai na hora e o desfazer a devolve no mesmo lugar
 export function _removerView(viewId) {
-  const view = Q.viewsSalvas.find(v => v.id === viewId)
-  if (!view) return
-  prxConfirm(t('visaoRemoverTitulo', { nome: view.nome }), t('visaoRemoverMsg'), t('remover'), t('cancelar'), true).then(ok => {
-    if (!ok) return
-    Q.viewsSalvas = Q.viewsSalvas.filter(v => v.id !== viewId)
-    if (Q.visaoAtiva === viewId) Q.visaoAtiva = null
-    _persistirViews()
-    _renderVisoes()
+  const pos = Q.viewsSalvas.findIndex(v => v.id === viewId)
+  if (pos < 0) return
+  const view = Q.viewsSalvas[pos]
+  const eraAtiva = Q.visaoAtiva === viewId
+  Q.viewsSalvas = Q.viewsSalvas.filter(v => v.id !== viewId)
+  if (eraAtiva) Q.visaoAtiva = null
+  _persistirViews()
+  _renderVisoes()
+  comDesfazer({
+    mensagem: t('visaoRemovida', { nome: view.nome }),
+    executar: () => {},
+    desfazer: () => {
+      if (Q.viewsSalvas.some(v => v.id === viewId)) return
+      Q.viewsSalvas.splice(Math.min(pos, Q.viewsSalvas.length), 0, view)
+      if (eraAtiva) Q.visaoAtiva = viewId
+      _persistirViews()
+      _renderVisoes()
+    },
   })
 }
 

@@ -747,7 +747,7 @@ export function _bindEvents() {
   const lugarRapidos = fileiraRapidos?.parentElement
   const proximoRapidos = fileiraRapidos?.nextElementSibling
   const corpoFiltros = document.querySelector('#painel-filtros .pf-corpo')
-  const celular = window.matchMedia('(max-width: 1023px), (max-width: 1279px) and (pointer: coarse)')
+  const celular = window.matchMedia('(max-width: 1023px)')
   const posicionarRapidos = () => {
     if (!fileiraRapidos || !corpoFiltros || !lugarRapidos || fileiraRapidos.classList.contains('rapidos-na-tela')) return
     if (celular.matches) corpoFiltros.prepend(fileiraRapidos)

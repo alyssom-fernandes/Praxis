@@ -18,6 +18,7 @@ import {
 } from './utils.js'
 import { retratoAprovacao, situacaoAprovacao, aplicarVoto } from './alcadas.js'
 import { conferirNota } from './nota.js'
+import { comDesfazer } from './desfazer.js'
 import { autocompletar } from './autocompletar.js'
 import { montarEditorItens } from './itens-editor.js'
 import {
@@ -861,23 +862,21 @@ export async function _salvarComentario(id) {
   }
 }
 
+// Apagar o comentário com "Desfazer" no aviso (js/desfazer.js): some na hora e
+// só é apagado de fato quando o aviso termina
 export async function _apagarComentario(id) {
   const c = D.comentarios.find(x => x.id === id)
   if (!c) return
-  const ok = await prxConfirm(t('comentApagarTitulo'), t('acaoIrreversivel'), t('comentApagar'), t('btnCancelar'), true)
-  if (!ok) return
   if (!exigirConexao()) return
-  mostrarSpinner()
-  try {
-    await deleteDoc(doc(db, 'pedidos', D.pedidoId, c._col, id))
-    await _refreshComentarios()
-    prxToast(t('comentApagado'), 'success')
-  } catch (err) {
-    console.warn('Apagar comentário:', err)
-    prxToast(t('erroApagarComentario'), 'error')
-  } finally {
-    esconderSpinner()
-  }
+  const pedidoId = D.pedidoId
+  const releitura = () => { if (D.pedidoId === pedidoId) _refreshComentarios().catch(() => {}) }
+  comDesfazer({
+    mensagem: t('comentApagado'), ids: [id],
+    executar: () => deleteDoc(doc(db, 'pedidos', pedidoId, c._col, id)),
+    desfazer: releitura,
+    aoFalhar: () => { prxToast(t('erroApagarComentario'), 'error'); releitura() },
+  })
+  releitura()
 }
 
 export async function _indicarCotacao(cotacaoId) {

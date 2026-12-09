@@ -4,7 +4,7 @@
 // Fecha pelo próprio botão de fechar da janela: algumas se removem da página
 // ao fechar, e a que não tem o botão (a senha nova obrigatória) não sai.
 
-const _FOLHA_MQ = '(max-width: 1023px), (max-width: 1279px) and (pointer: coarse)'
+const _FOLHA_MQ = '(max-width: 1023px)'
 
 export function ligarArrastoDaFolha(overlay) {
   if (overlay._arrasto) return

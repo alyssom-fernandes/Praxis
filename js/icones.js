@@ -1,7 +1,7 @@
 // Os ícones do Praxis, desenhados para a marca e não tirados de uma biblioteca.
-// A gramática é a da pedra cortada do Λ: grade de 24, traço reto (ponta e
-// junção em ângulo, css/base.css), nenhum canto arredondado — os cantos são
-// chanfrados a 45° — e octógonos no lugar de círculos. Onde cabe um pico, ele
+// A gramática é a da pedra cortada do Λ: grade de 24, cantos chanfrados a 45°
+// e octógonos no lugar de círculos. Ponta e junção do traço são redondas desde
+// 08/12 (css/base.css), como as dos símbolos do sistema. Onde cabe um pico, ele
 // é o Λ; os relatórios são colunas com capitel, as empresas um frontão.
 // Uso: icone('busca', 22) devolve o <svg>; ICONES guarda só o desenho.
 

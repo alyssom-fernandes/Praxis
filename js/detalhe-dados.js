@@ -7,7 +7,7 @@ import {
 import { navegar } from './app.js'
 import { sessao } from './estado.js'
 import {
-  prxToast, prxConfirm, estadoVazio, mostrarSpinner, esconderSpinner, btnComLoading, fecharModal,
+  prxToast, estadoVazio, mostrarSpinner, esconderSpinner, btnComLoading, fecharModal,
   exigirConexao, estaOnline, carregarBiblioteca,
 } from './ui.js'
 import {
@@ -30,6 +30,7 @@ import { _rotuloCampo, _valorEdicao } from './detalhe-acoes.js'
 import { autoAprovaPermitida } from './requisicao.js'
 import { D } from './detalhe-estado.js'
 import { itensDoPedido, placaParaExibir } from './itens.js'
+import { comDesfazer, ocultos } from './desfazer.js'
 
 // ── Helpers de permissão ──────────────────────────────────────
 export function _podeAssumir() {
@@ -580,7 +581,7 @@ export async function _uploadAnexo(file) {
       })
     // Atualiza lista local
     const snap = await getDocs(collection(db, 'pedidos', D.pedidoId, 'anexos'))
-    D.anexos = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => _tsMs(a.criadoEm) - _tsMs(b.criadoEm))
+    D.anexos = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(a => !ocultos.has(a.id)).sort((a, b) => _tsMs(a.criadoEm) - _tsMs(b.criadoEm))
     _renderDetalhe()
     prxToast(`${t('anexoAdicionado')} ${file.name}`, 'success')
   } catch (err) {
@@ -590,22 +591,29 @@ export async function _uploadAnexo(file) {
   }
 }
 
+// Remover o anexo com "Desfazer" no aviso (js/desfazer.js): some na hora e
+// só sai do pedido (e do Storage) quando o aviso termina
 export async function _removerAnexo(anexoId, storagePath) {
-  const ok = await prxConfirm(t('anexoRemoverTitulo'), t('acaoIrreversivel'), t('remover'), t('btnCancelar'), true)
-  if (!ok) return
+  const anexo = D.anexos.find(a => a.id === anexoId)
+  if (!anexo) return
   if (!exigirConexao()) return
-  mostrarSpinner()
-  try {
-    await deleteDoc(doc(db, 'pedidos', D.pedidoId, 'anexos', anexoId))
-    if (storagePath) armazenamento().then(S => S.deleteObject(S.ref(storagePath))).catch(() => {})
-    D.anexos = D.anexos.filter(a => a.id !== anexoId)
+  const pedidoId = D.pedidoId
+  const devolver = () => {
+    if (D.pedidoId !== pedidoId || D.anexos.some(a => a.id === anexoId)) return
+    D.anexos = [...D.anexos, anexo].sort((a, b) => _tsMs(a.criadoEm) - _tsMs(b.criadoEm))
     _renderDetalhe()
-    prxToast(t('anexoRemovido'), 'success')
-  } catch (err) {
-    prxToast(mensagemDeErro(err, t('erroRemoverAnexo')), 'error')
-  } finally {
-    esconderSpinner()
   }
+  D.anexos = D.anexos.filter(a => a.id !== anexoId)
+  _renderDetalhe()
+  comDesfazer({
+    mensagem: t('anexoRemovido'), ids: [anexoId],
+    executar: async () => {
+      await deleteDoc(doc(db, 'pedidos', pedidoId, 'anexos', anexoId))
+      if (storagePath) armazenamento().then(S => S.deleteObject(S.ref(storagePath))).catch(() => {})
+    },
+    desfazer: devolver,
+    aoFalhar: err => { prxToast(mensagemDeErro(err, t('erroRemoverAnexo')), 'error'); devolver() },
+  })
 }
 
 export function _bindAnexosEvents() {

@@ -338,6 +338,8 @@ let _rotaAnterior = null
 // A tela de onde a pessoa veio (o "‹ Minha fila" do pedido volta para ela)
 export function rotaAnterior() { return _rotaAnterior }
 const _TITULO_VT = 'pedido-titulo'
+// A tela de cada item e a lista de onde ele abre
+const _ITEM_DA_LISTA = { detalhe: 'pedidos', chamado: 'servicos', equipamento: 'equipamentos', 'almox-item': 'almoxarifado' }
 function _rotaDaUrl() {
   const p = new URLSearchParams(location.search)
   return { tela: p.get('tela') || 'pedidos', id: p.get('id'), filtro: p.get('filtro'), aba: p.get('aba') }
@@ -350,12 +352,23 @@ const _aba = r => r.tela === 'pedidos' ? (r.filtro === 'pendentes' ? 'fila' : 'p
 function _trocarTela(executar) {
   const de = _rotaAtual, para = _rotaDaUrl()
   const pode = typeof document.startViewTransition === 'function' && !prefereMenosMovimento() && document.visibilityState === 'visible'
-  const id = para.tela === 'detalhe' ? para.id : de.tela === 'detalhe' ? de.id : null
-  const tituloCartao = () => id && document.querySelector(`.kcard[data-id="${CSS.escape(id)}"] .kcard-title`)
-  const tituloPedido = () => document.querySelector('.detalhe-titulo')
+  // Item aberto a partir da lista: no pedido, o título do cartão (ou da linha)
+  // voa até o título da tela, e volta. Nos módulos (chamado, aparelho, item do
+  // estoque) o título só existe depois dos dados, então a tela é "empurrada",
+  // como no iOS: o item entra pela direita e, no voltar, a lista pela esquerda
+  const item = _ITEM_DA_LISTA[para.tela] === de.tela ? para : _ITEM_DA_LISTA[de.tela] === para.tela ? de : null
+  const id = item?.id
+  if (pode && id && item.tela !== 'detalhe') {
+    const raiz = document.documentElement
+    raiz.dataset.vtAba = item === para ? 'frente' : 'tras'
+    document.startViewTransition(() => executar()).finished.finally(() => { delete raiz.dataset.vtAba })
+    return
+  }
+  const tituloNaLista = () => id && document.querySelector(`.kcard[data-id="${CSS.escape(id)}"] .kcard-title, tr[data-id="${CSS.escape(id)}"] .lp-titulo`)
+  const tituloDoItem = () => document.querySelector('.detalhe-titulo')
   let origem = null, destino = null
-  if (pode && para.tela === 'detalhe' && de.tela === 'pedidos') { origem = tituloCartao(); destino = tituloPedido }
-  else if (pode && de.tela === 'detalhe' && para.tela === 'pedidos') { origem = tituloPedido(); destino = tituloCartao }
+  if (pode && id && item === para) { origem = tituloNaLista(); destino = tituloDoItem }
+  else if (pode && id && item === de) { origem = tituloDoItem(); destino = tituloNaLista }
   if (!origem) {
     const ia = _ORDEM_ABAS.indexOf(_aba(de)), ib = _ORDEM_ABAS.indexOf(_aba(para))
     if (!pode || ia < 0 || ib < 0 || ia === ib) { executar(); return }
@@ -376,7 +389,7 @@ function _trocarTela(executar) {
     }
     procurar()
   }))
-  vt.finished.finally(() => document.querySelectorAll('.detalhe-titulo, .kcard-title').forEach(el => { if (el.style.viewTransitionName === _TITULO_VT) el.style.removeProperty('view-transition-name') }))
+  vt.finished.finally(() => document.querySelectorAll('.detalhe-titulo, .kcard-title, .lp-titulo').forEach(el => { if (el.style.viewTransitionName === _TITULO_VT) el.style.removeProperty('view-transition-name') }))
 }
 
 const TELAS_CONFIG = ['config-usuarios', 'config-cadastros', 'config-geral', 'config-auditoria', 'config-alcadas']
@@ -838,7 +851,7 @@ function _fecharNotificacoes() {
 function _fundoNotificacoes(mostrar) {
   let fundo = document.getElementById('notif-fundo')
   if (!mostrar) { if (fundo) fundo.hidden = true; return }
-  if (!window.matchMedia('(max-width: 1023px), (max-width: 1279px) and (pointer: coarse)').matches) return
+  if (!window.matchMedia('(max-width: 1023px)').matches) return
   if (!fundo) {
     fundo = document.createElement('div')
     fundo.id = 'notif-fundo'
@@ -860,7 +873,7 @@ function _posicionarNotificacoes() {
   if (!dd || !btn) return
   const r = btn.getBoundingClientRect()
   const lateral = document.querySelector('.lateral')?.getBoundingClientRect()
-  const movel = window.matchMedia('(max-width: 1023px), (max-width: 1279px) and (pointer: coarse)').matches
+  const movel = window.matchMedia('(max-width: 1023px)').matches
   if (movel) {
     dd.style.setProperty('--notif-top', `${Math.round(lateral?.bottom ?? r.bottom)}px`)
     dd.style.setProperty('--notif-left', '0px')
@@ -975,7 +988,7 @@ function _abrirMenuUsuario(gatilho) {
   menu.innerHTML = _menuUsuarioHTML()
   _menuGatilho = gatilho || null
 
-  const movel = window.matchMedia('(max-width: 1023px), (max-width: 1279px) and (pointer: coarse)').matches
+  const movel = window.matchMedia('(max-width: 1023px)').matches
   menu.classList.toggle('folha', movel)
   menu.style.top = menu.style.right = menu.style.bottom = menu.style.left = ''
   if (!movel && gatilho) {

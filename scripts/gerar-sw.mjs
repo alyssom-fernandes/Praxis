@@ -25,8 +25,10 @@ export async function listaDoSw() {
   const css = [...html.matchAll(/href="(\/css\/[^"]+)"/g)].map(m => m[1])
   const js = (await readdir(join(RAIZ, 'js'))).filter(n => n.endsWith('.js') && !FORA.has(n)).sort().map(n => `/js/${n}`)
   const fontes = (await readdir(join(RAIZ, 'assets', 'fonts'))).filter(n => n.endsWith('.woff2')).sort().map(n => `/assets/fonts/${n}`)
+  // O SDK do Firebase (vendor/sdk/, scripts/gerar-sdk.mjs) entra: sem ele o app não abre sem internet
+  const sdkLocal = (await readdir(join(RAIZ, 'vendor', 'sdk'))).filter(n => n.endsWith('.js')).sort().map(n => `/vendor/sdk/${n}`)
   const icones = ['/assets/logo/praxis-icon.svg', '/assets/logo/praxis-favicon.ico', '/assets/logo/praxis-apple-touch.png', '/assets/logo/praxis-icon-192.png']
-  const locais = ['/index.html', '/manifest.json', ...css, ...js, ...fontes, ...icones]
+  const locais = ['/index.html', '/manifest.json', ...css, ...js, ...sdkLocal, ...fontes, ...icones]
   const resumo = createHash('sha256')
   for (const url of locais) {
     resumo.update(url)

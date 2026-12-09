@@ -6,10 +6,10 @@
 import { carregarIdioma } from './constants.js'
 
 // CSS das telas do app e dos ajustes por largura e tema (index.html): baixados
-// sem segurar a primeira pintura da entrada; o app espera os dois antes de
+// sem segurar a primeira pintura da entrada; o app espera a folha antes de
 // desenhar a primeira tela da conta (js/app.js). A ordem dos <link> no
 // documento, e não a da chegada, decide a cascata
-const adiados = ['css-telas', 'css-modulos', 'css-themes'].map(id => document.getElementById(id)).filter(Boolean)
+const adiados = ['css-app'].map(id => document.getElementById(id)).filter(Boolean)
 window.__praxisCssTelas = Promise.all(adiados.map(link => new Promise(pronto => {
   if (link.sheet) return pronto()
   link.addEventListener('load', pronto, { once: true })
