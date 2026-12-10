@@ -43,7 +43,7 @@ export async function renderConferencia() {
     <div class="main-layout">
       ${renderTopbar('conferencia')}
       <main class="main-content cfg-pagina cf-pagina">
-        ${cabecalho(t('svConferencia'), { resumoId: 'cf-resumo', resumo: resumoCarregando('cfDesc'),
+        ${cabecalho(t('svConferencia'), { resumoId: 'cf-resumo', resumo: resumoCarregando(),
           acao: `<button type="button" class="btn-secondary" id="cf-csv" aria-label="${t('exportarCSV')}" disabled>${icone('baixar', 16)}<span class="so-largo">${t('exportarCSV')}</span></button>` })}
         <div class="cf-filtros">
           <div class="form-group"><label for="cf-forn">${t('svPrestadora')}</label><select id="cf-forn"></select></div>
@@ -110,7 +110,7 @@ async function _calcular() {
   if (!f) {
     corpo.removeAttribute('aria-busy')
     corpo.innerHTML = `<p class="sv-vazio">${t('cfSemPrestadoras')}</p>`
-    document.getElementById('cf-resumo').textContent = t('cfDesc')
+    document.getElementById('cf-resumo').textContent = ''
     return
   }
   corpo.setAttribute('aria-busy', 'true')

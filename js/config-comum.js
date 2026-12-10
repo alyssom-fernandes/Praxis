@@ -8,6 +8,7 @@ import { t, idioma, PERFIS_LABEL } from './constants.js'
 import { esc, gerarIniciais, cnpjValido } from './utils.js'
 import { estadoVazio, bordasDeRolagem } from './ui.js'
 import { icone } from './icones.js'
+import { comAjuda } from './ajuda.js'
 
 const svg = (tam, corpo, traco = 2) =>
   `<svg width="${tam}" height="${tam}" fill="none" stroke="currentColor" stroke-width="${traco}" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">${corpo}</svg>`
@@ -80,16 +81,18 @@ export function perfilHtml(perfil) {
 // Resumo enquanto os números carregam: a mesma frase, com reticências no lugar
 // dos números. Antes a linha vazia virava duas quando os dados chegavam, e a
 // tela pulava 25 px (medido: deslocamento de layout de até 0,67 em Fornecedores)
-export function resumoCarregando(chaveDesc) {
-  return `<span class="cfg-resumo-num">…</span> <span class="cfg-resumo-desc">${t(chaveDesc)}</span>`
+export function resumoCarregando(chaveDesc = '') {
+  return `<span class="cfg-resumo-num">…</span>${chaveDesc ? ` <span class="cfg-resumo-desc">${t(chaveDesc)}</span>` : ''}`
 }
 
 // Cabeçalho de tela: título da inscrição e uma frase curta à esquerda, ações à direita
-export function cabecalho(titulo, { resumoId = '', resumo = '', acao = '' } = {}) {
+// explica: o que é a tela, no "?" ao lado do título (10/12: no lugar da frase fixa)
+export function cabecalho(titulo, { resumoId = '', resumo = '', acao = '', explica = '' } = {}) {
+  const h1 = `<h1 class="titulo-pagina cfg-titulo">${titulo}</h1>`
   return `
     <header class="cfg-head">
       <div class="cfg-head-titulo">
-        <h1 class="titulo-pagina cfg-titulo">${titulo}</h1>
+        ${explica ? comAjuda(h1, explica, titulo) : h1}
         <p class="cfg-resumo"${resumoId ? ` id="${resumoId}" aria-live="polite"` : ''}>${resumo || '&nbsp;'}</p>
       </div>
       ${acao ? `<div class="cfg-head-acoes">${acao}</div>` : ''}

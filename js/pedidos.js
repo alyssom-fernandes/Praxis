@@ -13,6 +13,7 @@ import { prxAlert, atalhosLigados, abrirModal, fecharModal, empilharVoltar, dese
 import { renderNotificacoes } from './notificacoes.js'
 import { STATUS, KANBAN_COLUNAS, MOTIVO_OUTROS, t } from './constants.js'
 import { hojeISO, maisXDiasISO, debounce, prefereMenosMovimento, iniciarTransicao } from './utils.js'
+import { comAjuda } from './ajuda.js'
 import {
   _limparErroCampo, _resetarModalNovoPedido, _marcarPrazo, _submeterNovoPedido,
   _iniciarListenerPedidos, _renderView, _moverPorTeclado, _andarEntreItens, enviarGuardados,
@@ -173,7 +174,7 @@ export async function renderPedidos() {
         <header class="pedidos-head">
           <div class="pedidos-head-top">
             <div class="pedidos-head-titulo">
-              <h1 class="titulo-pagina pedidos-title" id="pedidos-titulo">${_tituloTela()}</h1>
+              <div class="com-ajuda"><h1 class="titulo-pagina pedidos-title" id="pedidos-titulo">${_tituloTela()}</h1><span class="ajuda-vaga" id="pedidos-ajuda"></span></div>
               <p class="pedidos-resumo" id="pedidos-resumo" aria-live="polite">&nbsp;</p>
             </div>
             <div class="pedidos-head-acoes">
@@ -282,9 +283,8 @@ export async function renderPedidos() {
                 <div id="np-itens-ed" role="group" aria-labelledby="np-itens-rot"></div>
               </div>
               <div class="form-group col-span-3" data-campo="np-titulo" id="np-titulo-grupo" hidden>
-                <label for="np-titulo">${t('npResumo')}</label>
-                <input type="text" id="np-titulo" maxlength="120" autocomplete="off" aria-describedby="np-titulo-dica">
-                <p class="np-dica" id="np-titulo-dica">${t('npResumoDica')}</p>
+                ${comAjuda(`<label for="np-titulo">${t('npResumo')}</label>`, t('npResumoDica'), t('npResumo'))}
+                <input type="text" id="np-titulo" maxlength="120" autocomplete="off">
               </div>
               <div class="np-onde col-span-3" role="group" aria-labelledby="np-onde-rot">
               <span class="np-secao" id="np-onde-rot">${t('npOndeQuando')}</span>

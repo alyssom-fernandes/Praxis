@@ -12,6 +12,7 @@ import { prxToast, prxConfirm, prxEscolha, mostrarSpinner, esconderSpinner, abri
 import { renderNotificacoes } from './notificacoes.js'
 import { t, idioma } from './constants.js'
 import { esc, formatCurrency, parseMoeda, arquivoIndisponivel, gerarIniciais } from './utils.js'
+import { comAjuda } from './ajuda.js'
 import { tf } from './config-comum.js'
 import { icone } from './icones.js'
 import { papelServicos, papelEquip } from './modulos.js'
@@ -360,10 +361,10 @@ async function _passo(dados, evento, okMsg) {
 }
 
 function _modais() {
-  const m = (id, titulo, corpo, botao) => `
+  const m = (id, titulo, corpo, botao, explica = '') => `
     <div class="modal-overlay" id="${id}" role="dialog" aria-modal="true" aria-labelledby="${id}-t">
       <div class="modal np-modal sv-modal">
-        <div class="modal-header"><h2 id="${id}-t">${titulo}</h2><button class="btn-icon" data-close-modal aria-label="${t('fechar')}">${icone('x', 16)}</button></div>
+        <div class="modal-header">${explica ? comAjuda(`<h2 id="${id}-t">${titulo}</h2>`, explica, titulo) : `<h2 id="${id}-t">${titulo}</h2>`}<button class="btn-icon" data-close-modal aria-label="${t('fechar')}">${icone('x', 16)}</button></div>
         <div class="modal-body">${corpo}</div>
         <div class="modal-footer"><button class="btn-secondary" data-close-modal>${t('btnCancelar')}</button>${botao}</div>
       </div>
@@ -373,7 +374,7 @@ function _modais() {
       <div class="np-linhas">
         <div class="form-group" data-campo="ag-data"><label for="ag-data">${t('svDia')}</label><input type="date" id="ag-data"></div>
         <div class="form-group" data-campo="ag-hora"><label for="ag-hora">${t('svHora')}</label><input type="time" id="ag-hora" value="14:00"></div>
-      </div><p class="np-dica">${t('svAgendarDica')}</p>`, `<button class="btn-primary" id="ag-ok">${t('svAgendar')}</button>`),
+      </div>`, `<button class="btn-primary" id="ag-ok">${t('svAgendar')}</button>`, t('svAgendarDica')),
     m('m-chegada', t('svChegadaTit'), `<div id="chg-corpo"></div>`, `<button class="btn-primary" id="chg-ler">${t('svLerQr')}</button>`),
     m('m-fotos', t('svFotosTit'), `
       <div class="view-toggle sv-seg" role="group" aria-label="${t('svFotosQuando')}">
@@ -382,7 +383,7 @@ function _modais() {
       </div>
       <label class="btn-primary sv-btn-foto" for="ft-arquivo">${t('svTirarFoto')}</label>
       <input type="file" id="ft-arquivo" accept="image/*" capture="environment" class="sr-only" multiple>
-      <p class="np-dica">${t('svFotosDica')}</p><p class="np-dica" id="ft-status" aria-live="polite"></p>`, ''),
+      <p class="np-dica" id="ft-status" aria-live="polite"></p>`, '', t('svFotosDica')),
     m('m-extra', t('svExtraTit'), `
       <div class="np-linhas">
         <div class="form-group" data-campo="ex-desc"><label for="ex-desc">${t('svServico')}</label><input type="text" id="ex-desc" maxlength="200" placeholder="${t('svExtraExemplo')}"></div>

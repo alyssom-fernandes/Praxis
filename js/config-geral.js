@@ -5,6 +5,7 @@ import { definirTema, preferenciaTema, atalhosLigados, definirAtalhos, btnComLoa
 import { renderNotificacoes } from './notificacoes.js'
 import { t, idioma, trocarIdioma } from './constants.js'
 import { empresasDoUsuario, mensagemDeErro } from './utils.js'
+import { comAjuda } from './ajuda.js'
 import { cabecalho, perfilHtml, iniciais, revelarItemLateral, completarContagensLateral, esc } from './config-comum.js'
 
 // Ajustes: quem é você no Praxis, as preferências deste navegador e a cópia
@@ -55,8 +56,7 @@ export async function renderConfigGeral() {
           <div class="cfg-lista">
             <div class="cfg-item">
               <div class="cfg-item-texto">
-                <div class="cfg-item-titulo" id="cfg-aparencia-titulo">${t('cfgAparencia')}</div>
-                <p class="cfg-item-desc">${t('cfgAparenciaDesc')}</p>
+                ${comAjuda(`<div class="cfg-item-titulo" id="cfg-aparencia-titulo">${t('cfgAparencia')}</div>`, t('cfgAparenciaDesc'), t('cfgAparencia'))}
               </div>
               <div class="cfg-seg" id="cfg-tema" role="radiogroup" aria-labelledby="cfg-aparencia-titulo">
                 ${opcaoTema('auto', t('cfgTemaAuto'))}
@@ -67,8 +67,7 @@ export async function renderConfigGeral() {
             ${sessao.isDemo ? `
             <div class="cfg-item">
               <div class="cfg-item-texto">
-                <div class="cfg-item-titulo" id="cfg-idioma-titulo">${t('idiomaTitulo')}</div>
-                <p class="cfg-item-desc">${t('idiomaDica')}</p>
+                ${comAjuda(`<div class="cfg-item-titulo" id="cfg-idioma-titulo">${t('idiomaTitulo')}</div>`, t('idiomaDica'), t('idiomaTitulo'))}
               </div>
               <div class="cfg-seg" id="cfg-idioma" role="radiogroup" aria-labelledby="cfg-idioma-titulo">
                 ${[['pt', t('idiomaNomePt')], ['en', t('idiomaNomeEn')]].map(([v, nome]) => `<button type="button" class="cfg-seg-op ${idioma() === v ? 'active' : ''}" role="radio" aria-checked="${idioma() === v}" tabindex="${idioma() === v ? 0 : -1}" data-idioma="${v}" lang="${v === 'en' ? 'en' : 'pt-BR'}"><span>${nome}</span></button>`).join('')}

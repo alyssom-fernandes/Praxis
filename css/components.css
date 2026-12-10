@@ -486,6 +486,13 @@ body.com-demo .lateral { top: var(--faixa-demo-h); height: calc(100dvh - var(--f
 .ajuda:focus-visible { outline: 2px solid var(--foco); outline-offset: 0; }
 /* Área de toque: 44 px no toque, sem mudar o desenho */
 @media (pointer: coarse) { .ajuda::after { content: ''; position: absolute; inset: -10px; } }
+/* Título com o "?" ao lado (js/ajuda.js: comAjuda). A margem de baixo do
+   rótulo passa para a linha, senão o "?" fica abaixo do centro do texto */
+.com-ajuda { display: flex; align-items: center; flex-wrap: wrap; min-width: 0; }
+.com-ajuda > :not(.ajuda) { min-width: 0; }
+.com-ajuda > label { margin-bottom: 0; }
+.form-group > .com-ajuda { margin-bottom: var(--esp-075); }
+.ajuda-vaga { display: contents; }   /* o "?" que muda com a tela (Minha fila) */
 .ajuda-bolha {
   position: fixed; z-index: var(--z-dica); top: var(--ajuda-topo, 0); left: var(--ajuda-esq, 12px); width: var(--ajuda-larg, 300px);
   padding: var(--esp-150) var(--esp-200); border: 1px solid var(--border-strong); border-radius: var(--radius-card);

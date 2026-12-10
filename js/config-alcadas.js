@@ -13,6 +13,7 @@ import { prxToast, prxConfirm, mostrarSpinner, esconderSpinner, abrirModal, fech
 import { renderNotificacoes } from './notificacoes.js'
 import { PERFIS, PERFIS_LABEL, t } from './constants.js'
 import { empresasDoUsuario, formatCurrency, parseMoeda } from './utils.js'
+import { comAjuda } from './ajuda.js'
 import { gravarAuditado } from './auditoria.js'
 import { ICO, tf, cabecalho, vazio, esc, revelarItemLateral, completarContagensLateral, botaoHistorico, prepararHistorico } from './config-comum.js'
 import {
@@ -34,7 +35,7 @@ export async function renderConfigAlcadas() {
     <div class="main-layout">
       ${renderTopbar('config-alcadas', true)}
       <main class="main-content cfg-pagina alc-pagina">
-        ${cabecalho(t('alcTitulo'), { resumoId: 'alc-resumo' })}
+        ${cabecalho(t('alcTitulo'), { resumoId: 'alc-resumo', explica: t('alcDesc') })}
         <div class="alc-lista" id="alc-lista" aria-busy="true">
           ${'<div class="alc-empresa is-esqueleto" aria-hidden="true"><span class="skeleton cfg-esq"></span></div>'.repeat(2)}
         </div>
@@ -107,7 +108,7 @@ function _render() {
   lista.removeAttribute('aria-busy')
   const com = _empresas.filter(e => _alcadas[e.id]).length
   const resumo = document.getElementById('alc-resumo')
-  if (resumo) resumo.innerHTML = `<span class="cfg-resumo-num">${tf('alcResumoN', { n: com, total: _empresas.length })}</span> <span class="cfg-resumo-desc">${t('alcDesc')}</span>`
+  if (resumo) resumo.innerHTML = `<span class="cfg-resumo-num">${tf('alcResumoN', { n: com, total: _empresas.length })}</span>`
 
   if (!_empresas.length) {
     lista.innerHTML = vazio({ titulo: t('alcSemEmpresasTitulo'), texto: t('alcSemEmpresasTexto') })
@@ -176,13 +177,12 @@ function _abrirEditor(empresaId) {
     <div class="modal cfg-modal alc-modal">
       <div class="modal-header">
         <div class="cfg-modal-head">
-          <h2 id="alc-ed-titulo">${atual ? t('alcEditarTitulo') : t('alcDefinirTitulo')}</h2>
+          ${comAjuda(`<h2 id="alc-ed-titulo">${atual ? t('alcEditarTitulo') : t('alcDefinirTitulo')}</h2>`, t('alcAjuda'), atual ? t('alcEditarTitulo') : t('alcDefinirTitulo'))}
           <p class="cfg-modal-sub">${esc(empresa.nome)}</p>
         </div>
         <button class="btn-icon" data-alc="fechar" aria-label="${t('btnCancelar')}">${ICO.fechar()}</button>
       </div>
       <div class="modal-body">
-        <p class="alc-ajuda">${t('alcAjuda')}</p>
         <div class="alc-erros" id="alc-erros" role="alert" hidden></div>
         <div id="alc-ed-corpo"></div>
       </div>

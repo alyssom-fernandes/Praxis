@@ -13,6 +13,11 @@ import { esc } from './utils.js'
 export function ajuda(texto, rotulo = '') {
   return `<button type="button" class="ajuda" aria-expanded="false" aria-label="${esc(t('ajudaSobre', { nome: rotulo }))}" data-ajuda="${esc(texto)}"><span aria-hidden="true">?</span></button>`
 }
+// O título (de tela, janela ou campo) com o "?" ao lado, numa linha.
+//   comAjuda(html, texto, rotulo): html é o título já montado (h1, h2, label…)
+export function comAjuda(html, texto, rotulo = '') {
+  return `<div class="com-ajuda">${html}${ajuda(texto, rotulo)}</div>`
+}
 let _ajudaAberta = null
 function _bolhaAjuda() {
   let b = document.getElementById('ajuda-bolha')

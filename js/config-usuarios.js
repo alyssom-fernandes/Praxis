@@ -9,6 +9,7 @@ import { normalizarLogin, loginValido, emailDoLogin, senhaInicial, eAcessoSemEma
 import { renderNotificacoes } from './notificacoes.js'
 import { PERFIS, PERFIS_LABEL, t } from './constants.js'
 import { debounce, validarEmail, normalizarTexto, formatCNPJ, empresasDoUsuario, dataAbsoluta } from './utils.js'
+import { ajuda, comAjuda } from './ajuda.js'
 import { gravarAuditado } from './auditoria.js'
 import { PERFIL_NENHUM, PERFIL_PRESTADOR, PAPEIS_SERVICOS, PAPEIS_EQUIP, PAPEIS_ALMOX, papelServicos, papelEquip, papelAlmox } from './modulos.js'
 import {
@@ -52,7 +53,7 @@ export async function renderConfigUsuarios() {
       ${renderTopbar('config-usuarios', true)}
       <main class="main-content cfg-pagina">
         ${cabecalho(t('configUsuarios'), {
-          resumoId: 'usr-resumo', resumo: resumoCarregando('cfgUsuariosDesc'),
+          resumoId: 'usr-resumo', resumo: resumoCarregando(),
           acao: botaoNovo('btn-novo-usuario', t('btnNovoUsuario'), t('cfgNovoCurto')),
         })}
 
@@ -126,14 +127,14 @@ export async function renderConfigUsuarios() {
             </div>
             <p class="cfg-perfil-desc col-span-2" id="usr-perfil-desc" hidden></p>
             <div class="form-group" data-campo="usr-servicos" id="usr-servicos-grupo">
-              <label for="usr-servicos">${t('modServicos')}</label>
+              ${comAjuda(`<label for="usr-servicos">${t('modServicos')}</label>`, t('cfgModServicosDica'), t('modServicos'))}
               <select id="usr-servicos">
                 <option value="">${t('papelNenhum')}</option>
                 ${PAPEIS_SERVICOS.map(p => `<option value="${p}">${t(`papel_servicos_${p}`)}</option>`).join('')}
               </select>
             </div>
             <div class="form-group" data-campo="usr-equip" id="usr-equip-grupo">
-              <label for="usr-equip">${t('modEquipamentos')}</label>
+              ${comAjuda(`<label for="usr-equip">${t('modEquipamentos')}</label>`, t('cfgModEquipDica'), t('modEquipamentos'))}
               <select id="usr-equip">
                 <option value="">${t('papelNenhum')}</option>
                 ${PAPEIS_EQUIP.map(p => `<option value="${p}">${t(`papel_equipamentos_${p}`)}</option>`).join('')}
@@ -146,14 +147,14 @@ export async function renderConfigUsuarios() {
                 ${PAPEIS_ALMOX.map(p => `<option value="${p}">${t(`papel_almoxarifado_${p}`)}</option>`).join('')}
               </select>
             </div>
-            <p class="cfg-perfil-desc col-span-2" id="usr-modulos-desc">${t('cfgModulosDica')}</p>
             <div class="form-group col-span-2" data-campo="usr-prestadora" id="usr-prestadora-grupo" hidden>
               <label for="usr-prestadora">${t('svPrestadora')}</label>
               <select id="usr-prestadora"></select>
-              <label class="emp-opcao-check usr-prestador-admin">
-                <input type="checkbox" id="usr-prestador-admin"> <span>${t('cfgContaDaPrestadora')}</span>
-              </label>
-              <span class="form-hint">${t('cfgContaDaPrestadoraDica')}</span>
+              <div class="emp-opcao-cab">
+                <label class="emp-opcao-check usr-prestador-admin">
+                  <input type="checkbox" id="usr-prestador-admin"> <span>${t('cfgContaDaPrestadora')}</span>
+                </label>${ajuda(t('cfgContaDaPrestadoraDica'), t('cfgContaDaPrestadora'))}
+              </div>
             </div>
             <div class="form-group col-span-2" data-campo="usr-empresas">
               <div class="cfg-rotulo-linha">
@@ -268,7 +269,7 @@ function _atualizarContagens() {
     if (inativos) numeros += `, ${plural(inativos, 'cfgInativoSing', 'cfgInativoPlur')}`
     else if (_usuarios.length > 1) numeros += `, ${t('cfgTodosAtivos')}`
     if (_convites.length) numeros += `, ${plural(_convites.length, 'cfgConviteSing', 'cfgConvitePlur')}`
-    resumo.innerHTML = `<span class="cfg-resumo-num">${numeros}.</span> <span class="cfg-resumo-desc">${t('cfgUsuariosDesc')}</span>`
+    resumo.innerHTML = `<span class="cfg-resumo-num">${numeros}.</span>`
   }
 }
 
@@ -426,7 +427,7 @@ function _descreverPerfil() {
   el.textContent = p ? t(`perfilDesc_${p}`) : ''
   // O prestador (de fora) só tem Serviços, na prestadora dele
   const prest = p === PERFIL_PRESTADOR
-  for (const id of ['usr-servicos-grupo', 'usr-equip-grupo', 'usr-almox-grupo', 'usr-modulos-desc']) document.getElementById(id).hidden = prest
+  for (const id of ['usr-servicos-grupo', 'usr-equip-grupo', 'usr-almox-grupo']) document.getElementById(id).hidden = prest
   document.getElementById('usr-prestadora-grupo').hidden = !prest
 }
 function _preencherModulos(u = {}) {

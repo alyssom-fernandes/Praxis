@@ -12,6 +12,7 @@ import { prxToast, prxAlert, mostrarSpinner, esconderSpinner, abrirModal, fechar
 import { renderNotificacoes } from './notificacoes.js'
 import { t } from './constants.js'
 import { esc, formatCurrency, empresasDoUsuario } from './utils.js'
+import { ajuda } from './ajuda.js'
 import { tf, cabecalho, resumoCarregando, revelarItemLateral } from './config-comum.js'
 import { icone } from './icones.js'
 import { papelServicos, adminDaPrestadora, administra, PERFIL_PRESTADOR } from './modulos.js'
@@ -30,7 +31,8 @@ export async function renderPrestadoras() {
     <div class="main-layout">
       ${renderTopbar('prestadora')}
       <main class="main-content cfg-pagina pr-pagina">
-        ${cabecalho(souPrestadora ? t('svTecnicos') : t('svPrestadoras'), { resumoId: 'pr-resumo', resumo: resumoCarregando(souPrestadora ? 'prTecnicosDesc' : 'prDesc'),
+        ${cabecalho(souPrestadora ? t('svTecnicos') : t('svPrestadoras'), { resumoId: 'pr-resumo', resumo: resumoCarregando(),
+          explica: souPrestadora ? `${t('prTecnicosDesc')} ${t('prDicaTecnicos')}` : t('prDesc'),
           acao: souPrestadora ? `<button class="btn-primary" id="pr-novo-tec">${t('prNovoTecnico')}</button>` : '' })}
         <div id="pr-corpo" aria-busy="true"><div class="grupo-lista">${'<div class="sv-item is-esqueleto"><span class="skeleton skeleton-text"></span></div>'.repeat(3)}</div></div>
       </main>
@@ -151,15 +153,14 @@ function _modalServico() {
             <div class="form-group" data-campo="sv-nome"><label for="sv-nome">${t('prNomeServico')}</label><input type="text" id="sv-nome" maxlength="80" placeholder="${t('prNomeExemplo')}"></div>
             <div class="form-group" data-campo="sv-tipo"><label for="sv-tipo">${t('prTipo')}</label>
               <select id="sv-tipo"><option value="periodico">${t('prTipoPeriodico')}</option><option value="chamado">${t('prTipoChamado')}</option></select></div>
-            <div class="form-group" data-campo="sv-freq" id="sv-freq-g"><label for="sv-freq">${t('prFrequencia')}</label><input type="number" id="sv-freq" min="1" max="730" inputmode="numeric" value="30"></div>
+            <div class="form-group" data-campo="sv-freq" id="sv-freq-g"><label for="sv-freq">${t('prFrequencia')}</label>${ajuda(t('prDicaPeriodico'), t('prFrequencia'))}<input type="number" id="sv-freq" min="1" max="730" inputmode="numeric" value="30"></div>
             <div class="form-group" data-campo="sv-inicio" id="sv-inicio-g"><label for="sv-inicio">${t('prPrimeiraVisita')}</label><input type="date" id="sv-inicio"></div>
-            <div class="form-group" data-campo="sv-prazo" id="sv-prazo-g" hidden><label for="sv-prazo">${t('prPrazoHoras')}</label><input type="number" id="sv-prazo" min="0" max="720" inputmode="numeric" value="24"></div>
+            <div class="form-group" data-campo="sv-prazo" id="sv-prazo-g" hidden><label for="sv-prazo">${t('prPrazoHoras')}</label>${ajuda(t('prDicaChamado'), t('prPrazoHoras'))}<input type="number" id="sv-prazo" min="0" max="720" inputmode="numeric" value="24"></div>
           </div>
           <div class="form-group" data-campo="sv-unidades">
             <span class="np-secao" id="sv-un-rot">${t('prUnidadesAtendidas')}</span>
             <div class="cfg-checklist" id="sv-unidades" role="group" aria-labelledby="sv-un-rot"></div>
           </div>
-          <p class="np-dica" id="sv-dica"></p>
         </div>
         <div class="modal-footer">
           <button class="btn-danger cfg-acao-esquerda" id="sv-remover" hidden>${t('prRemover')}</button>
@@ -175,7 +176,6 @@ function _tipoMudou() {
   document.getElementById('sv-freq-g').hidden = !per
   document.getElementById('sv-inicio-g').hidden = !per
   document.getElementById('sv-prazo-g').hidden = per
-  document.getElementById('sv-dica').textContent = per ? t('prDicaPeriodico') : t('prDicaChamado')
 }
 
 function _abrirServico(fornId, servId) {
@@ -270,8 +270,7 @@ function _desenharPrestadora() {
         <span class="sv-item-dir">${x.id !== sessao.usuario.id && !x.prestadorAdmin
           ? `<button type="button" class="btn-secondary btn-sm" data-ativo="${esc(x.id)}">${x.ativo === false ? t('prReativar') : t('prDesativar')}</button>`
           : ''}</span>
-      </div>`).join('')}</div>
-    <p class="np-dica">${t('prDicaTecnicos')}</p>`
+      </div>`).join('')}</div>`
   corpo.querySelectorAll('[data-ativo]').forEach(b => b.addEventListener('click', () => _alternarTecnico(b.dataset.ativo)))
 }
 

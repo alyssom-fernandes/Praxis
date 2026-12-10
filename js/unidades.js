@@ -54,7 +54,7 @@ export async function renderUnidades() {
       ${renderTopbar('unidades', true)}
       <main class="main-content cfg-pagina un-pagina">
         ${cabecalho(t('unUnidades'), {
-          resumoId: 'un-resumo', resumo: resumoCarregando('unDesc'),
+          resumoId: 'un-resumo', resumo: resumoCarregando(), explica: t('unDesc'),
           acao: botaoNovo('btn-nova-unidade', t('unNova'), t('cfgNovaCurto')),
         })}
         <div class="cfg-livro">

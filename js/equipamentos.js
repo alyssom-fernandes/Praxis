@@ -11,6 +11,7 @@ import { prxToast, mostrarSpinner, esconderSpinner, abrirModal, fecharModal, ini
 import { renderNotificacoes } from './notificacoes.js'
 import { t } from './constants.js'
 import { esc, formatCurrency, hojeISO } from './utils.js'
+import { ajuda, comAjuda } from './ajuda.js'
 import { tf } from './config-comum.js'
 import { icone } from './icones.js'
 import { botaoFiltrosHTML, ligarFolhaFiltros } from './folha-filtros.js'
@@ -224,7 +225,7 @@ function _resumo(lista) {
 
 // ── Cadastro e edição (também usado pela ficha) ────────────────────
 export function modalEquipamento() {
-  const campo = (id, rot, html, extra = '') => `<div class="form-group${extra}" data-campo="${id}"><label for="${id}">${rot}</label>${html}</div>`
+  const campo = (id, rot, html, extra = '', explica = '') => `<div class="form-group${extra}" data-campo="${id}"><label for="${id}">${rot}</label>${explica ? ajuda(explica, rot) : ''}${html}</div>`
   return `
     <div class="modal-overlay" id="modal-equip" role="dialog" aria-modal="true" aria-labelledby="eqf-t">
       <div class="modal np-modal sv-modal">
@@ -247,9 +248,8 @@ export function modalEquipamento() {
             ${campo('eqf-valor', t('eqValorPago'), `<input type="number" id="eqf-valor" min="0" step="0.01" inputmode="decimal" placeholder="${t('opcional')}">`)}
             ${campo('eqf-forn', t('eqFornecedor'), `<input type="text" id="eqf-forn" maxlength="80" placeholder="${t('opcional')}">`)}
             ${campo('eqf-garantia', t('eqGarantiaAte'), '<input type="date" id="eqf-garantia">')}
-            ${campo('eqf-preco', t('eqPrecoNovo'), `<input type="number" id="eqf-preco" min="0" step="0.01" inputmode="decimal" placeholder="${t('opcional')}">`)}
+            ${campo('eqf-preco', t('eqPrecoNovo'), `<input type="number" id="eqf-preco" min="0" step="0.01" inputmode="decimal" placeholder="${t('opcional')}">`, '', t('eqDicaPrecoNovo'))}
           </div>
-          <p class="np-dica">${t('eqDicaPrecoNovo')}</p>
           ${campo('eqf-notas', `${t('eqNotas')} <span class="np-opcional">${t('opcional')}</span>`, '<textarea id="eqf-notas" rows="2" maxlength="500"></textarea>')}
         </div>
         <div class="modal-footer">
@@ -404,10 +404,9 @@ function _modalLimites() {
   return `
     <div class="modal-overlay" id="modal-limites" role="dialog" aria-modal="true" aria-labelledby="lim-t">
       <div class="modal np-modal sv-modal cfg-modal-sm">
-        <div class="modal-header"><h2 id="lim-t">${t('eqLimites')}</h2>
+        <div class="modal-header">${comAjuda(`<h2 id="lim-t">${t('eqLimites')}</h2>`, t('eqLimitesDesc'), t('eqLimites'))}
           <button class="btn-icon" data-close-modal aria-label="${t('fechar')}">${icone('x', 16)}</button></div>
         <div class="modal-body">
-          <p class="np-dica">${t('eqLimitesDesc')}</p>
           <div class="form-group"><label for="lim-empresa">${t('cfgEmpresa')}</label><select id="lim-empresa"></select></div>
           <div class="np-linhas">
             <div class="form-group"><label for="lim-pct">${t('eqLimitePct')}</label><input type="number" id="lim-pct" min="10" max="200" inputmode="numeric"></div>

@@ -64,20 +64,20 @@ export async function renderConfigCadastros() {
 function _cabecalho() {
   if (_secao === 'empresas') {
     return cabecalho(t('secaoEmpresas'), {
-      resumoId: 'cad-resumo', resumo: resumoCarregando('cfgEmpresasDesc'),
+      resumoId: 'cad-resumo', resumo: resumoCarregando(),
       acao: botaoNovo('btn-nova-empresa', t('btnNovaEmpresa'), t('cfgNovaCurto')),
     })
   }
   if (_secao === 'categorias') {
     return cabecalho(t('secaoCategorias'), {
-      resumoId: 'cad-resumo', resumo: resumoCarregando('cfgCategoriasDesc'),
+      resumoId: 'cad-resumo', resumo: resumoCarregando(),
       acao: botaoNovo('btn-nova-categoria', t('btnNovaCategoria'), t('cfgNovaCurto')),
     })
   }
   // Fornecedores entram pelas cotações ou pela importação de um CSV: as ações
   // da tela são a busca e a importação
   return cabecalho(t('secaoFornecedores'), {
-    resumoId: 'cad-resumo', resumo: resumoCarregando('cfgFornecedoresDesc'),
+    resumoId: 'cad-resumo', resumo: resumoCarregando(), explica: t('cfgFornecedoresDesc'),
     acao: `
       <div class="search-input-wrap cfg-busca">
         ${ICO.busca()}
@@ -339,27 +339,24 @@ const _num      = (mapa, id) => (_contagem && mapa ? (mapa[id] || 0) : null)
 const _sufixo   = n => (n == null ? '' : ` data-sufixo=" ${n === 1 ? t('usosPedido') : t('usosPedidos')}"`)
 const _numHtml  = n => (n == null ? '<span class="cfg-mudo">—</span>' : n === 0 ? '<span class="cfg-mudo">0</span>' : String(n))
 
-// Frase do cabeçalho: os números da tela e, em seguida, para que ela serve
+// Frase do cabeçalho: os números da tela (para que ela serve fica no "?" do
+// título, quando não é óbvio)
 function _atualizarResumo() {
   const el = document.getElementById('cad-resumo')
   if (!el) return
   let numeros
-  let desc
   if (_secao === 'empresas') {
     const inativas = _empresas.filter(e => e.ativa === false).length
     numeros = plural(_empresas.length, 'cfgEmpresaSing', 'cfgEmpresaPlur') +
       (inativas ? `, ${plural(inativas, 'cfgInativaSing', 'cfgInativaPlur')}` : '')
-    desc = t('cfgEmpresasDesc')
   } else if (_secao === 'categorias') {
     const proprias = _categorias.filter(c => c.tipo !== 'padrao').length
     numeros = plural(_categorias.length, 'cfgCategoriaSing', 'cfgCategoriaPlur') +
       (proprias ? `, ${plural(proprias, 'cfgCriadaEquipeSing', 'cfgCriadaEquipePlur')}` : '')
-    desc = t('cfgCategoriasDesc')
   } else {
     numeros = plural(_fornecedores.length, 'cfgFornecedorSing', 'cfgFornecedorPlur')
-    desc = t('cfgFornecedoresDesc')
   }
-  el.innerHTML = `<span class="cfg-resumo-num">${numeros}.</span> <span class="cfg-resumo-desc">${desc}</span>`
+  el.innerHTML = `<span class="cfg-resumo-num">${numeros}.</span>`
 }
 
 // ── Empresas ──────────────────────────────────────────────────

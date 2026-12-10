@@ -9,6 +9,7 @@ import { prxToast, mostrarSpinner, esconderSpinner, abrirModal, fecharModal, ini
 import { renderNotificacoes } from './notificacoes.js'
 import { t, idioma } from './constants.js'
 import { esc, formatCurrency, formatDate, hojeISO } from './utils.js'
+import { comAjuda } from './ajuda.js'
 import { tf } from './config-comum.js'
 import { icone } from './icones.js'
 import { papelEquip, papelServicos } from './modulos.js'
@@ -313,10 +314,10 @@ function _acao(a) {
 }
 
 function _modais() {
-  const m = (id, titulo, corpo, botao, perigo = false) => `
+  const m = (id, titulo, corpo, botao, perigo = false, explica = '') => `
     <div class="modal-overlay" id="${id}" role="dialog" aria-modal="true" aria-labelledby="${id}-t">
       <div class="modal np-modal sv-modal cfg-modal-sm">
-        <div class="modal-header"><h2 id="${id}-t">${titulo}</h2><button class="btn-icon" data-close-modal aria-label="${t('fechar')}">${icone('x', 16)}</button></div>
+        <div class="modal-header">${explica ? comAjuda(`<h2 id="${id}-t">${titulo}</h2>`, explica, titulo) : `<h2 id="${id}-t">${titulo}</h2>`}<button class="btn-icon" data-close-modal aria-label="${t('fechar')}">${icone('x', 16)}</button></div>
         <div class="modal-body">${corpo}</div>
         <div class="modal-footer"><button class="btn-secondary" data-close-modal>${t('btnCancelar')}</button>
           <button class="${perigo ? 'btn-danger' : 'btn-primary'}" data-salvar="${id}">${botao}</button></div>
@@ -340,7 +341,7 @@ function _modais() {
     m('m-custo', t('eqRegistrarCusto'), L(g('ct-desc', t('eqOQueFoiFeito'), '<input type="text" id="ct-desc" maxlength="120">'),
       g('ct-oficina', t('eqQuemFez'), '<input type="text" id="ct-oficina" maxlength="80">'),
       g('ct-valor', t('eqValorConserto'), '<input type="number" id="ct-valor" min="0.01" step="0.01" inputmode="decimal">'),
-      g('ct-data', t('eqData'), '<input type="date" id="ct-data">')) + dica(t('eqCustoDica')), t('salvarLabel')),
+      g('ct-data', t('eqData'), '<input type="date" id="ct-data">')), t('salvarLabel'), false, t('eqCustoDica')),
     m('m-baixa', t('eqDarBaixa'), L(g('bx-motivo', t('eqMotivo'), `<input type="text" id="bx-motivo" maxlength="120" placeholder="${t('eqBaixaExemplo')}">`),
       g('bx-data', t('eqData'), '<input type="date" id="bx-data">')) + dica(t('eqBaixaDica')), t('eqDarBaixa'), true),
     m('m-reativar', t('eqReativar'), L(g('rt-un', t('eqUnidade'), '<select id="rt-un" class="eqm-unidade"></select>')) + dica(t('eqReativarDica')), t('eqReativar')),

@@ -2522,6 +2522,7 @@ th.sortable .sort-ico.ativo { opacity: 1; color: var(--gold); }
 .np-linhas > .form-group > select:focus-visible { outline: none; }
 .np-linhas > .form-group:has(> :is(input, select):focus-visible) { box-shadow: inset 0 -2px 0 var(--foco); }   /* traço embaixo, como no iPhone (estética 08/12); o anel em volta parecia erro. A cor é a do foco (o bronze não tem contraste de foco) */
 .np-linhas > .form-group > .form-error { flex: 1 0 100%; margin: 0 0 var(--esp-100); text-align: right; }
+.np-linhas > .form-group > .ajuda { margin-left: calc(-1 * var(--esp-100)); }   /* o "?" junto do rótulo, não no meio da linha */
 .np-linhas > .form-group.invalido > label { color: var(--red); }
 .np-linhas > .form-group[hidden] + .form-group::before { display: none; }   /* a primeira linha à vista não leva fio */
 
@@ -4235,7 +4236,6 @@ html:not(.light) .alc-empresa { background: var(--card2); }
 
 /* Editor da alçada */
 .cfg-modal.alc-modal { max-width: 760px; }
-.alc-ajuda { margin-bottom: var(--esp-250); font-size: var(--t-corpo); line-height: 1.55; color: var(--text2); }
 .alc-erros { margin-bottom: var(--esp-200); padding: var(--esp-150) var(--esp-200); border: 1px solid var(--red-border); border-radius: var(--radius-sm); background: var(--red-dim); font-size: var(--t-corpo); color: var(--text); }
 .alc-erros[hidden] { display: none; }
 .alc-erros ul { display: grid; gap: var(--esp-050); }
@@ -4386,6 +4386,9 @@ html:not(.light) .alc-empresa { background: var(--card2); }
    lista mostra quem, quando e o que mudou (js/config-auditoria.js) */
 .modal-footer .cfg-historico { margin-right: auto; }
 .modal-footer .cfg-historico + .cfg-acao-esquerda { margin-right: 0; }
+/* Com "Remover…" antes, o histórico fica ao lado dele (os dois com margem
+   automática deixavam o histórico solto no meio do rodapé) */
+.modal-footer .cfg-acao-esquerda:has(+ .cfg-historico:not([hidden])) { margin-right: 0; }
 .hist-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .hist-item { padding: var(--esp-150) 0; border-bottom: 1px solid var(--line); }
 .hist-item:last-child { border-bottom: 0; }
@@ -4524,6 +4527,7 @@ html:not(.light) .alc-empresa { background: var(--card2); }
   }
   .cfg-head-titulo { display: contents; }
   .cfg-titulo { grid-area: titulo; font-size: var(--t-titulo-tela); line-height: 1.2; }
+  .cfg-head-titulo > .com-ajuda { grid-area: titulo; }   /* o título com o "?" */
   /* Uma linha só: a reserva (contra o pulo quando os números chegam) é de 1 linha */
   .cfg-resumo { grid-area: resumo; margin-top: var(--esp-050); font-size: var(--t-legenda); min-height: 1.4em; line-height: 1.4; }
   .cfg-resumo .cfg-resumo-desc { display: none; }

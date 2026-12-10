@@ -12,6 +12,7 @@ import {
 } from './ui.js'
 import { STATUS, STATUS_LABEL, PERFIS, KANBAN_COLUNAS, t } from './constants.js'
 import { formatCurrency, hojeISO, debounce, normalizarTexto, impedimentoDeFuncao, empresasDoUsuario, esc } from './utils.js'
+import { ajuda } from './ajuda.js'
 import { podeRevisarAutorizacao } from './lancamento.js'
 import {
   _PAGE_SIZE, _fimDoArrasto, _mudouEm, _renderMostrandoMudancas, _TERMINAIS, _guardarQuadro, ICO,
@@ -605,9 +606,13 @@ export function _atualizarResumo(lista) {
   const partes = [n === 0 ? t('resumoNenhum') : `${n} ${n === 1 ? t('pedidoSing') : t('pedidosPlural')}`]
   if (urgentes) partes.push(`${urgentes} ${urgentes === 1 ? t('urgenteSing') : t('urgentesPlural')}`)
   if (valorAberto > 0) partes.push(`<span title="${formatCurrency(valorAberto)}">${_moedaCompacta.format(valorAberto)}</span> ${t('emAberto')}`)
+  // Na Minha fila, o que entra nela fica no "?" ao lado do título (só muda
+  // quando o texto muda, para não fechar a bolha aberta)
+  const vaga = document.getElementById('pedidos-ajuda')
+  const explica = Q.filtroAtivo === 'pendentes' ? _descricaoFila() : ''
+  if (vaga && vaga.dataset.texto !== explica) { vaga.dataset.texto = explica; vaga.innerHTML = explica ? ajuda(explica, _tituloTela()) : '' }
   let extra = ''
-  if (Q.filtroAtivo === 'pendentes') extra = _descricaoFila()
-  else if (Q.filtroAtivo === 'encerrados') extra = t('resumoEncerrados')
+  if (Q.filtroAtivo === 'encerrados') extra = t('resumoEncerrados')
   // Procurando um pedido antigo (encerrados, busca ou datas) com só os
   // encerrados recentes na escuta: o aviso e o botão que traz os demais
   const procurandoAntigo = Q.filtroAtivo === 'encerrados' || Q.termoBusca || Q.filtroDataIni || Q.filtroDataFim

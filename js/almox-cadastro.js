@@ -9,6 +9,7 @@ import { sessao } from './estado.js'
 import { prxToast, abrirModal, fecharModal, initModal, avisoNoFormulario, mostrarSpinner, esconderSpinner, exigirConexao, carregarBiblioteca } from './ui.js'
 import { t } from './constants.js'
 import { esc, hojeISO } from './utils.js'
+import { ajuda } from './ajuda.js'
 import { tf, botaoHistorico, prepararHistorico } from './config-comum.js'
 import { icone } from './icones.js'
 import { papelAlmox } from './modulos.js'
@@ -34,7 +35,7 @@ export function htmlDoCadastro() {
       </div>
     </div>`
   const ok = id => `<button class="btn-secondary" data-close-modal>${t('btnCancelar')}</button><button class="btn-primary" id="${id}-ok"></button>`
-  const g = (id, rot, html, dica = '') => `<div class="form-group" data-campo="${id}"><label for="${id}">${rot}</label>${html}${dica ? `<span class="form-hint">${dica}</span>` : ''}</div>`
+  const g = (id, rot, html, dica = '', explica = '') => `<div class="form-group" data-campo="${id}"><label for="${id}">${rot}</label>${explica ? ajuda(explica, rot) : ''}${html}${dica ? `<span class="form-hint">${dica}</span>` : ''}</div>`
   return [
     m('al-m-item', `
       <div class="np-linhas">
@@ -48,10 +49,9 @@ export function htmlDoCadastro() {
         ${g('al-it-unidade', t('alUnidade'), `<input type="text" id="al-it-unidade" maxlength="12" list="al-dl-unidades" autocomplete="off" autocapitalize="none">`)}
         <div class="form-group al-so-novo" data-campo="al-it-qtd"><label for="al-it-qtd">${t('alQuantidadeAgora')}</label>
           <input type="number" id="al-it-qtd" min="0" step="1" inputmode="numeric"></div>
-        ${g('al-it-minimo', t('alMinimo'), '<input type="number" id="al-it-minimo" min="0" step="1" inputmode="numeric">')}
-        ${g('al-it-prazo', t('alPrazoCompra'), '<input type="number" id="al-it-prazo" min="1" max="180" step="1" inputmode="numeric">')}
+        ${g('al-it-minimo', t('alMinimo'), '<input type="number" id="al-it-minimo" min="0" step="1" inputmode="numeric">', '', t('alMinimoDica'))}
+        ${g('al-it-prazo', t('alPrazoCompra'), '<input type="number" id="al-it-prazo" min="1" max="180" step="1" inputmode="numeric">', '', t('alPrazoCompraDica'))}
       </div>
-      <p class="np-dica">${t('alMinimoDica')} ${t('alPrazoCompraDica')}</p>
       <details class="al-mais-campos" id="al-it-mais">
         <summary>${t('alMaisDetalhes')}</summary>
         <div class="np-linhas">
@@ -69,9 +69,8 @@ export function htmlDoCadastro() {
       <div class="form-group" data-campo="al-colar-txt"><label for="al-colar-txt">${t('alColarRotulo')}</label>
         <textarea id="al-colar-txt" rows="7" spellcheck="false" placeholder="${t('alColarExemplo')}"></textarea></div>
       <div class="np-linhas">
-        ${g('al-colar-prazo', t('alPrazoCompra'), '<input type="number" id="al-colar-prazo" min="1" max="180" step="1" inputmode="numeric" value="7">')}
+        ${g('al-colar-prazo', t('alPrazoCompra'), '<input type="number" id="al-colar-prazo" min="1" max="180" step="1" inputmode="numeric" value="7">', '', t('alPrazoPadraoDica'))}
       </div>
-      <p class="np-dica">${t('alPrazoPadraoDica')}</p>
       <div class="al-previa" id="al-colar-previa" aria-live="polite"></div>`, ok('al-m-colar')),
     m('al-m-contagem', `
       <div class="search-input-wrap al-busca-folha">
