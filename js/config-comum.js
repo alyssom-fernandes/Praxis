@@ -81,7 +81,7 @@ export function perfilHtml(perfil) {
 // dos números. Antes a linha vazia virava duas quando os dados chegavam, e a
 // tela pulava 25 px (medido: deslocamento de layout de até 0,67 em Fornecedores)
 export function resumoCarregando(chaveDesc) {
-  return `<span class="cfg-resumo-num">…</span> ${t(chaveDesc)}`
+  return `<span class="cfg-resumo-num">…</span> <span class="cfg-resumo-desc">${t(chaveDesc)}</span>`
 }
 
 // Cabeçalho de tela: título da inscrição e uma frase curta à esquerda, ações à direita

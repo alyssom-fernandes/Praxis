@@ -73,6 +73,9 @@ export function _renderKanban(lista) {
     const soma = cards.reduce((s, p) => s + (Number(_valorPedido(p)) || 0), 0)
     const label = STATUS_LABEL[status]
     const ehFila = status === statusFila
+    // Sistema 2.0 (3.2): o responsável não aparece quando é o mesmo em todos os
+    // cartões da coluna (não diferencia nada)
+    const respIgual = new Set(cards.map(p => p.compradorId || '')).size === 1
 
     let rodape = ''
     if (restantes > 0) {
@@ -94,7 +97,7 @@ export function _renderKanban(lista) {
           <span class="etapa-soma">${soma > 0 ? `<span title="${formatCurrency(soma)}">${_moedaCompacta.format(soma)}</span>` : '—'}</span>
         </header>
         <div class="kanban-cards" data-status="${status}">
-          ${visiveis.length ? visiveis.map(_renderKcard).join('') : `<div class="kanban-vazio">${t('semPedidosColuna')}</div>`}
+          ${visiveis.length ? visiveis.map(p => _renderKcard(p, { semResp: respIgual })).join('') : `<div class="kanban-vazio">${t('semPedidosColuna')}</div>`}
           ${rodape}
         </div>
       </section>
@@ -103,7 +106,7 @@ export function _renderKanban(lista) {
 
   // No computador, a etapa sem pedidos vira uma faixa estreita (o numeral e o
   // nome na vertical) e a largura que sobra vai para as colunas com cartões
-  const modelo = colunas.map(st => (porEtapa[st].length || encerrados ? 'minmax(128px, 1fr)' : 'var(--col-recolhida)')).join(' ')
+  const modelo = colunas.map(st => (porEtapa[st].length || encerrados ? 'minmax(200px, 1fr)' : 'var(--col-recolhida)')).join(' ')
   return `
     <div class="kanban-wrap${encerrados ? ' kanban-poucas' : ''}">
       ${regua}
@@ -240,12 +243,15 @@ function _caminhoMini(p) {
       <div class="meus-etapa"><span class="numeral">${String(i + 1).padStart(2, '0')}</span><span class="meus-etapa-nome">${esc(STATUS_LABEL[p.status])}</span>${quem ? `<span class="meus-quem">${esc(quem)}</span>` : ''}</div>`
 }
 
-export function _renderKcard(p, { caminho = false } = {}) {
+export function _renderKcard(p, { caminho = false, semResp = false } = {}) {
   const nomeEmp = _nomeEmpresa(p.empresaId)
   const valor   = _valorPedido(p)
   const naoLido = _temComentarioNaoLido(p)
   const prazo   = _prazoPedido(p)
   const resp    = _nomeComprador(p)
+  // Sistema 2.0 (3.2): as iniciais do responsável só quando é outra pessoa e
+  // a coluna não tem o mesmo em todos (o nome segue no rótulo acessível)
+  const mostraResp = !!resp && !semResp && p.compradorId !== sessao.usuario.id
   const desde   = _mudouEm.has(p.id) ? Math.round(performance.now() - _mudouEm.get(p.id)) : null
   if (desde != null && desde > 1900) _mudouEm.delete(p.id)
   const mudou   = desde != null && desde <= 1900
@@ -268,7 +274,7 @@ export function _renderKcard(p, { caminho = false } = {}) {
       <div class="kcard-pe">
         ${prazo ? `<span class="kcard-prazo${prazo.classe ? ' ' + prazo.classe : ''}"${prazo.data ? ` title="${prazo.data}"` : ''}>${ICO.relogio(12)}<span>${prazo.texto}</span></span>` : ''}
         ${valor ? `<span class="kcard-valor">${formatCurrency(valor)}</span>` : `<span class="kcard-sem-valor">${t('semValor')}</span>`}
-        ${resp ? `<span class="kcard-resp" title="${t('colComprador')}: ${esc(resp)}" aria-hidden="true">${esc(gerarIniciais(resp))}</span>` : ''}
+        ${mostraResp ? `<span class="kcard-resp" title="${t('colComprador')}: ${esc(resp)}" aria-hidden="true">${esc(gerarIniciais(resp))}</span>` : ''}
       </div>
     </article>
   `
@@ -314,7 +320,7 @@ export function _renderEmptyState(tipo) {
   return estadoVazio({ ilus: 'coluna', nivel: 'h2',
     titulo: t('nenhumPedido'),
     texto: t('semPedidosSub'),
-    acao: `<button class="btn-secondary btn-sm" data-empty-novo>${t('novoPedido')}</button>`,
+    acao: `<button class="btn-primary btn-sm" data-empty-novo>${t('novoPedido')}</button>`,
   })
 }
 
@@ -355,7 +361,7 @@ export function _renderLista(lista, totalFiltrada, totalPaginas, inicio) {
         <td class="c-pedido">
           <div class="lp-linha">
             ${p.numeroPedido ? `<span class="lp-num">${esc(p.numeroPedido)}</span>` : ''}
-            <span class="lp-titulo">${esc(p.titulo)}</span>
+            <span class="lp-titulo" title="${esc(p.titulo)}">${esc(p.titulo)}</span>
             ${_temComentarioNaoLido(p) ? `<span class="kcard-unread-dot" title="${t('comentarioNaoLido')}" role="img" aria-label="${t('comentarioNaoLido')}"></span>` : ''}
             ${p.urgente ? `<span class="kcard-urg">${t('urgenteTag')}</span>` : ''}
             ${_seloLancamento(p)}
@@ -626,6 +632,7 @@ export function _aplicarView(v) {
   Q.ordemCampo      = estado.ordemCampo      ?? 'criadoEm'
   Q.ordemDesc       = estado.ordemDesc       ?? true
   Q.viewMode        = estado.viewMode === 'lista' ? 'lista' : 'kanban'
+  Q.visaoEscolhida  = true   // a visão salva traz quadro ou lista: vale a dela
   Q.paginaAtual     = 0
   Q.etapaMovel      = null
   Q.visaoAtiva      = v.id

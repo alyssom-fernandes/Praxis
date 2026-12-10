@@ -195,9 +195,16 @@ for (const largura of [390, 360]) {
     p = await contexto(largura)
     await entrar(p, 'solicitante@praxis.app')
     await conferir(p, 'quadro', problemas)
-    await p.tap('#btn-lista'); await espera(700); await conferir(p, 'lista', problemas)
-    await p.tap('#btn-kanban'); await espera(400)
-    await janela(p, 'filtros', () => p.tap('#btn-filtros'), problemas)
+    // Sem nenhum pedido (o vazio total), busca, filtros e quadro/lista saem da
+    // tela (sistema 2.0, 4.4.5); a lista e os filtros são conferidos na compradora
+    if (await p.$('#pedidos-view [data-empty-novo]')) {
+      const controles = await p.$eval('#pedidos-controles', el => getComputedStyle(el).display)
+      if (controles !== 'none') problemas.push(`vazio total (${largura} px): a busca e os filtros continuam na tela`)
+    } else {
+      await p.tap('#btn-lista'); await espera(700); await conferir(p, 'lista', problemas)
+      await p.tap('#btn-kanban'); await espera(400)
+      await janela(p, 'filtros', () => p.tap('#btn-filtros'), problemas)
+    }
     await p.tap('#bottom-nav [data-bnav="fila"]'); await espera(900); await conferir(p, 'minha fila', problemas)
     await p.tap('#bottom-nav [data-bnav="pedidos"]'); await espera(600)
     await janela(p, 'novo pedido', async () => {
@@ -213,9 +220,13 @@ for (const largura of [390, 360]) {
     await janela(p, 'busca', () => p.tap('#bnav-buscar'), problemas)
     erros.push(...p.erros); await p.context().close()
 
-    // Compradora: detalhe em cotação e a janela da cotação
+    // Compradora: a lista e os filtros (ela tem pedidos), o detalhe em cotação
+    // e a janela da cotação
     p = await contexto(largura)
     await entrar(p, 'comprador@praxis.app')
+    await p.tap('#btn-lista'); await espera(700); await conferir(p, 'lista', problemas)
+    await p.tap('#btn-kanban'); await espera(400)
+    await janela(p, 'filtros', () => p.tap('#btn-filtros'), problemas)
     await p.tap('#bottom-nav [data-bnav="fila"]'); await espera(900)
     const card = await p.$('.kcard')
     if (card) {

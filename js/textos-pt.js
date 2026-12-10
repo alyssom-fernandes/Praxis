@@ -1203,6 +1203,7 @@ export default {
   dtEtapaAtual:               'etapa atual',
   dtEmData:                   'Em {d}',
   dtCaminhoAria:              'Caminho do pedido',
+  dtVerEtapas:                'Ver todas as etapas',
   dtAbertoPor:                'Aberto por {nome}',
   dtAbertoEm:                 'em {d}',
   dtAberto:                   'Aberto',

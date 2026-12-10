@@ -425,9 +425,13 @@ export function _renderCaminho() {
         <span class="regua-sub"${dica ? ` title="${dica}"` : ''}>${sub || '&nbsp;'}</span>
       </li>`
   }).join('')
+  // Celular (sistema 2.0, 4.2): a régua mostra só a etapa atual e o traço das
+  // sete; a seta abre a régua inteira, com as datas (no computador, sempre inteira)
+  const aberta = _secaoAberta('caminho', false)
   return `
-    <div class="caminho-wrap">
+    <div class="caminho-wrap${aberta ? ' aberta' : ''}">
       <ol class="regua caminho${parou ? ' interrompido' : ''}" id="caminho" aria-label="${t('dtCaminhoAria')}" tabindex="0">${etapas}</ol>
+      <button type="button" class="caminho-abrir" id="caminho-abrir" aria-controls="caminho" aria-expanded="${aberta}" aria-label="${t('dtVerEtapas')}">${ICO.abaixo}</button>
     </div>`
 }
 
@@ -701,6 +705,15 @@ export function _renderDetalhe() {
   if (rascunho) { const ta = document.getElementById('input-comentario'); if (ta) ta.value = rascunho }
   _bindDetalheEvents()
   _centralizarCaminho()
+  document.getElementById('caminho-abrir')?.addEventListener('click', e => {
+    const botao = e.currentTarget
+    const wrap = botao.closest('.caminho-wrap')
+    const abrir = !wrap.classList.contains('aberta')
+    wrap.classList.toggle('aberta', abrir)
+    botao.setAttribute('aria-expanded', String(abrir))
+    D.secoesAlternadas.caminho = abrir
+    if (abrir) _centralizarCaminho()
+  })
   if (estadoModal && document.getElementById(estadoModal.id)) {
     estadoModal.campos.forEach(([id, v]) => { const el = id && document.getElementById(id); if (el) { el.value = v; el.dispatchEvent(new Event('change')) } })
     document.getElementById(estadoModal.id).classList.add('visible')

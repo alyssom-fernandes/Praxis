@@ -107,7 +107,7 @@ function _render() {
   lista.removeAttribute('aria-busy')
   const com = _empresas.filter(e => _alcadas[e.id]).length
   const resumo = document.getElementById('alc-resumo')
-  if (resumo) resumo.innerHTML = `<span class="cfg-resumo-num">${tf('alcResumoN', { n: com, total: _empresas.length })}</span> ${t('alcDesc')}`
+  if (resumo) resumo.innerHTML = `<span class="cfg-resumo-num">${tf('alcResumoN', { n: com, total: _empresas.length })}</span> <span class="cfg-resumo-desc">${t('alcDesc')}</span>`
 
   if (!_empresas.length) {
     lista.innerHTML = vazio({ titulo: t('alcSemEmpresasTitulo'), texto: t('alcSemEmpresasTexto') })

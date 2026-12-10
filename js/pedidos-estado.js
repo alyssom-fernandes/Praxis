@@ -15,6 +15,9 @@ export const Q = {
   empresasTodas: [], // todas — usadas para exibir o nome (pedidos antigos de empresa inativa)
   usuarios: [],
   viewMode: 'kanban', // 'kanban' | 'lista'
+  // A pessoa escolheu quadro ou lista nesta sessão (no botão ou numa visão
+  // salva): a partir daí a escolha dela vale, e não a visão padrão do filtro
+  visaoEscolhida: false,
   colunasExpandidas: new Set(),
   filtroAtivo: 'todos',
   termoBusca: '',

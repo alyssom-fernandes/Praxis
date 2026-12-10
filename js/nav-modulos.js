@@ -50,7 +50,11 @@ export function gruposDaLateral(usuario, pode, item) {
       ${item('alcadas', 'config-alcadas', t('alcTitulo'))}
       ${item('auditoria', 'config-auditoria', t('audTitulo'))}` : ''}`])
   }
-  return partes.map(([id, rotulo, html], i) => grupo(id, rotulo, html, i === 0)).join('')
+  // Sistema 2.0 (3.12): com mais de um grupo, cada um tem o rótulo do módulo; o
+  // primeiro não tem caixa (quem só tem Compras vê a lateral de sempre) e leva
+  // o rótulo num elemento próprio
+  const rotuloPrimeiro = partes.length > 1 ? `<span class="lateral-rotulo" aria-hidden="true">${esc(partes[0][1])}</span>` : ''
+  return rotuloPrimeiro + partes.map(([id, rotulo, html], i) => grupo(id, rotulo, html, i === 0)).join('')
 }
 
 // ── Voltar pela borda (app instalado no iPhone) ───────────────

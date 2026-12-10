@@ -360,7 +360,7 @@ function _atualizarResumo() {
     numeros = plural(_fornecedores.length, 'cfgFornecedorSing', 'cfgFornecedorPlur')
     desc = t('cfgFornecedoresDesc')
   }
-  el.innerHTML = `<span class="cfg-resumo-num">${numeros}.</span> ${desc}`
+  el.innerHTML = `<span class="cfg-resumo-num">${numeros}.</span> <span class="cfg-resumo-desc">${desc}</span>`
 }
 
 // ── Empresas ──────────────────────────────────────────────────

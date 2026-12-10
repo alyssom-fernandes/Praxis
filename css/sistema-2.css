@@ -1,0 +1,516 @@
+/* Sistema de design 2.0 (estudo de design de 09/12/2026, _build/estudo-design).
+   A última camada do app.min.css (scripts/gerar-css.mjs): vem depois de
+   telas.css, modulos.css e themes.css e muda altura, ordem e peso das telas
+   para o trabalho começar mais cedo, sem tirar nada da vista. É o protótipo
+   revisto em 09/12 (antes e depois medidos nas 13 telas-chave), com o que lá
+   era atalho de captura trocado pelo comportamento de verdade.
+   O prefixo "html" repete o do protótipo medido: garante que estas regras
+   vençam as de mesmo seletor nas camadas de baixo.
+   Seções: 1 cabeçalho de tela · 2 quadro e fila · 3 lista agrupada ·
+   4 tabela e abas de seção · 5 ficha · 6 janelas · 7 formulário · 8 painel ·
+   9 Almoxarifado · 10 campo · 11 avisos · 12 vazio · 13 lateral */
+
+/* ═══ 1. Cabeçalho de tela (SISTEMA 3.0) ═══════════════════════════════ */
+@media (max-width: 1023px) {
+  /* Orçamento de 216 px: topo 45 + 8 + título 41 + 4 + resumo 21 + 12 + controles 44 + 16 + grupo 22 */
+  html .main-content { padding-top: var(--esp-100); }
+  html .pedidos-head { margin-top: 0; margin-bottom: var(--esp-200); }
+  html .titulo-pagina { line-height: 1.2; }
+  html .pedidos-resumo {
+    margin-top: var(--esp-050);
+    font-size: var(--t-legenda);
+    line-height: 1.4;
+    display: block;
+    -webkit-line-clamp: unset;
+    min-height: 0;
+  }
+  /* A 2ª frase ("Entram aqui…") sai da tela com itens: o estado vazio já explica */
+  html .pedidos-resumo .resumo-extra { display: none; }
+  html .pedidos-controles { margin-top: var(--esp-150); gap: var(--esp-100); }
+
+  /* Cadastros: título e resumo de 1 linha (a frase explicativa fica no computador) */
+  html .cfg-head { margin-bottom: var(--esp-150); }
+  html .cfg-titulo { font-size: var(--t-titulo-tela); line-height: 1.2; }
+  /* Uma linha só: a reserva (contra o pulo quando os números chegam) é de 1 linha */
+  html .cfg-resumo { margin-top: var(--esp-050); min-height: 1.4em; font-size: var(--t-legenda); line-height: 1.4; }
+  html .cfg-resumo .cfg-resumo-desc { display: none; }
+}
+@media (min-width: 1024px) {
+  /* Faixa 1: título + ações; resumo de 1 linha embaixo; faixa 2 */
+  html .pedidos-head { margin-bottom: var(--esp-200); }
+  html .pedidos-resumo { margin-top: var(--esp-050); font-size: var(--t-titulo-3); line-height: 1.5; min-height: 0; max-width: none; }
+  html .pedidos-resumo .resumo-extra { display: none; }
+  html .pedidos-controles { margin-top: var(--esp-200); min-height: 44px; }
+  /* Faixa 2 numa linha só quando cabe: cápsulas à esquerda; busca compacta,
+     Filtros e quadro/lista à direita. Com 5 cápsulas ou mais numa faixa
+     estreita (tablet deitado, 1280 com a lateral), as cápsulas descem para uma
+     fileira própria, como hoje: nenhuma fica fora da vista */
+  html .pedidos-controles { container-type: inline-size; flex-wrap: wrap; gap: var(--esp-100) var(--esp-150); padding-top: 0; }
+  html .pedidos-controles > .pedidos-rapidos {
+    order: 0; flex: 1 0 auto; min-width: 0; min-height: 0;
+    flex-wrap: nowrap; overflow: visible; margin: 0; padding: 0; border: 0;
+    -webkit-mask-image: none; mask-image: none;
+  }
+  html .pedidos-controles > .pedidos-busca { order: 1; flex: 0 0 240px; min-width: 0; }
+  html .pedidos-controles > .pedidos-filtros-wrap { order: 2; margin-left: 0; }
+  html .pedidos-controles > .view-toggle { order: 3; }
+  html .sv-controles:not(.al-controles) > .pedidos-busca { flex: 0 0 240px; }
+  html .sv-controles:not(.al-controles) > .pedidos-rapidos { order: 0; }
+  @container (max-width: 1059px) {
+    html .pedidos-controles:has(> .pedidos-rapidos > .rapido:nth-child(5)) > .pedidos-rapidos { order: 4; flex: 1 1 100%; flex-wrap: wrap; }
+    html .pedidos-controles:has(> .pedidos-rapidos > .rapido:nth-child(5)) > .pedidos-busca { flex: 1 1 240px; }
+  }
+  html .cfg-head { margin-bottom: var(--esp-200); }
+  html .cfg-resumo { margin-top: var(--esp-050); }
+}
+
+/* ═══ 2. Quadro e fila (SISTEMA 3.2, 3.11, 4.1) ═══════════════════════════ */
+/* A régua das 7 etapas some quando só uma etapa tem pedidos (a Minha fila de
+   quem aprova): com duas ou mais, ela é o caminho entre as etapas no celular */
+.kanban-wrap:not(:has(.regua-item:not(.zero) ~ .regua-item:not(.zero))) > .regua { display: none; }
+
+/* Cartão na ordem de hoje (o dono reprovou o Urgente antes do título):
+   código e Urgente no alto, título, empresa, prazo e valor, com menos ar.
+   O responsável só aparece quando é outra pessoa (js/pedidos-quadro.js) */
+html .kcard-top { min-height: 0; }
+html .kcard-title { font-weight: 600; }
+html .kcard-prazo { font-weight: 400; }
+html .kcard-prazo.hoje, html .kcard-prazo.atrasado { font-weight: 700; }
+html .kcard-prazo.perto { font-weight: 400; }
+
+@media (max-width: 1023px) {
+  /* O código fica menor (é referência, não título) e as linhas, mais juntas */
+  html .kcard-num { font-size: var(--t-pequeno); line-height: 1.5; }
+  html .kcard-title { margin-top: var(--esp-050); line-height: 1.25; }
+  html .kcard-empresa { line-height: 1.35; }
+  html .kcard-pe { margin-top: var(--esp-075); }
+  /* Régua de numerais ≤ 64 px: numeral de 20, nome em até 2 linhas */
+  html .regua-item { padding: var(--esp-075) 0 var(--esp-050) var(--esp-025); gap: var(--esp-025); }
+  html .regua-item .regua-n { font-size: 1.3rem; line-height: 1; }
+  html .regua-item .regua-nome { line-height: 1.12; min-height: 0; }
+  /* Cabeçalho da coluna em 1 linha, no desenho do cabeçalho de grupo */
+  html .kanban-col-header { padding: var(--esp-050) 0 var(--esp-050); margin-bottom: var(--esp-050); border-top: 0; }
+  html .kanban-col-header .etapa-nome,
+  html .kanban-col-header .etapa-soma,
+  html .kanban-col-header .etapa-fila { font-size: var(--t-secao); line-height: 1.2; }
+  html .kanban-col-header .etapa-nome { font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text3); }
+  html .kanban-col-header .etapa-soma { color: var(--text3); }
+}
+@media (min-width: 1024px) {
+  /* As colunas têm no mínimo 200 px (--modelo, js/pedidos-quadro.js); o título
+     vai até 3 linhas */
+  html .kanban-board .kcard-title { -webkit-line-clamp: 3; }
+  /* O prazo numa linha e o valor na seguinte, como hoje (lado a lado, numa
+     coluna de 200 px, "Faltam 11 dias" quebrava); só o respiro diminui */
+  html .kcard-title { margin: var(--esp-050) 0 var(--esp-025); }
+  html .kcard-pe { margin-top: var(--esp-100); padding-top: var(--esp-075); }
+  /* Cabeçalho compacto: numeral com nome e soma ao lado */
+  html .kanban-col-header {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "n nome" "n soma";
+    align-items: center;
+    column-gap: var(--esp-150);
+    padding: var(--esp-150) 0 var(--esp-150);
+  }
+  html .kanban-col-header .etapa-topo { grid-area: n; }
+  html .kanban-col-header .etapa-nome { grid-area: nome; margin-top: 0; align-self: end; }
+  html .kanban-col-header .etapa-soma { grid-area: soma; align-self: start; }
+  html .kanban-col-header .etapa-fila { position: absolute; top: var(--esp-150); right: 0; }
+  /* Setas do quadro com 44 px */
+  html .kanban-nav { width: 44px; height: 44px; min-height: 44px; }
+}
+
+/* ═══ 3. Linha de lista agrupada (SISTEMA 3.1) ════════════════════════════ */
+/* No celular fica a linha de hoje (título na largura toda, dados em até 2
+   linhas, situação embaixo). Com largura, a situação sobe para a direita do
+   título e o prazo fica embaixo dela */
+@media (min-width: 1024px) {
+  html .sv-item,
+  html .sv-item:not(.al-item):not(:has(> .eq-etiqueta)):not(.ct-item):not(.is-esqueleto) {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "tit dir seta" "sub prazo seta";
+    row-gap: var(--esp-025);
+  }
+  html .sv-item-dir { display: contents; }
+  html .sv-item-dir > .sv-estado { grid-area: dir; justify-self: end; }
+  html .sv-item-dir > .sv-prazo { grid-area: prazo; justify-self: end; }
+  html .sv-item-dir > :only-child { grid-row: 1 / span 2; align-self: center; }
+  html .sv-item-sub { display: block; white-space: nowrap; text-overflow: ellipsis; -webkit-line-clamp: unset; }
+  /* Estoque: o item fica em até 2 linhas de texto (no celular, as 3 de hoje) */
+  html .al-item .sv-item-sub { display: -webkit-box; white-space: normal; -webkit-line-clamp: 2; }
+  /* A lista vai até 960 px (a situação perto do título); o cabeçalho acompanha */
+  html .sv-lista { max-width: 960px; }
+  html .sv-head:has(+ .sv-lista) { max-width: 960px; }
+}
+/* Título do chamado em até 2 linhas (o do Estoque fica inteiro) */
+html .sv-item:not(.al-item) .sv-item-tit {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+html .sv-prazo { font-weight: 400; }
+/* Prazo vencido na cor de texto da urgência (o --red, em 12 px sobre o cartão,
+   ficava em 4,25:1, abaixo do AA) */
+html .sv-prazo.atrasado { font-weight: 700; color: var(--urgente-texto); }
+html .kcard-prazo.atrasado { color: var(--urgente-texto); }
+@media (max-width: 1023px) {
+  html .sv-lista { margin-top: var(--esp-200); gap: var(--esp-300); }
+}
+
+/* ═══ 4. Tabela e abas de seção (SISTEMA 3.3, 3.10) ══════════════════════ */
+@media (max-width: 1023px) {
+  /* Abas de seção sublinhadas: texto 600, indicador bronze de 2 px no ativo */
+  html .lateral[data-mode="config"] .lateral-grupo { gap: 0; }
+  html .lateral[data-mode="config"] .lateral-grupo .lateral-item {
+    padding: 0 var(--esp-150);
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--text3);
+    font-weight: 600;
+  }
+  html .lateral[data-mode="config"] .lateral-grupo .lateral-item.active {
+    background: none;
+    color: var(--text);
+    box-shadow: inset 0 -2px 0 var(--gold-fill);
+  }
+  html .lateral[data-mode="config"] .lateral-nav { padding-bottom: 0; border-bottom: 1px solid var(--line); }
+  /* As abas Todos, Ativos, Inativos e Convites ficam (são o único caminho para
+     os convites e os inativos); com 16 px entre elas, cabem em 390 px */
+  html .cfg-toolbar > .cfg-filtros { column-gap: var(--esp-200); }
+  /* Usuário em 2 linhas: nome · perfil; e-mail · último acesso (≤ 72 px).
+     As empresas ficam na janela de edição */
+  html .usr-tabela tbody tr {
+    /* A coluna da direita vai até 45%: com a lista de módulos no perfil, ela
+       comia a largura do nome */
+    grid-template-columns: minmax(0, 1fr) fit-content(45%) 44px;
+    grid-template-areas: "usr perfil acoes" "usr acesso acoes";
+    align-items: center;
+    row-gap: 0;
+    column-gap: var(--esp-100);
+    padding: var(--esp-150) 0;
+  }
+  html .usr-tabela td.c-usuario { grid-area: usr; }
+  html .usr-tabela td.c-perfil { grid-area: perfil; margin-top: 0 !important; justify-self: end; font-size: var(--t-pequeno); }
+  /* O nome nunca é cortado: "Você" ou "Convite pendente" desce quando não cabe ao lado */
+  html .usr-tabela .usr-nome { flex-wrap: wrap; column-gap: var(--esp-100); }
+  html .usr-tabela .usr-nome-txt { min-width: 0; overflow-wrap: anywhere; }
+  /* Quem tem módulos: perfil e módulos numa linha própria, embaixo do nome */
+  html .usr-tabela tbody tr:has(.usr-modulos) { grid-template-columns: minmax(0, 1fr) 44px; grid-template-areas: "usr acoes" "perfil acoes" "acesso acoes"; row-gap: var(--esp-050); }
+  html .usr-tabela tbody tr:has(.usr-modulos) :is(td.c-perfil, td.c-acesso) { justify-self: start; }
+  html .usr-tabela .usr-nome .cfg-marca { flex: none; }
+  html .usr-tabela td.c-acesso * { font-weight: 400; }
+  html .usr-tabela td.c-perfil .cfg-perfil { font-weight: 400; color: var(--text2); }
+  html .usr-tabela td.c-acesso { grid-area: acesso; justify-self: end; font-size: var(--t-pequeno); color: var(--text3); }
+  html .usr-tabela td.c-acesso::before { display: none; }
+  html .usr-tabela td.c-empresas { display: none; }
+  html .usr-tabela td.c-acoes { grid-area: acoes; grid-row: 1 / span 2; align-self: center; margin: 0; }
+  html .usr-tabela .cfg-btn-editar { width: 44px; height: 44px; min-height: 44px; }
+  html .usr-tabela .usr-avatar { display: none; }
+  html .usr-tabela .usr-nome { font-size: var(--t-lista); line-height: 1.3; }
+  html .usr-tabela .usr-email { font-size: var(--t-legenda); line-height: 1.4; color: var(--text3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+@media (min-width: 1024px) {
+  /* Tabela: cabeçalho 600 --text3 sem caixa alta; linha de 1 linha com o e-mail ao lado */
+  html .cfg-tabela thead th { font-weight: 600; color: var(--text3); text-transform: none; letter-spacing: 0; }
+  /* Com 1280 px ou mais, nome e e-mail numa linha (no tablet deitado, o e-mail era cortado) */
+  @media (min-width: 1280px) {
+    html .usr-tabela .usr-id { display: flex; align-items: baseline; gap: var(--esp-100); min-width: 0; }
+    html .usr-tabela .usr-nome { flex: 0 0 auto; }
+    html .usr-tabela .usr-email { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text3); }
+  }
+  html .usr-tabela .usr-avatar { width: 28px; height: 28px; font-size: var(--t-pequeno); }
+  html .usr-tabela tbody td { padding-top: var(--esp-100); padding-bottom: var(--esp-100); }
+  html .usr-tabela .cfg-perfil { font-weight: 400; }
+  /* Ações de linha: com mouse, só ao passar o mouse ou com o foco na linha */
+  @media (hover: hover) and (pointer: fine) {
+    html .cfg-tabela tbody tr:not(:hover):not(:focus-within) .cfg-btn-editar { opacity: 0; }
+  }
+}
+
+/* ═══ 5. Ficha (SISTEMA 4.2) ═════════════════════════════════════════════ */
+/* A seta que abre a régua inteira existe só no celular */
+.caminho-abrir { display: none; }
+@media (max-width: 1023px) {
+  html .detalhe-head { gap: var(--esp-050); }
+  /* O título do pedido fica inteiro: é aqui que ele se lê */
+  html .detalhe-titulo { line-height: 1.12; }
+  /* Empresa e prazo numa linha */
+  html .detalhe-meta { font-size: var(--t-legenda); line-height: 1.4; gap: 0 var(--esp-100); }
+  /* Régua compacta: 7 traços de 2 px; embaixo, o numeral do passo, o nome e a
+     data. A seta ao lado abre a régua de hoje, com todas as datas */
+  html .caminho-wrap:has(> #caminho) { display: flex; align-items: flex-end; gap: var(--esp-050); margin-top: var(--esp-100); }
+  html .caminho-wrap:has(> #caminho) > #caminho { flex: 1 1 auto; min-width: 0; }
+  html .caminho-wrap:not(.aberta) > #caminho {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-auto-rows: auto;
+    gap: var(--esp-100) var(--esp-050);
+    align-items: baseline;
+    padding: 0 0 0 var(--esp-200);
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  html .caminho-wrap:not(.aberta) > #caminho .regua-etapa {
+    grid-row: 1;
+    min-height: 0;
+    height: 0;
+    padding: 0;
+    overflow: hidden;
+    flex: none;
+  }
+  html .caminho-wrap:not(.aberta) > #caminho .regua-etapa.atual { display: contents; }
+  html .caminho-wrap:not(.aberta) > #caminho .regua-etapa.atual::before {
+    content: '';
+    grid-row: 1;
+    border-top: 2px solid var(--gold);
+  }
+  html .caminho-wrap:not(.aberta) > #caminho .regua-etapa.atual > .regua-n { grid-row: 2; grid-column: 1; margin: 0; font-size: 1.5rem; color: var(--text); }
+  html .caminho-wrap:not(.aberta) > #caminho .regua-etapa.atual > .regua-nome { grid-row: 2; grid-column: 2 / span 4; font-size: var(--t-corpo); white-space: nowrap; overflow: visible; }
+  html .caminho-wrap:not(.aberta) > #caminho .regua-etapa.atual > .regua-sub { grid-row: 2; grid-column: 6 / span 2; justify-self: end; white-space: nowrap; overflow: visible; }
+  .caminho-abrir {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    margin-right: var(--esp-100);
+    padding: 0;
+    color: var(--text3);
+    background: none;
+    border: none;
+  }
+  .caminho-abrir svg { transition: transform var(--transition-fast); }
+  .caminho-abrir[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .caminho-abrir:focus-visible { outline: 2px solid var(--foco); outline-offset: -2px; }
+  html .detalhe-cols { margin-top: var(--esp-150); }
+}
+@media (min-width: 1024px) {
+  /* Régua com datas, mais baixa: numeral e nome na mesma linha */
+  html #caminho .regua-etapa {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "n nome" "sub sub";
+    align-items: baseline;
+    column-gap: var(--esp-075);
+    padding-top: var(--esp-100);
+  }
+  html #caminho .regua-n { grid-area: n; margin: 0; font-size: 1.3rem; }
+  /* O nome quebra linha em vez de ganhar reticências ("Em aprova…" no tablet deitado) */
+  html #caminho .regua-nome { grid-area: nome; min-width: 0; font-size: var(--t-pequeno); line-height: 1.25; }
+  html #caminho .regua-sub { grid-area: sub; }
+}
+
+/* ═══ 6. Janelas (SISTEMA 3.6, 3.7) ══════════════════════════════════════ */
+@media (min-width: 1024px) {
+  html .dialog { width: min(480px, calc(100vw - 48px)); max-width: 480px; padding: var(--esp-300); }
+  html .dialog h3 { font-size: var(--t-titulo-2); line-height: 1.2; }
+}
+
+/* ═══ 7. Formulário em linhas (SISTEMA 3.5) ══════════════════════════════ */
+/* Texto provisório com opacidade 1 e "Selecionar…" em --text3 */
+html input::placeholder, html textarea::placeholder { opacity: 1; color: var(--text3); }
+html #np-empresa:has(> option[value=""]:checked) { color: var(--text3); }
+/* Campo principal: "O que você precisa?" como pergunta, sem caixa alta */
+html #np-itens-rot { font-size: var(--t-titulo-3); font-weight: 600; line-height: 1.3; letter-spacing: 0; text-transform: none; color: var(--text); }
+/* "Para quando" e "Pedido urgente" como linhas de grupo */
+html .np-prazo, html .form-group:has(> #np-urgente-wrap) {
+  padding: var(--esp-150) var(--esp-200);
+  background: var(--card2);
+  border: 1px solid var(--borda-campo);
+  border-radius: var(--radius-card);
+}
+html .np-prazo .form-label-falso { font-size: var(--t-corpo); font-weight: 400; color: var(--text); }
+html .form-group:has(> #np-urgente-wrap) .np-urgente { padding: 0; border: 0; background: none; }
+/* "×" de remover item com 44 px */
+html .it-tirar { width: 44px; height: 44px; min-height: 44px; }
+
+/* ═══ 8. Painel de relatórios (SISTEMA 4.3.1) ════════════════════════════ */
+@media (max-width: 1023px) {
+  html .rel-barra { margin-top: var(--esp-150); margin-bottom: 0; gap: var(--esp-100); }
+  html .rel-barra-fim { display: flex; gap: var(--esp-100); width: 100%; }
+  html .rel-empresa { flex: 1 1 auto; min-height: 44px; height: 44px; }
+  html .rel-btn-exportar { flex: 0 0 44px; width: 44px; min-width: 44px; padding: 0; justify-content: center; }
+  html .rel-btn-exportar .rel-btn-rot, html .rel-btn-exportar .rel-btn-seta { display: none; }
+  html .rel-head .rel-frase { margin-top: var(--esp-050); font-size: var(--t-legenda); line-height: 1.4; }
+  html .rel-page .rel-head { margin-bottom: 0; }
+  html .rel-dash { margin-top: var(--esp-150); }
+  /* Indicadores em 2 × 2, com o Gasto na largura toda */
+  html .rel-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--esp-150) var(--esp-200); }
+  html .rel-kpis > .rel-kpi.destaque { grid-column: 1 / -1; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  /* Tablet deitado: indicadores equilibrados (3 + 2) */
+  html .rel-kpis.rel-kpis-5 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  html .rel-kpis.rel-kpis-5 > .rel-kpi { grid-column: span 2; }
+  html .rel-kpis.rel-kpis-5 > .rel-kpi:nth-child(n+4) { grid-column: span 3; }
+}
+
+/* ═══ 9. Painel do Almoxarifado (SISTEMA 4.3.2) ══════════════════════════ */
+html .al-head { display: flex; flex-direction: column; }
+html .al-head > .pedidos-head-top { order: 0; }
+html .al-head > .al-controles { order: 1; }
+html .al-head > .al-niveis { order: 2; }
+/* Os 4 números são o filtro: fio de tinta, numeral e nome */
+html .al-niveis { gap: var(--esp-150); margin: var(--esp-150) 0 0; }
+html .al-nivel { min-height: 44px; justify-content: flex-start; gap: var(--esp-025); padding: var(--esp-075) 0 var(--esp-025); }
+html .al-nivel-n { font-size: 1.3rem; }
+html .al-nivel-rot { font-size: var(--t-pequeno); }
+/* Itens / Movimentos / Para onde vai como controle segmentado, com a busca e o filtro na mesma fileira */
+html .al-controles { flex-wrap: nowrap; align-items: center; gap: var(--esp-100); margin-top: var(--esp-150); border-bottom: 0; }
+html .al-controles > .pedidos-rapidos {
+  order: 0;
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--esp-025);
+  min-height: 0;
+  margin: 0;
+  padding: var(--esp-025);
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--preenchido);
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+html .al-controles .rapido {
+  justify-content: center;
+  min-height: 40px;
+  min-width: 0;
+  padding: 0 var(--esp-050);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text2);
+  font-weight: 600;
+  white-space: nowrap;
+}
+html .al-controles .rapido::after { content: none; }
+@media (pointer: coarse) { html .al-controles .rapido { min-height: 44px; } }
+html .al-controles .rapido.active, html .al-controles .rapido[aria-pressed="true"] { background: var(--card); color: var(--text); box-shadow: var(--shadow-sm); }
+html .al-controles > .btn-filtros-folha { order: 2; flex: 0 0 auto; }
+/* O alerta de reposição como cabeçalho do grupo de atenção, com "Pedir compra" */
+html .al-lista { margin-top: var(--esp-200); }
+html .al-comprar {
+  flex-wrap: nowrap;
+  margin-bottom: calc(var(--esp-200) - var(--esp-400));
+  padding: var(--esp-100) 0 var(--esp-100) var(--esp-050);
+  background: none;
+  border-top: 2px solid var(--amber);
+  border-radius: 0;
+  box-shadow: none;
+}
+html .al-comprar-txt { font-size: var(--t-legenda); line-height: 1.35; color: var(--text); }
+html .al-comprar > .btn-secondary { flex: 0 0 auto; min-height: 44px; }
+@media (max-width: 1023px) {
+  /* Sem frase-resumo: os números são o resumo */
+  html .al-head #al-resumo { display: none; }
+  html .al-niveis { margin-top: var(--esp-100); }
+  html .al-lista { margin-top: var(--esp-100); }
+  html .al-comprar { padding-top: var(--esp-050); padding-bottom: var(--esp-050); }
+  html .al-controles .rapido { font-size: var(--t-secao); min-height: 44px; }
+  /* As 3 opções dividem o espaço pelo tamanho do texto */
+  html .al-controles > .pedidos-rapidos { grid-auto-columns: auto; }
+  /* A busca fica do tamanho de um botão (a lupa) e se abre na fileira inteira
+     ao receber o foco ou com texto; aí o segmentado sai até ela fechar */
+  html .al-controles > .pedidos-busca { order: 1; flex: 0 0 44px; width: 44px; min-width: 0; }
+  html .al-controles > .pedidos-busca input { padding-right: 0; }
+  html .al-controles > .pedidos-busca:not(:focus-within):has(input:placeholder-shown) input::placeholder { color: transparent; }
+  html .al-controles:has(> .pedidos-busca :is(input:focus, input:not(:placeholder-shown))) > .pedidos-rapidos { display: none; }
+  html .al-controles > .pedidos-busca:has(:is(input:focus, input:not(:placeholder-shown))) { flex: 1 1 auto; width: auto; }
+}
+@media (min-width: 1024px) {
+  /* Os 4 números numa faixa e, embaixo, uma fileira só: o segmentado à
+     esquerda; a busca e a empresa à direita */
+  html .al-head { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "niveis" "ctrl"; }
+  html .al-head > .pedidos-head-top { grid-area: top; }
+  html .al-head > .al-niveis { grid-area: niveis; margin-top: var(--esp-200); }
+  html .al-head > .al-controles { grid-area: ctrl; justify-content: flex-start; }
+  html .al-controles > .pedidos-rapidos { flex: 0 0 auto; overflow: visible; }
+  html .al-controles .rapido { padding: 0 var(--esp-150); }
+  html .al-controles > .pedidos-busca { order: 1; flex: 0 1 240px; width: 240px; min-width: 160px; margin-left: auto; }
+  html .al-controles > .al-empresa { order: 3; flex: 0 1 240px; min-width: 160px; margin-left: 0; }
+}
+
+/* ═══ 10. Campo: ação principal em bronze, presa embaixo (SISTEMA 4.3.4) ═══ */
+html .sv-qr-lista > li:only-child > a.btn-secondary {
+  background: var(--gold-fill);
+  color: var(--on-gold);
+  border-color: transparent;
+  font-weight: 700;
+}
+@media (max-width: 1023px) {
+  html .sv-qr-lista > li:only-child > a.btn-secondary {
+    position: fixed;
+    left: var(--esp-200);
+    right: var(--esp-200);
+    width: auto;   /* o 100% da lista passaria da borda direita com left e right */
+    bottom: calc(var(--barra-inferior-h) + env(safe-area-inset-bottom, 0px) + var(--esp-150));
+    z-index: var(--z-barra);
+    min-height: 48px;
+    justify-content: center;
+    box-shadow: var(--shadow-md);
+  }
+  html main:has(.sv-qr-lista > li:only-child > a.btn-secondary) { padding-bottom: calc(var(--acoes-fixas-h) + var(--esp-400)); }
+}
+
+/* ═══ 11. Avisos (SISTEMA 4.4.3) ═════════════════════════════════════════ */
+/* Aviso em 2 linhas: sujeito e hora na 1ª, o pedido na 2ª */
+html .notif-item { padding-top: var(--esp-150); padding-bottom: var(--esp-150); }
+html .notif-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "tit hora" "corpo corpo"; column-gap: var(--esp-100); row-gap: var(--esp-025); }
+html .notif-titulo { grid-area: tit; }
+html .notif-corpo { grid-area: corpo; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html .notif-time { grid-area: hora; margin: 0; align-self: baseline; }
+@media (max-width: 1023px) {
+  /* A folha abre grande quando há mais de 3 avisos */
+  html .notif-dropdown.open:has(.notif-list > :nth-child(4)) { top: calc(var(--barra-topo-h) + env(safe-area-inset-top, 0px) + var(--esp-100)); max-height: none; }
+  html .notif-dropdown.open:has(.notif-list > :nth-child(4)) .notif-list { max-height: none; flex: 1 1 auto; }
+}
+
+/* ═══ 12. Vazio total (SISTEMA 4.4.5) ════════════════════════════════════ */
+/* Sem nenhum pedido (o vazio com "Novo pedido"), a busca, os filtros e o
+   quadro/lista não têm o que mostrar. Com filtro ou busca, eles ficam */
+html .pedidos-tela:has(#pedidos-view [data-empty-novo]) .pedidos-controles { display: none; }
+@media (min-width: 1024px) {
+  html #pedidos-view > .vazio { max-width: 480px; margin-inline: auto; align-items: center; text-align: center; }
+  html #pedidos-view > .vazio .vazio-titulo { font-size: var(--t-titulo-2); }
+}
+
+/* ═══ 13. Lateral (SISTEMA 3.12) ═════════════════════════════════════════ */
+.lateral-rotulo { display: none; }
+@media (min-width: 1024px) {
+  html .lateral-item {
+    min-height: 44px;
+    padding: 0 var(--esp-100) 0 var(--esp-150);
+    margin-left: calc(var(--esp-150) * -1);
+    border-radius: 0;
+    font-size: var(--t-lista);
+    font-weight: 500;
+  }
+  /* Ativo: 600 e fio bronze de 2 px à esquerda */
+  html .lateral-item.active { font-weight: 600; box-shadow: inset 2px 0 0 var(--gold-fill); }
+  html .lateral-item.active .lateral-item-ico { color: var(--gold); }
+  /* Grupos rotulados por módulo: o rótulo vem do aria-label do grupo; o do
+     primeiro grupo, que não tem caixa, de .lateral-rotulo (js/nav-modulos.js) */
+  html .lateral-grupo { margin-top: var(--esp-150); padding-top: var(--esp-150); }
+  html .lateral-grupo::before { content: attr(aria-label); }
+  html .lateral-grupo::before, html .lateral-rotulo {
+    display: block;
+    padding: 0 0 var(--esp-050);
+    font-size: var(--t-secao);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text3);
+  }
+  html.lateral-recolhida .lateral-grupo::before { content: none; }
+  html.lateral-recolhida .lateral-rotulo { display: none; }
+}

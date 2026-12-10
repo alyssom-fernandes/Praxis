@@ -267,7 +267,7 @@ function _atualizarContagens() {
     if (inativos) numeros += `, ${plural(inativos, 'cfgInativoSing', 'cfgInativoPlur')}`
     else if (_usuarios.length > 1) numeros += `, ${t('cfgTodosAtivos')}`
     if (_convites.length) numeros += `, ${plural(_convites.length, 'cfgConviteSing', 'cfgConvitePlur')}`
-    resumo.innerHTML = `<span class="cfg-resumo-num">${numeros}.</span> ${t('cfgUsuariosDesc')}`
+    resumo.innerHTML = `<span class="cfg-resumo-num">${numeros}.</span> <span class="cfg-resumo-desc">${t('cfgUsuariosDesc')}</span>`
   }
 }
 

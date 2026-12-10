@@ -1203,6 +1203,7 @@ export default {
   dtEtapaAtual:               'current stage',
   dtEmData:                   'On {d}',
   dtCaminhoAria:              'Order path',
+  dtVerEtapas:                'Show all stages',
   dtAbertoPor:                'Opened by {nome}',
   dtAbertoEm:                 'on {d}',
   dtAberto:                   'Opened',

@@ -632,6 +632,20 @@ function _lembretes() {
   </section>`
 }
 
+// "Comprar de novo" (Meus pedidos) e "Pedir de novo" (lembretes): o formulário
+// já preenchido com o pedido
+function _ligarDeNovo(container) {
+  container.querySelectorAll('[data-de-novo]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = Q.pedidos.find(x => x.id === btn.dataset.deNovo)
+      if (!p) return
+      _resetarModalNovoPedido()
+      _preencherModalDuplicar(p, { deNovo: true })
+      abrirModal('modal-novo-pedido')
+    })
+  })
+}
+
 // ── Render view ───────────────────────────────────────────────
 export function _renderView() {
   const container = document.getElementById('pedidos-view')
@@ -657,16 +671,7 @@ export function _renderView() {
         else if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) { e.preventDefault(); _moverPorTeclado(card.dataset.id) }
       })
     })
-    // "Comprar de novo" (Meus pedidos): o formulário já preenchido com o pedido
-    container.querySelectorAll('[data-de-novo]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const p = Q.pedidos.find(x => x.id === btn.dataset.deNovo)
-        if (!p) return
-        _resetarModalNovoPedido()
-        _preencherModalDuplicar(p, { deNovo: true })
-        abrirModal('modal-novo-pedido')
-      })
-    })
+    _ligarDeNovo(container)
     container.querySelectorAll('[data-ver-mais]').forEach(btn => {
       btn.addEventListener('click', () => {
         const st = btn.dataset.verMais
@@ -689,7 +694,10 @@ export function _renderView() {
   const inicio = Q.paginaAtual * _PAGE_SIZE
   const listaPaginada = lista.slice(inicio, inicio + _PAGE_SIZE)
 
-  container.innerHTML = _renderLista(listaPaginada, totalFiltrada, totalPaginas, inicio)
+  // Os lembretes ("Costuma acabar") também na lista: no computador, a Minha
+  // fila abre em lista (sistema 2.0)
+  container.innerHTML = _lembretes() + _renderLista(listaPaginada, totalFiltrada, totalPaginas, inicio)
+  _ligarDeNovo(container)
   _bindEmptyActions(container)
 
   container.querySelectorAll('tbody tr[data-id]').forEach(row => {

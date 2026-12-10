@@ -152,6 +152,7 @@ export async function renderPedidos() {
   if (filtroUrl && _FILTROS_PILL.includes(filtroUrl)) {
     if (filtroUrl !== Q.filtroAtivo) { Q.filtroAtivo = filtroUrl; Q.visaoAtiva = null; Q.paginaAtual = 0; Q.etapaMovel = null }
   }
+  _aplicarVisaoPadrao()
 
   const opOrdem = [
     ['criadoEm:desc', t('ordemRecentes')], ['criadoEm:asc', t('ordemAntigos')],
@@ -659,7 +660,21 @@ export function _sincronizarLateral() {
   if (url.toString() !== window.location.href) window.history.replaceState({}, '', url)
 }
 
+// Sistema 2.0 (G03): no computador (1280 ou mais), a Minha fila abre em lista (uma linha por
+// pedido, com empresa, etapa, prazo e valor); o quadro, com uma coluna só
+// ocupada, deixava a tela vazia. O resto abre no quadro. Vale até a pessoa
+// escolher no botão quadro/lista
+export function _aplicarVisaoPadrao() {
+  if (Q.visaoEscolhida) return
+  // A partir de 1280: no tablet deitado (toque), o quadro mostra os títulos inteiros
+  const computador = window.matchMedia('(min-width: 1280px)').matches
+  Q.viewMode = computador && Q.filtroAtivo === 'pendentes' ? 'lista' : 'kanban'
+}
+
 export function _mudouFiltro() {
+  const antes = Q.viewMode
+  _aplicarVisaoPadrao()
+  if (Q.viewMode !== antes) _sincronizarControles()
   _sincronizarLateral()
   Q.paginaAtual = 0
   Q.etapaMovel = null
@@ -817,6 +832,7 @@ export function _bindEvents() {
 
   // Alternar quadro / lista
   const trocarVisualizacao = modo => {
+    Q.visaoEscolhida = true
     if (Q.viewMode === modo) return
     Q.viewMode = modo
     Q.paginaAtual = 0
