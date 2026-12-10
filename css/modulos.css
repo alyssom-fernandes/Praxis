@@ -420,8 +420,11 @@ html .btn-link { min-height: 0; }
      Filtros e quadro/lista do pedido, as cápsulas cabiam ao lado e espremiam
      a busca */
   .sv-controles .pedidos-busca { flex: 1 1 100%; }
-  /* Com o botão da folha "Filtros" à vista, a busca divide a linha com ele */
-  .sv-controles:has(> .btn-filtros-folha:not([hidden])) .pedidos-busca { flex: 1 1 0; min-width: 0; }
+  /* Com o botão da folha "Filtros" à vista, a busca divide a linha com ele.
+     No Estoque não: lá a busca é uma lupa ao lado de Itens/Movimentos/Para
+     onde vai (sistema-2.css); com esta regra, mais forte pelo :has(), ela
+     ficava larga e os três rótulos caíam um sobre o outro */
+  .sv-controles:not(.al-controles):has(> .btn-filtros-folha:not([hidden])) .pedidos-busca { flex: 1 1 0; min-width: 0; }
   .sv-controles .eq-filtros { order: 2; flex: 1 1 100%; }
   .eq-filtros select { min-height: 44px; }
   /* Lista de aparelhos: Etiquetas e Limites seguem no alto (o "+" da barra
@@ -717,7 +720,9 @@ span.al-estornar { display: block; }
 @media (hover: hover) { .al-res:hover { background: var(--card3); } }
 .al-res:focus-visible { outline: 2px solid var(--foco); outline-offset: -2px; }
 .al-res .al-ico { width: 32px; height: 32px; }
-.al-res-nome { min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+/* O nome quebra linha (a linha é um botão, e botão herda o nowrap de
+   base.css: no celular o nome longo passava por cima do saldo e do "+") */
+.al-res-nome { min-width: 0; font-weight: 600; white-space: normal; overflow-wrap: anywhere; }
 .al-res-saldo { font-size: var(--t-legenda); color: var(--text3); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .al-res > svg:last-child { color: var(--text3); }
 .al-nada-res { margin: 0; padding: var(--esp-150); font-size: var(--t-corpo); color: var(--text3); }

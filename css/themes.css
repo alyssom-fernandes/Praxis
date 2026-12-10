@@ -133,6 +133,9 @@ select option {
   .decisao-fato { display: flex; align-items: baseline; justify-content: space-between; gap: var(--esp-150); padding: var(--esp-150) var(--esp-200); }
   .decisao-fato dt { margin: 0; flex-shrink: 0; max-width: 50%; white-space: normal; line-height: 1.35; }
   .decisao-fato dd { align-items: flex-end; text-align: right; }
+  /* O nome do responsável quebra linha: numa linha só, alinhado à direita, ele
+     transbordava para a esquerda e cobria o rótulo ("Ainda sem comprador" em 360 px) */
+  .decisao-resp-nome { max-width: 100%; white-space: normal; }
   .decisao-valor .dt-numeral { font-size: var(--t-titulo-2); }
   .decisao-sub { white-space: normal; }
   .decisao-resp dd { flex-direction: row-reverse; text-align: right; }

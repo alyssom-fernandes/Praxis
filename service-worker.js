@@ -9,12 +9,12 @@
 // uma página nunca mistura módulos de duas versões.
 
 // <gerado por scripts/gerar-sw.mjs: não editar à mão>
-const VERSAO = '05d8a7bbd471'
+const VERSAO = '7d3996fecf88'
 const ARQUIVOS = [
   '/index.html',
   '/manifest.json',
-  '/css/entrada.min.css?v=59',
-  '/css/app.min.css?v=59',
+  '/css/entrada.min.css?v=60',
+  '/css/app.min.css?v=60',
   '/js/acesso.js',
   '/js/alcadas.js',
   '/js/almox-cadastro.js',
