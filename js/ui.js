@@ -1,4 +1,4 @@
-import { t, PERFIS_LABEL, STATUS_LABEL, STATUS_DOT_COLOR } from './constants.js'
+import { t, PERFIS_LABEL, STATUS_LABEL, STATUS_DOT_COLOR, idioma, trocarIdioma } from './constants.js'
 import { esc } from './utils.js'
 import { sessao, navegar, podeNavegar, pedidosCarregados, trocarPessoa } from './estado.js'
 import { abrirTour, _tourAtivo, _tourFinalizar } from './tour.js'
@@ -1019,6 +1019,7 @@ export function mostrarDemoBanner(isDemo) {
         <button type="button" role="menuitem" id="demo-faixa-tour" tabindex="-1">${t('demoFaixaTour')}</button>
         <button type="button" role="menuitem" id="demo-faixa-trocar" tabindex="-1">${t('demoFaixaTrocar')}</button>
         <button type="button" role="menuitem" id="demo-faixa-restaurar" tabindex="-1">${t('demoFaixaRestaurar')}</button>
+        <button type="button" role="menuitem" id="demo-faixa-idioma" tabindex="-1" lang="${idioma() === 'en' ? 'pt-BR' : 'en'}" aria-label="${t('idiomaTrocarRotulo')}">${t('idiomaTrocar')}</button>
         <button type="button" role="menuitem" id="demo-faixa-sair" tabindex="-1">${t('demoFaixaSair')}</button>
       </span>
     </span>
@@ -1064,6 +1065,7 @@ export function mostrarDemoBanner(isDemo) {
   }))
   faixa.querySelector('#demo-faixa-tour').addEventListener('click', acao(() => abrirTour()))
   faixa.querySelector('#demo-faixa-restaurar').addEventListener('click', acao(() => _restaurarDadosDemo(gatilho)))
+  faixa.querySelector('#demo-faixa-idioma').addEventListener('click', acao(() => trocarIdioma(idioma() === 'en' ? 'pt' : 'en')))
   faixa.querySelector('#demo-faixa-sair').addEventListener('click', acao(async () => {
     const { fazerLogout } = await import('./auth.js')
     fazerLogout()

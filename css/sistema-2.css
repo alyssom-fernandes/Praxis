@@ -137,12 +137,14 @@ html .kcard-prazo.perto { font-weight: 400; }
   html .sv-item-dir > .sv-estado { grid-area: dir; justify-self: end; }
   html .sv-item-dir > .sv-prazo { grid-area: prazo; justify-self: end; }
   html .sv-item-dir > :only-child { grid-row: 1 / span 2; align-self: center; }
+  /* Com mais de um selo (Equipamentos: o aviso e a situação), eles ficam lado
+     a lado à direita do título; na mesma área da grade, um cobria o outro */
+  html .sv-item-dir:has(> .sv-estado + .sv-estado) { display: flex; grid-area: dir; grid-row: 1 / span 2; align-self: center; justify-content: flex-end; flex-wrap: wrap; gap: var(--esp-050); }
   html .sv-item-sub { display: block; white-space: nowrap; text-overflow: ellipsis; -webkit-line-clamp: unset; }
   /* Estoque: o item fica em até 2 linhas de texto (no celular, as 3 de hoje) */
   html .al-item .sv-item-sub { display: -webkit-box; white-space: normal; -webkit-line-clamp: 2; }
-  /* A lista vai até 960 px (a situação perto do título); o cabeçalho acompanha */
-  html .sv-lista { max-width: 960px; }
-  html .sv-head:has(+ .sv-lista) { max-width: 960px; }
+  /* A lista ocupa a largura da tela, como a de Pedidos (com 960 px, sobrava
+     um vão à direita no computador; o dono pediu a página toda em 10/12) */
 }
 /* Título do chamado em até 2 linhas (o do Estoque fica inteiro) */
 html .sv-item:not(.al-item) .sv-item-tit {

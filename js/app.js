@@ -604,6 +604,18 @@ function _alternarLateral() {
   btn?.setAttribute('data-tooltip', t(rec ? 'navAbrirLateral' : 'navRecolherLateral'))
 }
 document.addEventListener('click', e => { if (e.target.closest?.('#btn-recolher')) _alternarLateral() })
+// Recolhida, a lateral rola e a dica fica presa à janela (telas.css): ela sai
+// na altura do item que recebe o mouse ou o foco, e acompanha a rolagem
+function _posicionarDica(el) {
+  if (!el || !document.documentElement.classList.contains('lateral-recolhida')) return
+  const r = el.getBoundingClientRect()
+  el.style.setProperty('--dica-y', `${Math.round(r.top + r.height / 2)}px`)
+}
+document.addEventListener('pointerover', e => _posicionarDica(e.target.closest?.('.lateral [data-tooltip]')))
+document.addEventListener('focusin', e => _posicionarDica(e.target.closest?.('.lateral [data-tooltip]')))
+document.addEventListener('scroll', e => {
+  if (e.target instanceof Element && e.target.classList.contains('lateral')) _posicionarDica(e.target.querySelector('[data-tooltip]:is(:hover, :focus-visible)'))
+}, { capture: true, passive: true })
 
 // Os contadores ficam guardados na sessão do navegador: ao recarregar uma tela
 // que não os calcula (detalhe, relatórios), a barra mostra os últimos vistos

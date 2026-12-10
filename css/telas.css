@@ -179,6 +179,10 @@
   .lateral-grupo { margin-top: var(--esp-150); padding-top: var(--esp-150); }
   .lateral-grupo-rotulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .lateral-rodape { margin-inline: var(--esp-150); }
+  /* O fundo do pé vai de uma borda à outra da lateral: os itens começam na
+     borda (o fio do ativo) e, ao rolar por baixo do pé, não aparecem ao lado
+     da conta. O fio do alto continua na largura do pé */
+  .lateral-rodape::before { content: ''; position: absolute; inset: 0 calc(var(--esp-150) * -2); z-index: -1; background: var(--lateral); }
   .lateral-recolher {
     display: flex; align-items: center; gap: var(--esp-100);
     width: 100%; min-height: 36px; margin-bottom: var(--esp-100); padding: 0;
@@ -197,7 +201,9 @@
   /* Recolhida: um trilho de 68 px com os ícones da marca; o quadro ganha
      168 px. Os nomes ficam para o leitor de tela e aparecem na dica */
   html.lateral-recolhida .main-layout { --lateral-w: 68px; }
-  html.lateral-recolhida .lateral { padding: var(--esp-300) var(--esp-100) var(--esp-200); overflow: visible; }
+  /* O trilho rola como a lateral aberta (com os quatro módulos, os itens passam
+     da altura da tela e o pé os cobria) */
+  html.lateral-recolhida .lateral { padding: var(--esp-300) var(--esp-100) var(--esp-200); }
   html.lateral-recolhida .lateral-topo { flex-direction: column; gap: var(--esp-150); }
   html.lateral-recolhida .lateral-marca { margin: 0; padding: var(--esp-075); }
   html.lateral-recolhida .lateral-marca .marca { display: none; }
@@ -224,8 +230,9 @@
     display: flex; align-items: center; justify-content: center; width: 32px; height: 32px;
     border: 1px solid var(--gold-border); border-radius: 50%; color: var(--gold); font-size: var(--t-pequeno); font-weight: 700;
   }
-  /* A dica abre ao lado do trilho (a lateral recolhida não rola) */
-  html.lateral-recolhida .lateral [data-tooltip]::before { top: 50%; bottom: auto; left: calc(100% + 10px); right: auto; transform: translateY(-50%); }
+  /* A dica abre ao lado do trilho. Como o trilho rola, ela fica presa à janela,
+     na altura do item (--dica-y, js/app.js), e não é cortada pela rolagem */
+  html.lateral-recolhida .lateral [data-tooltip]::before { position: fixed; top: var(--dica-y, 50%); bottom: auto; left: calc(var(--lateral-w) + 10px); right: auto; transform: translateY(-50%); }
 }
 
 .notif-wrap { position: relative; }
@@ -4244,9 +4251,14 @@ html:not(.light) .alc-empresa { background: var(--card2); }
 .cfg-previa .cfg-cat { max-width: 70%; }
 
 /* Ajustes: seções com o rótulo da inscrição e itens em linhas, sem caixas
-   (título e descrição à esquerda, controle à direita) */
-.cfg-pagina-estreita .cfg-head,
-.cfg-pagina-estreita .cfg-secao { max-width: 760px; }
+   (título e descrição à esquerda, controle à direita), na largura da tela.
+   Com 1280 px ou mais, o rótulo da seção vai para uma coluna à esquerda e as
+   linhas ocupam o resto (com 760 px, sobrava um vão de 400 px à direita; o
+   dono pediu a página toda em 10/12) */
+@media (min-width: 1280px) {
+  .cfg-pagina-estreita .cfg-secao { display: grid; grid-template-columns: 200px minmax(0, 1fr); column-gap: var(--esp-500); align-items: start; }
+  .cfg-pagina-estreita .cfg-secao > .rotulo-secao { margin: 0; padding-top: var(--esp-250); line-height: 1.6; }
+}
 .cfg-secao + .cfg-secao { margin-top: var(--esp-500); }
 .cfg-secao .rotulo-secao { margin-bottom: var(--esp-075); }
 .cfg-lista { display: flex; flex-direction: column; }

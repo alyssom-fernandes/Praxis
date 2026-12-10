@@ -37,6 +37,10 @@
 }
 .bv-overlay.visible .bv-card { transform: none; }
 .bv-corpo { padding: var(--esp-400) var(--esp-400) var(--esp-400); }
+/* "Modo demonstração" e, do outro lado, a troca de idioma (quem lê em inglês
+   não precisa achar os Ajustes) */
+.bv-topo { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-200); }
+.bv-idioma { display: inline-flex; align-items: center; min-height: 44px; margin: calc(var(--esp-150) * -1) 0; font-size: var(--t-corpo); }
 .bv-rotulo {
   font-family: var(--font);
   font-size: var(--t-corpo);

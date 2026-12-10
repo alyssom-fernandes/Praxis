@@ -4,7 +4,7 @@
 // sempre o mesmo (a conta demo); a pessoa escolhida vale dentro do app
 // (sessao.usuario) e fica guardada na aba do navegador. Os perfis dessas
 // pessoas são recriados a cada renovação da demo (js/demo-reset.js).
-import { t, PERFIS_LABEL } from './constants.js'
+import { t, PERFIS_LABEL, idioma, trocarIdioma } from './constants.js'
 import { frisoGrego } from './ui.js'
 import { gerarIniciais, esc } from './utils.js'
 
@@ -66,7 +66,10 @@ export function abrirEscolhaPessoa({ modo = 'entrar', aoEscolher, aoFechar } = {
   overlay.innerHTML = `
     <div class="bv-card">
       <div class="bv-corpo">
-        <p class="bv-rotulo">${t('demoFaixaTitulo')}</p>
+        <div class="bv-topo">
+          <p class="bv-rotulo">${t('demoFaixaTitulo')}</p>
+          <button type="button" class="login-link bv-idioma" id="bv-idioma" lang="${idioma() === 'en' ? 'pt-BR' : 'en'}" aria-label="${t('idiomaTrocarRotulo')}">${t('idiomaTrocar')}</button>
+        </div>
         <h2 class="bv-titulo" id="bv-titulo">${t(modo === 'trocar' ? 'demoTrocarTitulo' : 'demoEscolherTitulo')}</h2>
         <p class="bv-texto" id="bv-texto">${t('demoEscolherTexto')}</p>
         <ul class="bv-pessoas">
@@ -123,4 +126,11 @@ export function abrirEscolhaPessoa({ modo = 'entrar', aoEscolher, aoFechar } = {
     fechar(() => aoEscolher?.(id))
   })
   overlay.querySelector('#bv-voltar').addEventListener('click', () => fechar(aoFechar))
+  // O idioma se troca aqui também: quem chega pela demo em inglês não precisa
+  // achar os Ajustes. A página recarrega no outro idioma; antes do login, a
+  // escolha de quem ser abre de novo sozinha (o #demo de js/auth.js)
+  overlay.querySelector('#bv-idioma').addEventListener('click', () => {
+    if (modo === 'entrar') history.replaceState(history.state, '', `${location.pathname}${location.search}#demo`)
+    trocarIdioma(idioma() === 'en' ? 'pt' : 'en')
+  })
 }

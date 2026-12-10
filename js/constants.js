@@ -234,6 +234,10 @@ export function idioma() {
   } catch { return 'pt' }
 }
 
+// A página diz em que idioma está (leitor de tela e datas de js/ui.js e
+// js/selo-presenca.js); o index.html nasce em pt-BR
+if (globalThis.document?.documentElement) globalThis.document.documentElement.lang = idioma() === 'en' ? 'en' : 'pt-BR'
+
 // Troca o idioma e recarrega: cada tela nasce no idioma novo
 export function trocarIdioma(lingua) {
   try {
