@@ -670,12 +670,20 @@ service cloud.firestore {
           request.resource.data.compradorId == null &&
           mudouSo(['status', 'compradorId', 'compradorNome', 'compradorAssumiuEm', 'atualizadoEm']);
       }
+      // O pedido guarda o valor da cotação indicada (valorIndicado): é ele que
+      // o cartão e a lista mostram em aprovação, e não o estimado. Quando muda,
+      // é o da cotação indicada (que não muda mais depois da cotação)
+      function valorIndicadoOk() {
+        let d = request.resource.data;
+        return !d.diff(resource.data).affectedKeys().hasAny(['valorIndicado']) ||
+          d.valorIndicado == getAfter(caminhoCotacao(d.cotacaoIndicadaId)).data.valor;
+      }
       function indicarCotacao() {
         return de('ag_cotacao', 'em_aprovacao') && eComprador() && oComprador() &&
-          cotacaoIndicadaValida() && motivoCotacaoUnicaOk() && (
-            (!exists(caminhoAlcada()) && mudouSo(['status', 'cotacaoIndicadaId', 'motivoCotacaoUnica', 'atualizadoEm'])) ||
+          cotacaoIndicadaValida() && motivoCotacaoUnicaOk() && valorIndicadoOk() && (
+            (!exists(caminhoAlcada()) && mudouSo(['status', 'cotacaoIndicadaId', 'valorIndicado', 'motivoCotacaoUnica', 'atualizadoEm'])) ||
             (exists(caminhoAlcada()) && retratoDaAlcada() &&
-              mudouSo(['status', 'cotacaoIndicadaId', 'motivoCotacaoUnica', 'aprovacao', 'aprovadorIds', 'atualizadoEm']))
+              mudouSo(['status', 'cotacaoIndicadaId', 'valorIndicado', 'motivoCotacaoUnica', 'aprovacao', 'aprovadorIds', 'atualizadoEm']))
           );
       }
       // Quem abriu ou cotou o pedido não decide sobre ele. Com alçada, a

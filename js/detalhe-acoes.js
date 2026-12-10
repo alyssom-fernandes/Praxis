@@ -911,6 +911,8 @@ export async function _indicarCotacao(cotacaoId) {
       lote.update(doc(db, 'pedidos', D.pedidoId), {
         status: STATUS.EM_APROVACAO,
         cotacaoIndicadaId: cotacaoId,
+        // O valor que vai ser aprovado: o cartão e a lista mostram este, não o estimado
+        ...(c ? { valorIndicado: c.valor } : {}),
         ...(motivoCotacaoUnica ? { motivoCotacaoUnica } : {}),
         ...(retrato || {}),
         atualizadoEm: serverTimestamp(),

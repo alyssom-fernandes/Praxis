@@ -477,21 +477,25 @@ test('para ir a "Em aprovação", o pedido aponta a cotação indicada; depois, 
     await setDoc(doc(f, 'pedidos/cotando/cotacoes/q2'), { valor: 12, fornecedorNome: 'Outro', indicada: false })
   })
   // Como o app grava: marca a cotação, aponta no pedido e registra no histórico
-  const indicar = ({ cotacaoId = 'q1', marcar = true, apontar = true } = {}) => {
+  const indicar = ({ cotacaoId = 'q1', marcar = true, apontar = true, valorIndicado } = {}) => {
     const f = db('comprador')
     const lote = writeBatch(f)
     if (marcar) lote.update(doc(f, 'pedidos/cotando/cotacoes/q1'), { indicada: true })
-    lote.update(doc(f, 'pedidos/cotando'), apontar ? { status: 'em_aprovacao', cotacaoIndicadaId: cotacaoId } : { status: 'em_aprovacao' })
+    const valor = valorIndicado === undefined ? {} : { valorIndicado }
+    lote.update(doc(f, 'pedidos/cotando'), apontar ? { status: 'em_aprovacao', cotacaoIndicadaId: cotacaoId, ...valor } : { status: 'em_aprovacao' })
     lote.set(doc(collection(f, 'pedidos/cotando/historico')), { status: 'em_aprovacao', autorId: 'u-com', criadoEm: new Date() })
     return lote.commit()
   }
   await assertFails(indicar({ apontar: false }))
   await assertFails(indicar({ cotacaoId: 'nao-existe' }))
   await assertFails(indicar({ marcar: false }))
+  // O valor indicado, quando vem, é o da cotação indicada (o cartão mostra este)
+  await assertFails(indicar({ valorIndicado: 12 }))
+  await assertFails(indicar({ valorIndicado: '10' }))
   // Na cotação, a indicação muda só a marca, e o gestor ainda apaga uma proposta
   await assertFails(updateDoc(doc(db('comprador'), 'pedidos/cotando/cotacoes/q1'), { valor: 1 }))
   await assertSucceeds(deleteDoc(doc(db('gestor'), 'pedidos/cotando/cotacoes/q2')))
-  await assertSucceeds(indicar())
+  await assertSucceeds(indicar({ valorIndicado: 10 }))
   // Em aprovação, nada muda nas propostas: nem a marca, nem uma nova, nem apagar
   await assertFails(updateDoc(doc(db('comprador'), 'pedidos/cotando/cotacoes/q1'), { indicada: false }))
   await assertFails(cotar('comprador', 'u-com'))
@@ -503,6 +507,7 @@ test('para ir a "Em aprovação", o pedido aponta a cotação indicada; depois, 
   await env.withSecurityRulesDisabled(async ctx => {
     const snap = await getDoc(doc(ctx.firestore(), 'pedidos/cotando'))
     if (snap.data().cotacaoIndicadaId !== 'q1') throw new Error('o pedido não guardou a cotação indicada')
+    if (snap.data().valorIndicado !== 10) throw new Error('o pedido não guardou o valor da cotação indicada')
   })
 })
 

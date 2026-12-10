@@ -293,6 +293,8 @@ button:disabled {
   width: 36px;
   height: 36px;
   min-height: 36px;
+  /* Não encolhe ao lado de um título longo (o "Fechar" do cancelar ficava com 18 px) */
+  flex-shrink: 0;
 }
 .btn-icon:hover:not(:disabled) { background: var(--preenchido); color: var(--text); }
 

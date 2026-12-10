@@ -111,6 +111,7 @@
   padding-top: var(--esp-200);
   border-top: 1px solid var(--line);
 }
+.lateral-rotulo { display: none; }
 .lateral-grupo-rotulo { font-size: var(--t-pequeno); color: var(--text3); padding-bottom: var(--esp-050); }
 
 .lateral-rodape {
@@ -163,20 +164,37 @@
   .lateral-nav, .lateral-grupo { gap: var(--esp-025); }
   .lateral-item {
     justify-content: flex-start; gap: var(--esp-150);
-    min-height: 38px; padding: 0 var(--esp-150);
-    border-radius: var(--radius-sm);
+    min-height: 44px; padding: 0 var(--esp-100) 0 var(--esp-150);
+    border-radius: 0;
     font-size: var(--t-lista);
     transition: color var(--transition-fast), background var(--transition-fast);
+    margin-left: calc(var(--esp-150) * -1);
+    font-weight: 500;
   }
   .lateral-item-ico { display: block; color: var(--text3); transition: color var(--transition-fast); }
   .lateral-item-rotulo { flex: 1; }
   .lateral-item:hover { background: var(--card); }
   .lateral-item:hover .lateral-item-ico { color: var(--text2); }
-  .lateral-item.active { background: var(--card2); font-weight: 600; }
+  /* Ativo: 600 e fio bronze de 2 px à esquerda */
+  .lateral-item.active { background: var(--card2); font-weight: 600; box-shadow: inset 2px 0 0 var(--gold-fill); }
   .lateral-item.active .lateral-item-ico { color: var(--gold); }
   .lateral-item:focus-visible { margin-inline: 0; padding-inline: var(--esp-150); outline-offset: 0; }
   .lateral-n { font-family: var(--font); font-size: var(--t-legenda); font-weight: 600; }
+  /* Grupos rotulados por módulo: o rótulo vem do aria-label do grupo; o do
+     primeiro grupo, que não tem caixa, de .lateral-rotulo (js/nav-modulos.js) */
   .lateral-grupo { margin-top: var(--esp-150); padding-top: var(--esp-150); }
+  .lateral-grupo::before { content: attr(aria-label); }
+  .lateral-grupo::before, .lateral-rotulo {
+    display: block;
+    padding: 0 0 var(--esp-050);
+    font-size: var(--t-secao);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text3);
+  }
+  html.lateral-recolhida .lateral-grupo::before { content: none; }
+  html.lateral-recolhida .lateral-rotulo { display: none; }
   .lateral-grupo-rotulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .lateral-rodape { margin-inline: var(--esp-150); }
   /* O fundo do pé vai de uma borda à outra da lateral: os itens começam na
@@ -425,6 +443,7 @@
 
 .notif-list { max-height: min(460px, calc(100vh - var(--notif-top, 64px) - 96px)); overflow-y: auto; overscroll-behavior: contain; }
 
+/* Aviso em 2 linhas: sujeito e hora na 1ª, o pedido na 2ª */
 .notif-item {
   display: flex;
   align-items: flex-start;
@@ -443,6 +462,8 @@
   position: relative;
   white-space: normal;
   min-height: 0;
+  padding-top: var(--esp-150);
+  padding-bottom: var(--esp-150);
 }
 .notif-list > .desliza:last-child > .notif-item { border-bottom: none; }
 
@@ -462,8 +483,8 @@
   margin-top: var(--esp-025);
   color: var(--text2);
 }
-.notif-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--esp-025); padding-right: var(--esp-200); }
-.notif-titulo { font-size: var(--t-corpo); font-weight: 700; line-height: 1.35; color: var(--text); }
+.notif-body { flex: 1; min-width: 0; display: grid; flex-direction: column; gap: var(--esp-025); padding-right: var(--esp-200); grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "tit hora" "corpo corpo"; column-gap: var(--esp-100); row-gap: var(--esp-025); }
+.notif-titulo { font-size: var(--t-corpo); font-weight: 700; line-height: 1.35; color: var(--text); grid-area: tit; }
 .notif-corpo {
   font-size: var(--t-pequeno);
   line-height: 1.45;
@@ -472,8 +493,11 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  grid-area: corpo;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.notif-time { margin-top: var(--esp-025); font-size: var(--t-pequeno); color: var(--text3); font-variant-numeric: tabular-nums lining-nums; }
+.notif-time { margin-top: var(--esp-025); font-size: var(--t-pequeno); color: var(--text3); font-variant-numeric: tabular-nums lining-nums; grid-area: hora; margin: 0; align-self: baseline; }
 .notif-ponto {
   position: absolute;
   right: 18px;
@@ -559,7 +583,12 @@
   .kanban-col.recolhida .kanban-col-header { align-items: center; }
   .kanban-col.recolhida .etapa-nome { margin-top: var(--esp-150); writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
   .kanban-col.recolhida :is(.etapa-fila, .etapa-soma, .kanban-vazio) { display: none; }
-  .kanban-board .kcard-title { -webkit-line-clamp: 4; }
+  /* As colunas têm no mínimo 200 px (--modelo, js/pedidos-quadro.js); o título
+     vai até 3 linhas */
+  .kanban-board .kcard-title { -webkit-line-clamp: 3; }
+  /* O prazo numa linha e o valor na seguinte, como hoje (lado a lado, numa
+     coluna de 200 px, "Faltam 11 dias" quebrava); só o respiro diminui */
+  .kcard-title { margin: var(--esp-050) 0 var(--esp-025); }
 }
 
 .kanban-wrap.tem-dir .kanban-board { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 64px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 64px), transparent); }
@@ -587,10 +616,17 @@
   transition: opacity var(--transition-fast), color var(--transition-fast), background var(--transition-fast);
 }
 .kanban-nav:hover { color: var(--text); background: var(--card3); }
+@media (min-width: 1024px) {
+  /* Setas do quadro com 44 px */
+  .kanban-nav { width: 44px; height: 44px; min-height: 44px; }
+}
 .kanban-nav-ant { left: -14px; }
 .kanban-nav-prox { right: -14px; }
 .kanban-wrap.tem-esq .kanban-nav-ant,
 .kanban-wrap.tem-dir .kanban-nav-prox { opacity: 1; pointer-events: auto; }
+/* A régua das 7 etapas some quando só uma etapa tem pedidos (a Minha fila de
+   quem aprova): com duas ou mais, ela é o caminho entre as etapas no celular */
+.kanban-wrap:not(:has(.regua-item:not(.zero) ~ .regua-item:not(.zero))) > .regua { display: none; }
 
 /* position: relative prende o texto de leitor de tela (sr-only) dentro da
    coluna; sem isso ele escapa da rolagem do quadro e alarga a página */
@@ -615,6 +651,23 @@
   padding: var(--esp-200) 0 var(--esp-150);
   margin-bottom: var(--esp-100);
   border-top: 2px solid var(--tinta);
+}
+/* Computador: cabeçalho compacto, o numeral com o nome e a soma ao lado (vem
+   depois da regra acima, que ele refaz a partir de 1024 px) */
+@media (min-width: 1024px) {
+  .kanban-col-header {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "n nome" "n soma";
+    align-items: center;
+    column-gap: var(--esp-150);
+    padding: var(--esp-150) 0 var(--esp-150);
+  }
+  .kanban-col-header .etapa-topo { grid-area: n; }
+  .kanban-col-header .etapa-nome { grid-area: nome; margin-top: 0; align-self: end; }
+  .kanban-col-header .etapa-soma { grid-area: soma; align-self: start; }
+  .kanban-col-header .etapa-fila { position: absolute; top: var(--esp-150); right: 0; }
 }
 .etapa-n {
   font-family: var(--display);
@@ -739,7 +792,10 @@ html[data-vt-aba="tras"]::view-transition-new(conteudo) { animation-name: abaEnt
 .light .kcard { background: var(--card); }
 .light .kcard:hover { background: var(--card); box-shadow: inset 0 0 0 1px var(--border-strong), 0 6px 16px rgba(80, 56, 30, 0.12); }
 
-.kcard-top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-050) var(--esp-075); min-height: 18px; }
+/* Cartão na ordem de hoje (o dono reprovou o Urgente antes do título):
+   código e Urgente no alto, título, empresa, prazo e valor, com menos ar.
+   O responsável só aparece quando é outra pessoa (js/pedidos-quadro.js) */
+.kcard-top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-050) var(--esp-075); min-height: 0; }
 .kcard-num {
   font-family: var(--display);
   font-size: var(--t-pequeno);
@@ -788,6 +844,9 @@ html[data-vt-aba="tras"]::view-transition-new(conteudo) { animation-name: abaEnt
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+/* Reprovar e Aprovar no cartão da Minha fila de quem decide (js/pedidos-quadro.js) */
+.kcard-decide { display: grid; grid-template-columns: 1fr 1fr; gap: var(--esp-100); margin-top: var(--esp-150); }
+.kcard-decide > button { min-height: 44px; justify-content: center; }
 .kcard-pe {
   display: flex;
   flex-wrap: wrap;
@@ -806,6 +865,7 @@ html[data-vt-aba="tras"]::view-transition-new(conteudo) { animation-name: abaEnt
   line-height: 1.35;
   letter-spacing: -0.01em;
   color: var(--text2);
+  font-weight: 400;
 }
 .kcard-prazo svg { flex-shrink: 0; width: 11px; height: 11px; margin-top: 0.2em; }
 /* Colunas estreitas (até 1440): um pouco menos de respiro para o prazo caber numa linha */
@@ -814,9 +874,9 @@ html[data-vt-aba="tras"]::view-transition-new(conteudo) { animation-name: abaEnt
   .kcard-top { column-gap: var(--esp-050); }
   .kcard-urg { padding: 1px var(--esp-050) 0; }
 }
-.kcard-prazo.perto { color: var(--text); font-weight: 700; }
+.kcard-prazo.perto { color: var(--text); font-weight: 400; }
 .kcard-prazo.hoje { color: var(--amber); font-weight: 700; }
-.kcard-prazo.atrasado { color: var(--red); font-weight: 700; }
+.kcard-prazo.atrasado { color: var(--urgente-texto); font-weight: 700; }
 .kcard-prazo.sem { color: var(--text3); }
 .kcard-valor {
   font-family: var(--display);
@@ -830,7 +890,11 @@ html[data-vt-aba="tras"]::view-transition-new(conteudo) { animation-name: abaEnt
 }
 .kcard-sem-valor { font-size: var(--t-pequeno); color: var(--text3); }
 .kcard-pe > .kcard-prazo { flex: 1 1 100%; }
+.kcard-prazo.hoje, .kcard-prazo.atrasado { font-weight: 700; }
 .kcard-pe > .kcard-valor, .kcard-pe > .kcard-sem-valor { flex: 1 1 auto; }
+@media (min-width: 1024px) {
+  .kcard-pe { margin-top: var(--esp-100); padding-top: var(--esp-075); }
+}
 /* Responsável: o comprador que assumiu, em iniciais (o nome vai no title) */
 .kcard-resp {
   flex: none;
@@ -1521,6 +1585,9 @@ th.sortable .sort-ico.ativo { opacity: 1; color: var(--gold); }
   /* Os avisos moram dentro da barra do alto, que tem desfoque: aberto o
      painel, a barra perde o desfoque (que prenderia a folha nela) */
   .lateral:has(.notif-dropdown.open) { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg); z-index: var(--z-folha); }
+  /* A folha abre grande quando há mais de 3 avisos */
+  .notif-dropdown.open:has(.notif-list > :nth-child(4)) { top: calc(var(--barra-topo-h) + env(safe-area-inset-top, 0px) + var(--esp-100)); max-height: none; }
+  .notif-dropdown.open:has(.notif-list > :nth-child(4)) .notif-list { max-height: none; flex: 1 1 auto; }
   .notif-header { min-height: 54px; padding: var(--esp-100) var(--esp-100) var(--esp-100) var(--esp-200); }
   .notif-marcar { min-height: 44px; }
   .notif-item { padding: var(--esp-200) var(--esp-200); }
@@ -1701,7 +1768,9 @@ th.sortable .sort-ico.ativo { opacity: 1; color: var(--gold); }
   border: none;
   background: none;
   padding: 0;
-  min-height: 0;
+  /* O "Esc" tem 22 px de altura: a área de clique vai a 28 (WCAG 2.2, mínimo de 24) */
+  min-height: 28px;
+  align-items: center;
   cursor: pointer;
   flex-shrink: 0;
   display: flex;
@@ -2050,8 +2119,19 @@ th.sortable .sort-ico.ativo { opacity: 1; color: var(--gold); }
 .pedidos-tela [hidden],
 .pf-fundo[hidden],
 .pedidos-modal [hidden] { display: none !important; }
+/* Sem nenhum pedido (o vazio com "Novo pedido"), a busca, os filtros e o
+   quadro/lista não têm o que mostrar. Com filtro ou busca, eles ficam */
+.pedidos-tela:has(#pedidos-view [data-empty-novo]) .pedidos-controles { display: none; }
+@media (min-width: 1024px) {
+  #pedidos-view > .vazio { max-width: 480px; margin-inline: auto; align-items: center; text-align: center; }
+  #pedidos-view > .vazio .vazio-titulo { font-size: var(--t-titulo-2); }
+}
 
 .pedidos-head { margin-bottom: var(--esp-300); }
+@media (min-width: 1024px) {
+  /* Faixa 1: título + ações; resumo de 1 linha embaixo; faixa 2 */
+  .pedidos-head { margin-bottom: var(--esp-200); }
+}
 .pedidos-head-top {
   display: flex;
   align-items: flex-start;
@@ -2070,6 +2150,10 @@ th.sortable .sort-ico.ativo { opacity: 1; color: var(--gold); }
   color: var(--text2);
   font-variant-numeric: tabular-nums lining-nums;
   text-wrap: pretty;
+}
+@media (min-width: 1024px) {
+  .pedidos-resumo { margin-top: var(--esp-050); font-size: var(--t-titulo-3); line-height: 1.5; min-height: 0; max-width: none; }
+  .pedidos-resumo .resumo-extra { display: none; }
 }
 .pedidos-btn-novo { flex-shrink: 0; min-height: 40px; padding: var(--esp-100) var(--esp-250) var(--esp-100) var(--esp-200); margin-top: var(--esp-025); }
 .pedidos-btn-novo-curto { display: none; }
@@ -2330,6 +2414,27 @@ th.sortable .sort-ico.ativo { opacity: 1; color: var(--gold); }
   .pedidos-filtros-wrap { margin-left: 0; }
   .pedidos-rapidos { order: 9; flex: 1 0 100%; min-height: var(--controle-h); }
 }
+@media (min-width: 1024px) {
+  /* Faixa 2 numa linha só quando cabe: cápsulas à esquerda; busca compacta,
+     Filtros e quadro/lista à direita. Com 5 cápsulas ou mais numa faixa
+     estreita (tablet deitado, 1280 com a lateral), as cápsulas descem para uma
+     fileira própria, como hoje: nenhuma fica fora da vista */
+  .pedidos-controles { margin-top: var(--esp-200); min-height: 44px; container-type: inline-size; flex-wrap: wrap; gap: var(--esp-100) var(--esp-150); padding-top: 0; }
+  .pedidos-controles > .pedidos-rapidos {
+    order: 0; flex: 1 0 auto; min-width: 0; min-height: 0;
+    flex-wrap: nowrap; overflow: visible; margin: 0; padding: 0; border: 0;
+    -webkit-mask-image: none; mask-image: none;
+  }
+  .pedidos-controles > .pedidos-busca { order: 1; flex: 0 0 240px; min-width: 0; }
+  .pedidos-controles > .pedidos-filtros-wrap { order: 2; margin-left: 0; }
+  .pedidos-controles > .view-toggle { order: 3; }
+}
+@media (min-width: 1024px) {
+  @container (max-width: 1059px) {
+    .pedidos-controles:has(> .pedidos-rapidos > .rapido:nth-child(5)) > .pedidos-rapidos { order: 4; flex: 1 1 100%; flex-wrap: wrap; }
+    .pedidos-controles:has(> .pedidos-rapidos > .rapido:nth-child(5)) > .pedidos-busca { flex: 1 1 240px; }
+  }
+}
 
 
 /* Modais da tela: fio de tinta no topo e título em Neohellenic, como as telas */
@@ -2440,6 +2545,20 @@ th.sortable .sort-ico.ativo { opacity: 1; color: var(--gold); }
 .np-modal .np-prazos .chip.selected { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
 .light .np-modal .np-prazos .chip.selected { box-shadow: 0 1px 3px rgba(80, 56, 30, 0.18); }
 .np-modal .np-urgente { min-height: 52px; border-color: var(--borda-campo); border-radius: var(--radius-card); }
+.form-group:has(> #np-urgente-wrap) .np-urgente { padding: 0; border: 0; background: none; }
+.np-prazo .form-label-falso { font-size: var(--t-corpo); font-weight: 400; color: var(--text); }
+/* "Para quando" e "Pedido urgente" como linhas de grupo */
+.np-prazo, .form-group:has(> #np-urgente-wrap) {
+  padding: var(--esp-150) var(--esp-200);
+  background: var(--card2);
+  border: 1px solid var(--borda-campo);
+  border-radius: var(--radius-card);
+}
+/* Campo principal: "O que você precisa?" como pergunta, sem caixa alta */
+#np-itens-rot { font-size: var(--t-titulo-3); font-weight: 600; line-height: 1.3; letter-spacing: 0; text-transform: none; color: var(--text); }
+#np-empresa:has(> option[value=""]:checked) { color: var(--text3); }
+/* Texto provisório com opacidade 1 e "Selecionar…" em --text3 */
+input::placeholder, textarea::placeholder { opacity: 1; color: var(--text3); }
 /* Celular estreito: os atalhos descem para baixo do rótulo, em partes iguais */
 @media (max-width: 600px) {
   .np-modal .np-prazo { grid-template-columns: minmax(0, 1fr); }
@@ -3140,6 +3259,34 @@ th.sortable .sort-ico.ativo { opacity: 1; color: var(--gold); }
   .rel-tabela thead th, .rel-tabela tbody td, .rel-tabela tfoot td { padding-left: var(--esp-075); padding-right: var(--esp-075); }
   .rel-vazio { min-height: 130px; }
 }
+@media (max-width: 1023px) {
+  .rel-btn-exportar { flex: 0 0 44px; width: 44px; min-width: 44px; padding: 0; justify-content: center; }
+  .rel-btn-exportar .rel-btn-rot, .rel-btn-exportar .rel-btn-seta { display: none; }
+}
+@media (max-width: 1023px) {
+  .rel-empresa { flex: 1 1 auto; min-height: 44px; height: 44px; }
+}
+@media (max-width: 1023px) {
+  .rel-barra-fim { display: flex; gap: var(--esp-100); width: 100%; }
+}
+/* Celular (10/12): o período e a empresa num botão só, que mostra o que está
+   escolhido e abre a folha com os dois (js/relatorios.js). A barra fica numa
+   fileira; o período por extenso continua no subtítulo. Fora do celular, a
+   barra de sempre */
+.rel-filtro-btn { display: none; }
+@media (max-width: 1023px) {
+  .rel-filtro-btn {
+    flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--esp-100);
+    min-height: 44px; padding: var(--esp-050) var(--esp-150) var(--esp-050) var(--esp-200);
+    border: 1px solid var(--borda-campo); border-radius: var(--radius-card); background: var(--card2);
+    color: var(--text); font-size: var(--t-corpo); font-weight: 600; text-align: left; white-space: normal; line-height: 1.3;
+  }
+  .rel-filtro-btn > svg { flex-shrink: 0; color: var(--text3); }
+  .rel-barra > .rel-seg, .rel-barra > .rel-datas, .rel-barra-fim > .rel-empresa { display: none; }
+  .rel-folha-corpo { display: flex; flex-direction: column; gap: var(--esp-200); }
+  .rel-folha-corpo > .rel-seg, .rel-folha-corpo > .rel-empresa { width: 100%; }
+  .rel-folha-corpo > .rel-datas[hidden] { display: none; }
+}
 
 /* Impressão dos relatórios: papel na paleta clara da Inscrição (argila,
    tinta e terracota), qualquer que seja o tema da tela */
@@ -3197,6 +3344,29 @@ th.sortable .sort-ico.ativo { opacity: 1; color: var(--gold); }
   html:has(.rel-page) .main-footer { padding: var(--esp-150) 0 0 !important; border-top: 1px solid var(--line); }
   html:has(.rel-page) :is(.pf-sys, .pf-pipe, .pf-info) { color: #505050 !important; }
   html:has(.rel-page) .pf-afn { color: #6b1f2a !important; }
+}
+@media (max-width: 1023px) {
+  /* Indicadores em 2 × 2, com o Gasto na largura toda */
+  .rel-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--esp-150) var(--esp-200); }
+  .rel-kpis > .rel-kpi.destaque { grid-column: 1 / -1; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  /* Tablet deitado: indicadores equilibrados (3 + 2) */
+  .rel-kpis.rel-kpis-5 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .rel-kpis.rel-kpis-5 > .rel-kpi { grid-column: span 2; }
+  .rel-kpis.rel-kpis-5 > .rel-kpi:nth-child(n+4) { grid-column: span 3; }
+}
+@media (max-width: 1023px) {
+  .rel-dash { margin-top: var(--esp-150); }
+}
+@media (max-width: 1023px) {
+  .rel-page .rel-head { margin-bottom: 0; }
+}
+@media (max-width: 1023px) {
+  .rel-head .rel-frase { margin-top: var(--esp-050); font-size: var(--t-legenda); line-height: 1.4; }
+}
+@media (max-width: 1023px) {
+  .rel-barra { margin-top: var(--esp-150); margin-bottom: 0; gap: var(--esp-100); }
 }
 
 /* ── Detalhe do pedido ───────────────────────────────── */
@@ -3313,6 +3483,8 @@ th.sortable .sort-ico.ativo { opacity: 1; color: var(--gold); }
 /* Régua do caminho no detalhe: o componente .regua (components.css), com a
    data da etapa; "position" prende os textos de leitor de tela na rolagem */
 .caminho-wrap { position: relative; margin-top: calc(var(--esp-050) * -1); }
+/* A seta que abre a régua inteira existe só no celular */
+.caminho-abrir { display: none; }
 .caminho { position: relative; }
 
 /* Quando o pedido avança (a pessoa aprovou, comprou… ou alguém fez isso em
@@ -4327,17 +4499,20 @@ html:not(.light) .alc-empresa { background: var(--card2); }
   body:has(#modal-usuario.visible, #modal-empresa.visible, #modal-categoria.visible, #modal-forn-edit.visible, #modal-importar.visible, #modal-alcada.visible) .bottom-nav { display: none; }
 
   /* Cabeçalho: título e ação na mesma linha; a frase embaixo, na largura toda */
+  /* Cadastros: título e resumo de 1 linha (a frase explicativa fica no computador) */
   .cfg-head {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas: "titulo acoes" "resumo resumo";
     align-items: center;
     gap: 0 var(--esp-150);
-    margin-bottom: var(--esp-300);
+    margin-bottom: var(--esp-150);
   }
   .cfg-head-titulo { display: contents; }
-  .cfg-titulo { grid-area: titulo; font-size: 2rem; line-height: 1; }
-  .cfg-resumo { grid-area: resumo; margin-top: var(--esp-100); font-size: var(--t-corpo); }
+  .cfg-titulo { grid-area: titulo; font-size: var(--t-titulo-tela); line-height: 1.2; }
+  /* Uma linha só: a reserva (contra o pulo quando os números chegam) é de 1 linha */
+  .cfg-resumo { grid-area: resumo; margin-top: var(--esp-050); font-size: var(--t-legenda); min-height: 1.4em; line-height: 1.4; }
+  .cfg-resumo .cfg-resumo-desc { display: none; }
   .cfg-head-acoes { grid-area: acoes; padding-top: 0; }
   .cfg-btn-novo { min-height: 38px; padding: 0 var(--esp-200); }
   .cfg-btn-rotulo { display: none; }
@@ -4384,6 +4559,9 @@ html:not(.light) .alc-empresa { background: var(--card2); }
   /* Uma coluna só, sem quebra: com quebra, cada linha media o item mais largo
      (as abas, 355 px em 360) e a página rolava de lado */
   .cfg-toolbar { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: var(--esp-100); }
+  /* As abas Todos, Ativos, Inativos e Convites ficam (são o único caminho para
+     os convites e os inativos); com 16 px entre elas, cabem em 390 px */
+  .cfg-toolbar > .cfg-filtros { column-gap: var(--esp-200); }
   /* As abas (Todos, Ativos, Inativos, Convites) rolam de lado em vez de
      alargar a tela, com a borda esmaecida como as da administração */
   .cfg-filtros {
@@ -4442,16 +4620,21 @@ html:not(.light) .alc-empresa { background: var(--card2); }
   .aud-tabela td.c-mudanca { grid-area: mud; margin-top: var(--esp-050); }
 
   /* Usuários: nome e e-mail; perfil e último acesso; empresas */
+  /* Usuário em 2 linhas: nome · perfil; e-mail · último acesso (≤ 72 px).
+     As empresas ficam na janela de edição */
   .usr-tabela tbody tr {
-    grid-template-columns: 32px minmax(0, 1fr) auto;
-    grid-template-areas: "usr usr acoes" ". perfil acesso" ". emp emp";
-    row-gap: var(--esp-025);
+    grid-template-columns: minmax(0, 1fr) fit-content(45%) 44px;
+    grid-template-areas: "usr perfil acoes" "usr acesso acoes";
+    row-gap: 0;
+    align-items: center;
+    column-gap: var(--esp-100);
+    padding: var(--esp-150) 0;
   }
   .usr-tabela td.c-usuario { grid-area: usr; }
-  .usr-tabela td.c-acoes { grid-area: acoes; }
-  .usr-tabela td.c-perfil { grid-area: perfil; margin-top: var(--esp-050) !important; font-size: var(--t-corpo); }
-  .usr-tabela td.c-acesso { grid-area: acesso; justify-self: end; margin-top: var(--esp-050) !important; font-size: var(--t-pequeno); }
-  .usr-tabela td.c-empresas { grid-area: emp; font-size: var(--t-corpo); color: var(--text3); }
+  .usr-tabela td.c-acoes { grid-area: acoes; grid-row: 1 / span 2; align-self: center; margin: 0; }
+  .usr-tabela td.c-perfil { grid-area: perfil; margin-top: 0 !important; font-size: var(--t-pequeno); justify-self: end; }
+  .usr-tabela td.c-acesso { grid-area: acesso; justify-self: end; margin-top: var(--esp-050) !important; font-size: var(--t-pequeno); color: var(--text3); }
+  .usr-tabela td.c-empresas { grid-area: emp; font-size: var(--t-corpo); color: var(--text3); display: none; }
   /* Celular (até 599 px): nome e e-mail vão até o lápis, e o último acesso
      desce para uma linha própria. Na coluna da direita, ele (ou o "Convite
      válido até…") tomava a largura do nome: em 360 px o e-mail quebrava no
@@ -4468,7 +4651,20 @@ html:not(.light) .alc-empresa { background: var(--card2); }
     font-weight: 600;
     letter-spacing: 0;
     color: var(--text3);
+    display: none;
   }
+  /* O nome nunca é cortado: "Você" ou "Convite pendente" desce quando não cabe ao lado */
+  .usr-tabela .usr-nome { flex-wrap: wrap; column-gap: var(--esp-100); font-size: var(--t-lista); line-height: 1.3; }
+  .usr-tabela .usr-nome-txt { min-width: 0; overflow-wrap: anywhere; }
+  /* Quem tem módulos: perfil e módulos numa linha própria, embaixo do nome */
+  .usr-tabela tbody tr:has(.usr-modulos) { grid-template-columns: minmax(0, 1fr) 44px; grid-template-areas: "usr acoes" "perfil acoes" "acesso acoes"; row-gap: var(--esp-050); }
+  .usr-tabela tbody tr:has(.usr-modulos) :is(td.c-perfil, td.c-acesso) { justify-self: start; }
+  .usr-tabela .usr-nome .cfg-marca { flex: none; }
+  .usr-tabela td.c-acesso * { font-weight: 400; }
+  .usr-tabela td.c-perfil .cfg-perfil { font-weight: 400; color: var(--text2); }
+  .usr-tabela .cfg-btn-editar { width: 44px; height: 44px; min-height: 44px; }
+  .usr-tabela .usr-avatar { display: none; }
+  .usr-tabela .usr-email { font-size: var(--t-legenda); line-height: 1.4; color: var(--text3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   /* Categorias: nome em cima; tipo e a régua de uso embaixo */
   .cat-tabela tbody tr { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) auto; grid-template-areas: "nome nome acoes" "tipo uso uso"; }
@@ -4533,11 +4729,41 @@ html:not(.light) .alc-empresa { background: var(--card2); }
   .cfg-link, .reaberto-link { position: relative; }
   .cfg-link::after, .reaberto-link::after { content: ''; position: absolute; inset: -15px -6px; }
 }
+@media (min-width: 1024px) {
+  @media (min-width: 1280px) {
+    .usr-tabela .usr-id { display: flex; align-items: baseline; gap: var(--esp-100); min-width: 0; }
+    .usr-tabela .usr-nome { flex: 0 0 auto; }
+    .usr-tabela .usr-email { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text3); }
+  }
+}
+@media (min-width: 1024px) {
+  .usr-tabela .usr-avatar { width: 28px; height: 28px; font-size: var(--t-pequeno); }
+  .usr-tabela tbody td { padding-top: var(--esp-100); padding-bottom: var(--esp-100); }
+  .usr-tabela .cfg-perfil { font-weight: 400; }
+}
+@media (min-width: 1024px) {
+  /* Tabela: cabeçalho 600 --text3 sem caixa alta; linha de 1 linha com o e-mail ao lado */
+  .cfg-tabela thead th { font-weight: 600; color: var(--text3); text-transform: none; letter-spacing: 0; }
+}
+@media (min-width: 1024px) {
+  @media (hover: hover) and (pointer: fine) {
+    .cfg-tabela tbody tr:not(:hover):not(:focus-within) .cfg-btn-editar { opacity: 0; }
+  }
+}
+@media (min-width: 1024px) {
+  .cfg-resumo { margin-top: var(--esp-050); }
+}
+@media (min-width: 1024px) {
+  .cfg-head { margin-bottom: var(--esp-200); }
+}
 
 /* ── Catálogo do sistema visual (?tela=sistema, js/sistema.js) ── */
 .sis-pagina { max-width: 1100px; }
 .sis-cabeca { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--esp-150) var(--esp-300); margin-bottom: var(--esp-400); }
 .sis-cabeca .titulo-pagina { flex: 1 1 100%; }
+@media (max-width: 1023px) {
+  .titulo-pagina { line-height: 1.2; }
+}
 .sis-resumo { flex: 1 1 320px; margin: 0; color: var(--text2); font-size: var(--t-corpo); }
 .sis-secao { margin-bottom: var(--esp-500); }
 .sis-regra { max-width: 72ch; margin: var(--esp-100) 0 var(--esp-200); color: var(--text2); font-size: var(--t-corpo); line-height: 1.5; }
@@ -4623,6 +4849,8 @@ html:not(.light) .alc-empresa { background: var(--card2); }
 .itens-ed-campos > * { min-width: 0; }
 .itens-ed .it-tirar { width: 36px; height: 36px; color: var(--text3); }
 .itens-ed .it-tirar[hidden] { visibility: hidden; display: inline-flex; }
+/* "×" de remover item com 44 px */
+.it-tirar { width: 44px; height: 44px; min-height: 44px; }
 .itens-ed .it-dica { margin: var(--esp-050) 0 0; font-size: var(--t-pequeno); color: var(--text3); }
 .itens-ed .it-dica[hidden] { display: none; }
 .itens-ed-mais { align-self: flex-start; gap: var(--esp-075); color: var(--gold); font-weight: 600; }

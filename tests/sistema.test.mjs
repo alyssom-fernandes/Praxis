@@ -111,6 +111,10 @@ test('selo Urgente: o texto do contorno com 4,5:1 nas superfícies, nos dois tem
   conferir(['--urgente-texto'], [...SUPERFICIES, '--card3'], 4.5)
 })
 
+test('selo Urgente: o contorno com 3:1 nas superfícies, nos dois temas (1.4.11)', () => {
+  conferir(['--urgente-borda'], [...SUPERFICIES, '--card3'], 3)
+})
+
 test('anel de foco: 3:1 sobre todas as superfícies, nos dois temas', () => {
   conferir(['--foco'], [...SUPERFICIES, '--card3'], 3)
 })

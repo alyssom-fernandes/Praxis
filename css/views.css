@@ -483,6 +483,14 @@
   .login-afn { margin-top: var(--esp-300); }
   .sent-icon { width: 52px; height: 52px; }
 }
+/* Com mouse, os links de texto pequenos (14 a 19 px de altura) ganham área de
+   clique de 28 px em volta, sem mudar o desenho: o mínimo da WCAG 2.2 é 24 px
+   (2.5.8), e 28 dá folga ao arredondamento da borda. No toque valem as áreas
+   de 44 a 48 px (abaixo, em modulos.css, telas.css e themes.css), que vêm depois */
+@media (pointer: fine) {
+  .login-link, .cfg-link, .btn-link, .sv-link-dado { position: relative; }
+  :is(.login-link, .cfg-link, .btn-link, .sv-link-dado)::after { content: ''; position: absolute; top: calc((28px - 100%) / -2); bottom: calc((28px - 100%) / -2); left: -4px; right: -4px; }
+}
 /* Toques de 44 px, no celular e no tablet de toque (1024 px ou mais, dedo):
    o link de texto ganha a área em volta sem mudar o desenho; o olho da senha
    cresce dentro do campo */

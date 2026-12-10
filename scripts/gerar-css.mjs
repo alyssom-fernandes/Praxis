@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url'
 const RAIZ = resolve(fileURLToPath(new URL('..', import.meta.url)))
 export const PACOTES = {
   'entrada.min.css': ['fontes.css', 'tokens.css', 'base.css', 'components.css', 'views.css'],
-  'app.min.css': ['telas.css', 'modulos.css', 'themes.css', 'sistema-2.css'],
+  'app.min.css': ['telas.css', 'modulos.css', 'themes.css'],
 }
 
 export async function gerarCss() {

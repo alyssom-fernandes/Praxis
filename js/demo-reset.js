@@ -337,6 +337,8 @@ async function _aplicarSeed(seed, usuario, antes, aoProgresso) {
       motivoReprovacaoOutros:   dados.motivoReprovacaoOutros || null,
       fornecedorId:       indicada ? (fornMap[_normalizar(indicada.fornecedorNome)] || null) : null,
       cotacaoIndicadaId:  iIndicada >= 0 ? refsCotacao[iIndicada].id : null,
+      // O valor da cotação indicada, que o cartão mostra em aprovação (js/pedidos-fluxo.js)
+      ...(indicada ? { valorIndicado: indicada.valor } : {}),
       ...(retrato || {}),
       numeroPedido,
       isDemo:             true,

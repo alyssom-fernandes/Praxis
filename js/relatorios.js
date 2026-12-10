@@ -5,7 +5,8 @@ import { db, collection, where, getDocs, getDocsFromCache, consulta, lerCadastro
 import { renderTopbar, initTopbarEvents, navegar, renderFooter, registrarLimpador } from './app.js'
 import { sessao } from './estado.js'
 import { TEXTOS_RELATORIOS } from './textos-relatorios.js'
-import { marcaPraxis, estadoVazio } from './ui.js'
+import { marcaPraxis, estadoVazio, abrirModal, initModal } from './ui.js'
+import { icone } from './icones.js'
 import { renderNotificacoes } from './notificacoes.js'
 import { STATUS, STATUS_LABEL, COR_DA_ETAPA, PERFIS, t, tomDaCor, idioma } from './constants.js'
 import { formatCurrency, formatDate, dataAbsoluta, esc, empresasDoUsuario, normalizarTexto } from './utils.js'
@@ -202,6 +203,7 @@ export async function renderRelatorios() {
             <input type="date" id="data-fim" aria-label="${tr('dataFim')}">
           </div>
           <div class="rel-barra-fim">
+            <button type="button" class="rel-filtro-btn" id="rel-filtro-btn" aria-haspopup="dialog" aria-controls="rel-folha"><span id="rel-filtro-rot">${rotPer[R.filtroPer]} · ${t('todasEmpresas')}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
             <select id="filtro-empresa" class="rel-empresa" aria-label="${tr('empresa')}">
               <option value="todas">${t('todasEmpresas')}</option>
             </select>
@@ -210,6 +212,17 @@ export async function renderRelatorios() {
         </div>
 
         <div id="dash-content" aria-live="polite">${_skeleton(fin)}</div>
+        <!-- Celular: o período e a empresa numa folha, aberta pelo botão da barra -->
+        <div class="modal-overlay" id="rel-folha" role="dialog" aria-modal="true" aria-labelledby="rel-folha-tit">
+          <div class="modal rel-folha">
+            <div class="modal-header">
+              <h2 id="rel-folha-tit">${tr('periodoEmpresa')}</h2>
+              <button class="btn-icon" data-close-modal title="${t('fechar')}" aria-label="${t('fechar')}">${icone('x', 16)}</button>
+            </div>
+            <div class="modal-body rel-folha-corpo" id="rel-folha-corpo"></div>
+            <div class="modal-footer"><button type="button" class="btn-primary" data-close-modal>${tr('pronto')}</button></div>
+          </div>
+        </div>
         <div class="rel-dica" id="rel-dica" role="tooltip" hidden></div>
       </main>
       ${renderFooter()}
@@ -289,7 +302,29 @@ export function _bindEvents() {
 
   document.getElementById('filtro-empresa')?.addEventListener('change', e => {
     R.filtroEmp = e.target.value
+    _rotuloDoFiltro()
     _renderDash()
+  })
+
+  initModal('rel-folha')
+  // Celular (decisão de 10/12): o período e a empresa num botão só, que mostra
+  // o que está escolhido e abre a folha com os dois. Os próprios controles vão
+  // para a folha e voltam para a barra ao fechar (os eventos seguem os mesmos)
+  document.getElementById('rel-filtro-btn')?.addEventListener('click', () => {
+    const corpo = document.getElementById('rel-folha-corpo')
+    const ov = document.getElementById('rel-folha')
+    const pills = document.getElementById('period-pills'), datas = document.getElementById('date-range-wrap')
+    const emp = document.getElementById('filtro-empresa'), btn = document.getElementById('rel-filtro-btn')
+    const barra = pills.parentElement
+    corpo.append(pills, datas, emp)
+    // Ao fechar (Pronto, X, fora ou voltar), os controles voltam para a barra
+    const obs = new MutationObserver(() => {
+      if (ov.classList.contains('visible')) return
+      obs.disconnect()
+      barra.prepend(pills, datas); btn.after(emp)
+    })
+    obs.observe(ov, { attributes: true, attributeFilter: ['class'] })
+    abrirModal('rel-folha')
   })
 
   document.getElementById('btn-imprimir')?.addEventListener('click', () => window.print())
@@ -359,8 +394,18 @@ export function _bindEvents() {
   })
 }
 
+// O que o botão do celular mostra: o período e a empresa escolhidos
+export function _rotuloDoFiltro() {
+  const rot = document.getElementById('rel-filtro-rot')
+  if (!rot) return
+  const per = document.querySelector(`#period-pills [data-per="${R.filtroPer}"]`)?.textContent.trim() || ''
+  const emp = document.getElementById('filtro-empresa')?.selectedOptions?.[0]?.textContent.trim() || t('todasEmpresas')
+  rot.textContent = `${per} · ${emp}`
+}
+
 export function _definirPeriodo(per) {
   R.filtroPer = per
+  _rotuloDoFiltro()
   document.querySelectorAll('#period-pills .rel-seg-btn').forEach(b => {
     const ativo = b.dataset.per === per
     b.classList.toggle('active', ativo)
@@ -471,6 +516,7 @@ export function _preencherEmpresas() {
     })
   sel.value = R.filtroEmp
   if (sel.value !== R.filtroEmp) { R.filtroEmp = 'todas'; sel.value = 'todas' }
+  _rotuloDoFiltro()
 }
 
 // ── Cálculo dos dados do painel ───────────────────────────────

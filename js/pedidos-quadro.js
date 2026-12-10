@@ -12,7 +12,7 @@ import {
 } from './constants.js'
 import {
   formatCurrency, formatDate, dataAbsoluta, gerarIniciais, hojeISO, esc, empresasDoUsuario,
-  csvNumero, baixarCSV,
+  csvNumero, baixarCSV, impedimentoDeFuncao,
 } from './utils.js'
 import {
   _LANE_LIMIT, _VIEWS_MAX, _mudouEm, _nomeTransicao, ICO, _FILTROS_PILL, _rotuloFiltro,
@@ -243,6 +243,15 @@ function _caminhoMini(p) {
       <div class="meus-etapa"><span class="numeral">${String(i + 1).padStart(2, '0')}</span><span class="meus-etapa-nome">${esc(STATUS_LABEL[p.status])}</span>${quem ? `<span class="meus-quem">${esc(quem)}</span>` : ''}</div>`
 }
 
+// Na Minha fila de quem decide (10/12/2026), o cartão em aprovação leva
+// Reprovar e Aprovar: abrem a ficha já com a confirmação dela (o valor e o
+// fornecedor da cotação indicada) ou com o motivo, com as mesmas travas
+function _decideNoCartao(p) {
+  return Q.filtroAtivo === 'pendentes' && p.status === STATUS.EM_APROVACAO &&
+    [PERFIS.APROVADOR, PERFIS.GESTOR, PERFIS.SUPREMO].includes(sessao.usuario.perfil) &&
+    !impedimentoDeFuncao(p, sessao.usuario, 'decidir')
+}
+
 export function _renderKcard(p, { caminho = false, semResp = false } = {}) {
   const nomeEmp = _nomeEmpresa(p.empresaId)
   const valor   = _valorPedido(p)
@@ -276,6 +285,10 @@ export function _renderKcard(p, { caminho = false, semResp = false } = {}) {
         ${valor ? `<span class="kcard-valor">${formatCurrency(valor)}</span>` : `<span class="kcard-sem-valor">${t('semValor')}</span>`}
         ${mostraResp ? `<span class="kcard-resp" title="${t('colComprador')}: ${esc(resp)}" aria-hidden="true">${esc(gerarIniciais(resp))}</span>` : ''}
       </div>
+      ${_decideNoCartao(p) ? `<div class="kcard-decide">
+        <button type="button" class="btn-secondary" data-decidir="reprovar" aria-label="${esc(`${t('btnReprovar')} ${p.numeroPedido || ''}`)}">${t('btnReprovar')}</button>
+        <button type="button" class="btn-primary" data-decidir="aprovar" aria-label="${esc(`${t('btnAprovar')} ${p.numeroPedido || ''}`)}">${t('btnAprovar')}</button>
+      </div>` : ''}
     </article>
   `
 }

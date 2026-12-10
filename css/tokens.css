@@ -22,9 +22,11 @@
   /* Urgência: vermelho tijolo, para não disputar com a ação (bronze) */
   --urgente: #B4473A;
   --on-urgente: #FFFFFF;
-  /* Selo "Urgente": contorno e texto na cor da urgência (sem o bloco cheio) */
+  /* Selo "Urgente": contorno e texto na cor da urgência (sem o bloco cheio).
+     O contorno tem 3:1 sobre os cartões (1.4.11), como as outras bordas de
+     componente (10/12: era rgba(180, 71, 58, 0.75), com 2,16:1) */
   --urgente-texto: #E3907F;
-  --urgente-borda: rgba(180, 71, 58, 0.75);
+  --urgente-borda: #C2584A;
 
   /* Superfícies: degraus visíveis entre o fundo e cada camada, como o
      escuro do iOS (#000, #1C1C1E, #2C2C2E), no mesmo tom quente (08/12;
@@ -202,7 +204,7 @@
 
   --urgente: #A63D31;
   --urgente-texto: #9E3A2E;
-  --urgente-borda: rgba(166, 61, 49, 0.55);
+  --urgente-borda: rgba(166, 61, 49, 0.75);   /* 3:1 sobre os cartões (era 0,55, com 2,48:1) */
 
   /* Fundo um passo abaixo do branco dos grupos, como o cinza agrupado do iOS */
   --bg: #F1F0EB;

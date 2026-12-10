@@ -139,8 +139,10 @@ a.sv-item, button.sv-item, label.sv-item { cursor: pointer; }
 .sv-estado.sv-st-alerta { border-color: var(--amber-border); color: var(--amber); }
 .sv-estado.sv-st-fim, .sv-estado.sv-st-neutro { color: var(--text3); }
 /* Prazo na lista: pequeno como a linha de baixo; vencido, na cor da urgência */
-.sv-prazo { font-size: var(--t-pequeno); font-weight: 600; color: var(--text2); white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
-.sv-prazo.atrasado { color: var(--urgente-texto); }
+.sv-prazo { font-size: var(--t-pequeno); font-weight: 400; color: var(--text2); white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
+/* Prazo vencido na cor de texto da urgência (o --red, em 12 px sobre o cartão,
+   ficava em 4,25:1, abaixo do AA) */
+.sv-prazo.atrasado { color: var(--urgente-texto); font-weight: 700; }
 
 /* ── Chamado (detalhe) ── */
 .regua-5 { --cols: 5; }
@@ -241,6 +243,12 @@ html .btn-link { min-height: 0; }
 }
 .sv-qr-ch { display: flex; flex-direction: column; gap: var(--esp-025); min-width: 0; flex: 1; }
 .sv-qr-lista .btn-primary, .sv-qr-lista .btn-secondary { min-height: 44px; }
+.sv-qr-lista > li:only-child > a.btn-secondary {
+  background: var(--gold-fill);
+  color: var(--on-gold);
+  border-color: transparent;
+  font-weight: 700;
+}
 .sv-qr-extra { display: flex; flex-direction: column; gap: var(--esp-150); padding-bottom: var(--esp-250); }
 .sv-qr-extra > .grupo-lista, .sv-qr-extra > .sv-item { border-radius: var(--radius-card); }
 
@@ -441,6 +449,18 @@ html .btn-link { min-height: 0; }
      lado, o título e a situação eram cortados) */
   .sv-qr-lista > li { flex-direction: column; align-items: stretch; }
   .sv-qr-lista > li > .btn-primary, .sv-qr-lista > li > .btn-secondary { width: 100%; }
+  .sv-qr-lista > li:only-child > a.btn-secondary {
+    position: fixed;
+    left: var(--esp-200);
+    right: var(--esp-200);
+    width: auto;   /* o 100% da lista passaria da borda direita com left e right */
+    bottom: calc(var(--barra-inferior-h) + env(safe-area-inset-bottom, 0px) + var(--esp-150));
+    z-index: var(--z-barra);
+    min-height: 48px;
+    justify-content: center;
+    box-shadow: var(--shadow-md);
+  }
+  main:has(.sv-qr-lista > li:only-child > a.btn-secondary) { padding-bottom: calc(var(--acoes-fixas-h) + var(--esp-400)); }
   /* Links de texto: a área de toque completa 48 px em volta (como .cfg-link),
      sem passar disso: com a borda fixa de 13 px, no link que já tem 44
      ("Selecionar") ou mais (o dado citado em duas linhas), ela invadia o
@@ -448,6 +468,10 @@ html .btn-link { min-height: 0; }
      arredonda a borda e a área saía com 43,99 px */
   .btn-link, .sv-link-dado { position: relative; }
   .btn-link::after, .sv-link-dado::after { content: ''; position: absolute; top: calc((48px - 100%) / -2); bottom: calc((48px - 100%) / -2); left: -6px; right: -6px; }
+}
+@media (min-width: 1024px) {
+  .sv-controles:not(.al-controles) > .pedidos-busca { flex: 0 0 240px; }
+  .sv-controles:not(.al-controles) > .pedidos-rapidos { order: 0; }
 }
 
 @media print {
@@ -500,23 +524,64 @@ html .btn-link { min-height: 0; }
 .al-controles .al-empresa { max-width: 240px; margin-left: auto; }
 
 /* Os quatro números da situação: Acabou, Comprar já, Comprar logo, Em dia */
+/* Os 4 números são o filtro: fio de tinta, numeral e nome */
 .al-niveis {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   /* O indicador do app (estética 08/12): numeral sobre fio de tinta, sem
      caixa, como as colunas do quadro e os Relatórios */
-  gap: var(--esp-300);
-  margin: var(--esp-300) 0;
+  gap: var(--esp-150);
+  margin: var(--esp-150) 0 0;
 }
 .al-niveis[hidden] { display: none; }
+.al-head > .al-niveis { order: 2; }
+/* O alerta de reposição como cabeçalho do grupo de atenção, com "Pedir compra" */
+.al-lista { margin-top: var(--esp-200); }
+.al-head > .al-controles { order: 1; }
+/* Itens / Movimentos / Para onde vai como controle segmentado, com a busca e o filtro na mesma fileira */
+.al-controles { flex-wrap: nowrap; align-items: center; gap: var(--esp-100); margin-top: var(--esp-150); border-bottom: 0; }
+.al-controles > .pedidos-rapidos {
+  order: 0;
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--esp-025);
+  min-height: 0;
+  margin: 0;
+  padding: var(--esp-025);
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--preenchido);
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.al-controles .rapido {
+  justify-content: center;
+  min-height: 40px;
+  min-width: 0;
+  padding: 0 var(--esp-050);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text2);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.al-controles .rapido::after { content: none; }
+.al-controles .rapido.active, .al-controles .rapido[aria-pressed="true"] { background: var(--card); color: var(--text); box-shadow: var(--shadow-sm); }
+.al-controles > .btn-filtros-folha { order: 2; flex: 0 0 auto; }
+.al-head > .pedidos-head-top { order: 0; }
+.al-head { display: flex; flex-direction: column; }
 .al-nivel {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--esp-075);
+  justify-content: flex-start;
+  gap: var(--esp-025);
   min-width: 0;
-  padding: var(--esp-150) 0 var(--esp-050);
+  padding: var(--esp-075) 0 var(--esp-025);
   border: 0;
   border-top: 2px solid var(--tinta);
   border-radius: 0;   /* fio reto: o canto do botão curvava as pontas */
@@ -526,17 +591,18 @@ html .btn-link { min-height: 0; }
   text-align: left;
   cursor: pointer;
   transition: background var(--transition-fast);
+  min-height: 44px;
 }
 @media (hover: hover) { .al-nivel:hover .al-nivel-rot { color: var(--text); } }
 .al-nivel:focus-visible { outline: 2px solid var(--foco); outline-offset: -2px; }
 .al-nivel-n {
   font-family: var(--display);
-  font-size: var(--t-display-m);
+  font-size: 1.3rem;
   font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums lining-nums;
 }
-.al-nivel-rot { font-size: var(--t-legenda); font-weight: 600; line-height: 1.25; color: var(--text2); }
+.al-nivel-rot { font-size: var(--t-pequeno); font-weight: 600; line-height: 1.25; color: var(--text2); }
 /* A cor fica só no número (Acabou e Comprar já): com mais uma faixa colorida
    em cada cartão, eram cinco barras de cor na primeira tela */
 .al-nv-acabou .al-nivel-n { color: var(--red); }
@@ -551,21 +617,31 @@ html .btn-link { min-height: 0; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: var(--esp-150);
-  padding: var(--esp-150) var(--esp-200);
-  background: var(--card);
+  padding: var(--esp-100) 0 var(--esp-100) var(--esp-050);
+  background: none;
   border-top: 2px solid var(--amber);
-  border-radius: var(--radius-card);
+  border-radius: 0;
+  margin-bottom: calc(var(--esp-200) - var(--esp-400));
+  box-shadow: none;
 }
 .light .al-comprar { box-shadow: var(--shadow-sm); }
-.al-comprar-txt { margin: 0; font-size: var(--t-corpo); font-weight: 600; color: var(--text); }
+.al-comprar > .btn-secondary { flex: 0 0 auto; min-height: 44px; }
+.al-comprar-txt { margin: 0; font-size: var(--t-legenda); font-weight: 600; color: var(--text); line-height: 1.35; }
 .al-vazio-acoes { display: flex; flex-wrap: wrap; gap: var(--esp-100); }
 
 /* A linha do item: ícone da categoria, nome, quanto dura, saldo e situação */
 .sv-item.al-item {
   grid-template-columns: 36px minmax(0, 1fr) auto auto auto;
   grid-template-areas: "ico tit saldo dir seta" "ico sub saldo dir seta" "ico cob saldo dir seta";
+}
+/* Título do chamado em até 2 linhas (o do Estoque fica inteiro) */
+.sv-item:not(.al-item) .sv-item-tit {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 /* Onde está, quanto dura e o local: em inglês, no celular, passava de duas linhas */
 .al-item .sv-item-sub { -webkit-line-clamp: 3; }
@@ -601,6 +677,9 @@ html .btn-link { min-height: 0; }
 /* Item desativado: o texto no terciário (com opacidade, ficava abaixo de
    4,5:1); o ícone e a barra só esmaecem */
 .al-inativo :is(.sv-item-tit, .sv-item-sub, .al-saldo-n, .al-saldo-un) { color: var(--text3); }
+@media (min-width: 1024px) {
+  .sv-item-sub { display: block; white-space: nowrap; text-overflow: ellipsis; -webkit-line-clamp: unset; }
+}
 .al-inativo :is(.al-ico, .al-cob) { opacity: 0.6; }
 .al-selo { white-space: nowrap; }
 
@@ -838,7 +917,6 @@ span.al-estornar { display: block; }
 @media (max-width: 600px) {
   /* Os quatro numa faixa só: a lista sobe ~200 px */
   .al-niveis { gap: var(--esp-150); margin: var(--esp-200) 0; }
-  .al-nivel { padding-top: var(--esp-100); }
   .al-nivel-n { font-size: var(--t-titulo-2); }
   .al-nivel-rot { font-size: var(--t-pequeno); }
   .sv-item.al-item {
@@ -860,16 +938,62 @@ span.al-estornar { display: block; }
   .al-ct-dif:empty { display: none; }
   .al-meses { height: 156px; gap: var(--esp-075); padding: var(--esp-150); }
 }
+@media (max-width: 1023px) {
+  .al-niveis { margin-top: var(--esp-100); }
+  .al-lista { margin-top: var(--esp-100); }
+}
+@media (min-width: 1024px) {
+  .al-head > .al-niveis { grid-area: niveis; margin-top: var(--esp-200); }
+  .al-head > .al-controles { grid-area: ctrl; justify-content: flex-start; }
+  .al-controles > .pedidos-rapidos { flex: 0 0 auto; overflow: visible; }
+  .al-controles .rapido { padding: 0 var(--esp-150); }
+  .al-controles > .pedidos-busca { order: 1; flex: 0 1 240px; width: 240px; min-width: 160px; margin-left: auto; }
+  .al-controles > .al-empresa { order: 3; flex: 0 1 240px; min-width: 160px; margin-left: 0; }
+}
+@media (min-width: 1024px) {
+  .al-head > .pedidos-head-top { grid-area: top; }
+}
+@media (min-width: 1024px) {
+  /* Os 4 números numa faixa e, embaixo, uma fileira só: o segmentado à
+     esquerda; a busca e a empresa à direita */
+  .al-head { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "niveis" "ctrl"; }
+}
+@media (max-width: 1023px) {
+  /* Sem frase-resumo: os números são o resumo */
+  .al-head #al-resumo { display: none; }
+}
+@media (pointer: coarse) {
+  .al-controles .rapido { min-height: 44px; }
+}
+@media (min-width: 1024px) {
+  .sv-item-dir { display: contents; }
+  .sv-item-dir > .sv-estado { grid-area: dir; justify-self: end; }
+  .sv-item-dir > .sv-prazo { grid-area: prazo; justify-self: end; }
+  .sv-item-dir > :only-child { grid-row: 1 / span 2; align-self: center; }
+  /* Com mais de um selo (Equipamentos: o aviso e a situação), eles ficam lado
+     a lado à direita do título; na mesma área da grade, um cobria o outro */
+  .sv-item-dir:has(> .sv-estado + .sv-estado) { display: flex; grid-area: dir; grid-row: 1 / span 2; align-self: center; justify-content: flex-end; flex-wrap: wrap; gap: var(--esp-050); }
+}
+@media (min-width: 1024px) {
+  .sv-item,
+  .sv-item:not(.al-item):not(:has(> .eq-etiqueta)):not(.ct-item):not(.is-esqueleto) {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "tit dir seta" "sub prazo seta";
+    row-gap: var(--esp-025);
+  }
+  /* Estoque: o item fica em até 2 linhas de texto (no celular, as 3 de hoje) */
+  .al-item .sv-item-sub { display: -webkit-box; white-space: normal; -webkit-line-clamp: 2; }
+}
 
 /* Celular e tablet, depois das regras de base do Almoxarifado e da lista
    (que vêm acima e venceriam um bloco anterior) */
 @media (max-width: 1023px) {
   /* O conteúdo começa mais perto dos controles (08/12) */
-  .sv-lista { margin-top: var(--esp-200); }
+  .sv-lista { margin-top: var(--esp-200); gap: var(--esp-300); }
   /* A faixa de comprar numa linha: o texto de apoio à esquerda e o botão à
      direita, com 36 px à vista e 44 de toque (antes, o botão descia e a
      faixa tinha 136 px) */
-  .al-comprar { flex-wrap: nowrap; gap: var(--esp-150); padding: var(--esp-150) var(--esp-150) var(--esp-150) var(--esp-200); }
+  .al-comprar { flex-wrap: nowrap; gap: var(--esp-150); padding: var(--esp-150) var(--esp-150) var(--esp-150) var(--esp-200); padding-top: var(--esp-050); padding-bottom: var(--esp-050); }
   .al-comprar-txt { flex: 1 1 auto; min-width: 0; font-size: var(--t-legenda); line-height: 1.35; }
   .al-comprar > .btn-secondary { position: relative; flex: 0 0 auto; min-height: 36px; padding: 0 var(--esp-150); font-size: var(--t-legenda); }
   .al-comprar > .btn-secondary::after { content: ''; position: absolute; inset: calc(var(--esp-050) * -1) 0; }

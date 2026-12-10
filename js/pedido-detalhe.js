@@ -95,6 +95,18 @@ export async function renderDetalhe(pedidoId) {
   _iniciarListenerHistorico()
 }
 
+// Reprovar ou Aprovar tocado no cartão da Minha fila (?acao=): a ficha abre
+// com a confirmação ou o motivo dos próprios botões dela, uma vez só. Sem a
+// ação à vista (outra pessoa já decidiu, trava de função), fica só a ficha
+function _acaoDoCartao() {
+  const url = new URL(location.href)
+  const acao = url.searchParams.get('acao')
+  if (!acao) return
+  url.searchParams.delete('acao')
+  history.replaceState(history.state, '', url)
+  document.getElementById(acao === 'aprovar' ? 'btn-aprovar' : acao === 'reprovar' ? 'btn-reprovar' : '')?.click()
+}
+
 export function _iniciarListener() {
   if (D.unsubPedido) D.unsubPedido()
   registrarLimpador(() => {
@@ -125,6 +137,7 @@ export function _iniciarListener() {
       }
       await _carregarSubcollections()
       _renderDetalhe()
+      _acaoDoCartao()
     },
     err => {
       if (err.code === 'permission-denied') {

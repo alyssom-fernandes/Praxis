@@ -483,8 +483,14 @@ export function _filaDoPerfil(lista, uid) {
   return lista.filter(p => p.solicitanteId === uid && !_TERMINAIS.includes(p.status))
 }
 
+// O valor do pedido: o da compra, depois dela; em aprovação (e aprovado ou
+// reprovado), o da cotação indicada, que é o que se aprova; antes, o estimado.
+// Pedidos indicados antes de 10/12/2026 não têm valorIndicado: com alçada, o
+// valor da cotação está no retrato da aprovação
+const _COM_VALOR_INDICADO = [STATUS.EM_APROVACAO, STATUS.APROVADO, STATUS.REPROVADO]
 export function _valorPedido(p) {
-  return p.valorFinal ?? p.valorEstimado ?? null
+  const indicado = _COM_VALOR_INDICADO.includes(p.status) ? (p.valorIndicado ?? p.aprovacao?.valor ?? null) : null
+  return p.valorFinal ?? indicado ?? p.valorEstimado ?? null
 }
 
 // Filtros do painel e busca (tudo menos o filtro rápido)
@@ -665,7 +671,13 @@ export function _renderView() {
     container.innerHTML = _lembretes() + (_usaMeusPedidos() ? _renderMeusPedidos(lista) : _renderKanban(lista))
     container.querySelectorAll('.kcard').forEach(card => {
       card.addEventListener('click', () => navegar('detalhe', { id: card.dataset.id }))
+      // Reprovar e Aprovar no cartão da Minha fila: a ficha abre com a ação
+      card.querySelectorAll('[data-decidir]').forEach(b => b.addEventListener('click', e => {
+        e.stopPropagation()
+        navegar('detalhe', { id: card.dataset.id, acao: b.dataset.decidir })
+      }))
       card.addEventListener('keydown', e => {
+        if (e.target !== card) return
         if (e.key === 'Enter') { e.preventDefault(); navegar('detalhe', { id: card.dataset.id }) }
         // Tecla de menu (ou Shift+F10): "Mover para…", também com os atalhos desligados
         else if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) { e.preventDefault(); _moverPorTeclado(card.dataset.id) }

@@ -354,6 +354,7 @@ async function main() {
       motivoReprovacaoOutros:   pedData.motivoReprovacaoOutros || null,
       fornecedorId,
       cotacaoIndicadaId:        iIndicada >= 0 ? refsCotacao[iIndicada].id : null,
+      ...(iIndicada >= 0 ? { valorIndicado: cotacoes[iIndicada].valor } : {}),
       isDemo:       true,
       criadoEm:     primeiroTs,
       atualizadoEm: ultimoTs,
