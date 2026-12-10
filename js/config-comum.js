@@ -252,3 +252,25 @@ export function definirInterruptor(wrap, on) {
 
 // O CNPJ é validado em utils.js (a importação por CSV também usa, sem DOM)
 export { esc, cnpjValido }
+
+// ── Histórico de alterações nos cadastros (10/12/2026) ─────────
+// Cada janela de cadastro tem o botão no rodapé; ao abrir para editar, a tela
+// diz de que item é (prepararHistorico). Só quem lê a auditoria o vê: o
+// supremo, o gestor (o que é das empresas dele) e a demo
+export function botaoHistorico() {
+  return `<button type="button" class="btn-link cfg-historico" data-historico hidden>${t('histAlteracoes')}</button>`
+}
+export function prepararHistorico(raiz, entidade, id, nome = '') {
+  const b = (typeof raiz === 'string' ? document.getElementById(raiz) : raiz)?.querySelector('[data-historico]')
+  if (!b) return
+  const podeLer = sessao.isDemo || ['supremo', 'gestor'].includes(sessao.usuario?.perfil)
+  b.hidden = !id || !podeLer
+  b.dataset.entidade = entidade
+  b.dataset.item = id || ''
+  b.dataset.nome = nome || ''
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('[data-historico]')
+  if (!b) return
+  import('./config-auditoria.js').then(m => m.abrirHistorico({ entidade: b.dataset.entidade, id: b.dataset.item, nome: b.dataset.nome }))
+})

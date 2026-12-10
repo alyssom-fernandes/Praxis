@@ -105,8 +105,11 @@ export function _renderKanban(lista) {
   }).join('')
 
   // No computador, a etapa sem pedidos vira uma faixa estreita (o numeral e o
-  // nome na vertical) e a largura que sobra vai para as colunas com cartões
-  const modelo = colunas.map(st => (porEtapa[st].length || encerrados ? 'minmax(200px, 1fr)' : 'var(--col-recolhida)')).join(' ')
+  // nome na vertical). As colunas com cartões vão até 300 px, como nos
+  // Encerrados: com poucas etapas ocupadas, o cartão fica do tamanho de sempre
+  // e a sobra fica livre à direita (10/12: com uma etapa só, a coluna esticava
+  // a 1.190 px e o dono preferiu as colunas do mesmo tamanho)
+  const modelo = colunas.map(st => (porEtapa[st].length || encerrados ? 'minmax(200px, 300px)' : 'var(--col-recolhida)')).join(' ')
   return `
     <div class="kanban-wrap${encerrados ? ' kanban-poucas' : ''}">
       ${regua}

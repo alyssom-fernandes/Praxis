@@ -15,7 +15,7 @@ import {
   ICO, tf, plural, cabecalho, resumoCarregando, botaoNovo, linhaVazia, linhasEsqueleto, esc,
   perfilHtml, dataAcesso, iniciais,
   marcarErro, limparErro, limparErros, focarPrimeiroErro, ligarInterruptor, definirInterruptor,
-  revelarItemLateral, completarContagensLateral, linhasComMais,
+  revelarItemLateral, completarContagensLateral, linhasComMais, botaoHistorico, prepararHistorico,
 } from './config-comum.js'
 
 let _usuarios     = []
@@ -166,6 +166,7 @@ export async function renderConfigUsuarios() {
         </div>
         <div class="modal-footer">
           <button class="btn-danger cfg-acao-esquerda" id="cancelar-convite" hidden>${t('cfgCancelarConvite')}</button>
+          ${botaoHistorico()}
           <button class="btn-secondary" id="cancel-modal-usuario">${t('btnCancelar')}</button>
           <button class="btn-primary" id="salvar-usuario">${t('salvarLabel')}</button>
         </div>
@@ -526,6 +527,7 @@ function _abrirModalNovo() {
   document.querySelectorAll('.emp-check').forEach(c => { c.checked = _empresas.length === 1 })
   _travarFormulario(false)
   _atualizarBotaoTodas()
+  prepararHistorico('modal-usuario', 'usuario', null)
   abrirModal('modal-usuario')
 }
 
@@ -544,6 +546,7 @@ function _abrirModalEdicao(u) {
   document.querySelectorAll('.emp-check').forEach(c => { c.checked = ids.includes(c.value) })
   _travarFormulario(u.perfil === PERFIS.SUPREMO && !_souSupremo())
   _atualizarBotaoTodas()
+  prepararHistorico('modal-usuario', 'usuario', u.id, u.nome)
   abrirModal('modal-usuario')
 }
 
@@ -564,6 +567,7 @@ function _abrirModalConvite(c) {
   document.querySelectorAll('.emp-check').forEach(ch => { ch.checked = ids.includes(ch.value) })
   _travarFormulario(false)
   _atualizarBotaoTodas()
+  prepararHistorico('modal-usuario', 'convite', _emailNorm(c.email), c.email)
   abrirModal('modal-usuario')
 }
 

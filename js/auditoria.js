@@ -1,5 +1,6 @@
 // Auditoria administrativa: quem mudou usuário, perfil, convite, empresa,
-// categoria, fornecedor (pelo cadastro) e alçada de aprovação, e quando.
+// categoria, fornecedor (pelo cadastro), alçada de aprovação, unidade e, no
+// Almoxarifado, o cadastro do item e o ponto de apoio, e quando.
 //
 // Cada mudança vai num lote com o seu registro em /auditoria. As regras
 // (firestore.rules, "auditada") recusam a mudança sem um registro novo que
@@ -14,6 +15,9 @@ import { auth, db, doc, collection, writeBatch, serverTimestamp, eContaDemo } fr
 import { sessao } from './estado.js'
 
 export const ENTIDADES = { usuarios: 'usuario', convites: 'convite', empresas: 'empresa', categorias: 'categoria', fornecedores: 'fornecedor', alcadas: 'alcada', unidades: 'unidade' }
+// As que moram dentro de outro documento (almox/{empresa}/itens…) vêm com a
+// referência e o nome da entidade
+export const ENTIDADES_INTERNAS = ['item', 'ponto']
 
 // Campos que não contam como mudança: datas de controle e a própria ligação
 const _IGNORADOS = new Set(['auditoriaId', 'atualizadoEm', 'criadoEm', 'criadaEm', 'ultimoAcesso', 'criadoPor', 'criadoPorNome', 'isDemo'])
@@ -21,7 +25,9 @@ const _IGNORADOS = new Set(['auditoriaId', 'atualizadoEm', 'criadoEm', 'criadaEm
 // Valor que cabe no registro: o que não é dado simples (data do servidor,
 // Timestamp) vira texto
 function _valor(v) {
-  if (v == null) return null
+  // Campo vazio e campo ausente são a mesma coisa (sem isso, o código vazio
+  // de um item virava mudança de "—" para "—")
+  if (v == null || v === '') return null
   if (typeof v?.toDate === 'function') return v.toDate().toISOString()
   if (Array.isArray(v)) return v.map(_valor)
   if (typeof v === 'object') return typeof v._methodName === 'string' ? null : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, _valor(x)]))
@@ -55,16 +61,19 @@ function _limpo(dados) {
 //   tipo: 'criar' (set de documento novo), 'editar' (update ou set sobre um
 //   que existe) ou 'apagar'. antes: o documento como estava (para editar e
 //   apagar). Devolve o ID do documento.
-export async function gravarAuditado({ colecao, id = null, tipo, dados = {}, antes = null, nome = '', empresaIds = [], sobrescrever = false }) {
-  const entidade = ENTIDADES[colecao]
-  if (!entidade) throw new Error(`coleção sem auditoria: ${colecao}`)
-  const ref = id ? doc(db, colecao, id) : doc(collection(db, colecao))
+//   ref + entidade: no lugar de colecao, para o documento de dentro de outro.
+//   registro: como o antes e o depois aparecem no registro (os níveis do
+//   item por ponto de apoio vão com o nome do ponto, não com o ID).
+export async function gravarAuditado({ colecao, ref: refDada = null, entidade: entidadeDada = null, id = null, tipo, dados = {}, antes = null, nome = '', empresaIds = [], sobrescrever = false, registro = x => x }) {
+  const entidade = entidadeDada && ENTIDADES_INTERNAS.includes(entidadeDada) ? entidadeDada : ENTIDADES[colecao]
+  if (!entidade) throw new Error(`coleção sem auditoria: ${colecao || entidadeDada}`)
+  const ref = refDada || (id ? doc(db, colecao, id) : doc(collection(db, colecao)))
   const aid = tipo === 'apagar'
     ? `apagou-${entidade}-${ref.id}-${antes?.auditoriaId || '0'}`
     : doc(collection(db, 'auditoria')).id
-  const mudanca = tipo === 'apagar' ? { antes: _limpo(antes), depois: null }
-    : tipo === 'criar' ? { antes: null, depois: _limpo(dados) }
-    : diferenca(antes, dados)
+  const mudanca = tipo === 'apagar' ? { antes: _limpo(registro(antes)), depois: null }
+    : tipo === 'criar' ? { antes: null, depois: _limpo(registro(dados)) }
+    : diferenca(registro(antes), registro(dados))
 
   const lote = writeBatch(db)
   lote.set(doc(db, 'auditoria', aid), {

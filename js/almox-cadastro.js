@@ -9,7 +9,7 @@ import { sessao } from './estado.js'
 import { prxToast, abrirModal, fecharModal, initModal, avisoNoFormulario, mostrarSpinner, esconderSpinner, exigirConexao, carregarBiblioteca } from './ui.js'
 import { t } from './constants.js'
 import { esc, hojeISO } from './utils.js'
-import { tf } from './config-comum.js'
+import { tf, botaoHistorico, prepararHistorico } from './config-comum.js'
 import { icone } from './icones.js'
 import { papelAlmox } from './modulos.js'
 import {
@@ -63,7 +63,7 @@ export function htmlDoCadastro() {
         <div class="np-linhas" id="al-it-niveis"></div>
       </details>
       <label class="emp-opcao-check al-it-ativo" id="al-it-ativo-linha" hidden><input type="checkbox" id="al-it-ativo"> <span>${t('alItemAtivo')}</span></label>
-      <datalist id="al-dl-unidades">${UNIDADES_ALMOX.map(u => `<option value="${u}"></option>`).join('')}</datalist>`, ok('al-m-item')),
+      <datalist id="al-dl-unidades">${UNIDADES_ALMOX.map(u => `<option value="${u}"></option>`).join('')}</datalist>`, botaoHistorico() + ok('al-m-item')),
     m('al-m-colar', `
       <p class="np-dica">${t('alColarDica')}</p>
       <div class="form-group" data-campo="al-colar-txt"><label for="al-colar-txt">${t('alColarRotulo')}</label>
@@ -152,6 +152,7 @@ function _abrirItem(item, sug = {}) {
   document.getElementById('al-it-ativo-linha').hidden = !item || !gestor
   document.getElementById('al-it-ativo').checked = item ? item.ativo !== false : true
   document.getElementById('al-m-item-ok').textContent = item ? t('salvarLabel') : t('alCadastrar')
+  prepararHistorico('al-m-item', 'item', item?.id, item?.nome)
   abrirModal('al-m-item')
 }
 
@@ -183,7 +184,7 @@ async function _salvarItem() {
   try {
     if (I.item) {
       const ativo = document.getElementById('al-it-ativo-linha').hidden ? I.item.ativo !== false : document.getElementById('al-it-ativo').checked
-      await editarItem(A.empresaId, I.item.id, { ...d, ativo })
+      await editarItem(A.empresaId, I.item.id, { ...d, ativo }, I.item, Object.fromEntries(A.pontos.map(p => [p.id, p.nome])))
       prxToast(t('alItemSalvo'), 'success')
     } else {
       await criarItem(A.empresaId, d, qtd || 0)

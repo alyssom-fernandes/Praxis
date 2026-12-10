@@ -14,7 +14,7 @@ import { renderNotificacoes } from './notificacoes.js'
 import { PERFIS, PERFIS_LABEL, t } from './constants.js'
 import { empresasDoUsuario, formatCurrency, parseMoeda } from './utils.js'
 import { gravarAuditado } from './auditoria.js'
-import { ICO, tf, cabecalho, vazio, esc, revelarItemLateral, completarContagensLateral } from './config-comum.js'
+import { ICO, tf, cabecalho, vazio, esc, revelarItemLateral, completarContagensLateral, botaoHistorico, prepararHistorico } from './config-comum.js'
 import {
   MAX_FAIXAS, MAX_NIVEIS, MAX_PESSOAS, PERFIS_QUE_APROVAM, problemasDaAlcada, limparAlcada,
 } from './alcadas.js'
@@ -188,11 +188,13 @@ function _abrirEditor(empresaId) {
       </div>
       <div class="modal-footer">
         ${atual ? `<button type="button" class="btn-danger cfg-acao-esquerda" data-alc="remover">${t('alcRemover')}</button>` : ''}
+        ${botaoHistorico()}
         <button type="button" class="btn-secondary" data-alc="fechar">${t('btnCancelar')}</button>
         <button type="button" class="btn-primary" data-alc="salvar">${t('salvarLabel')}</button>
       </div>
     </div>`
   document.body.appendChild(overlay)
+  prepararHistorico(overlay, 'alcada', atual ? empresa.id : null, empresa.nome)
   _renderEditor()
 
   overlay.addEventListener('click', e => {

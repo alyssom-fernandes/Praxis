@@ -155,5 +155,23 @@ test('almoxarifado: lista colada, situação, retirada com Enter e a ficha do it
   await p.waitForSelector('.al-mov-retirada')
   assert.match(await p.textContent('.al-numeros'), /37/)
   assert.match(await p.textContent('.al-mov-retirada'), /Ana Souza · Financeiro/)
+
+  // A edição do cadastro grava o registro da auditoria no mesmo lote, e o
+  // histórico da janela mostra o antes e o depois
+  await p.click('#btn-mais-acoes')
+  await p.click('[data-acao="editar"]')
+  await p.waitForSelector('#al-m-item.visible #al-it-minimo')
+  await p.fill('#al-it-minimo', '12')
+  await p.click('#al-m-item-ok')
+  await esperar(async () => (await ref.get()).data().minimo === 12, 'o mínimo mudou para 12')
+  const aid = (await ref.get()).data().auditoriaId
+  const reg = (await banco.doc(`auditoria/${aid}`).get()).data()
+  assert.deepEqual([reg.entidade, reg.entidadeId, reg.acao, reg.antes.minimo, reg.depois.minimo, reg.empresaIds], ['item', ref.id, 'editar', 10, 12, [empresa]])
+  await p.waitForSelector('#al-m-item:not(.visible)', { state: 'attached' })
+  await p.click('#btn-mais-acoes')
+  await p.click('[data-acao="editar"]')
+  await p.click('#al-m-item.visible [data-historico]')
+  await p.waitForSelector('#modal-historico .hist-item')
+  assert.match(await p.textContent('#modal-historico .hist-item'), /Mínimo\s*10\s*→\s*12/)
   assert.deepEqual(erros, [])
 })

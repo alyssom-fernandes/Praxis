@@ -8,7 +8,7 @@ import { sessao } from './estado.js'
 import { prxToast, mostrarSpinner, esconderSpinner, abrirModal, fecharModal, initModal, avisoNoFormulario, exigirConexao } from './ui.js'
 import { renderNotificacoes } from './notificacoes.js'
 import { t, idioma } from './constants.js'
-import { esc, formatCurrency, hojeISO } from './utils.js'
+import { esc, formatCurrency, formatDate, hojeISO } from './utils.js'
 import { tf } from './config-comum.js'
 import { icone } from './icones.js'
 import { papelEquip, papelServicos } from './modulos.js'
@@ -236,6 +236,27 @@ function _chamados() {
     </section>`
 }
 
+// O que a edição mudou, campo a campo (as entradas desde 10/12/2026 guardam
+// o antes e o depois; as anteriores ficam só com "editou os dados")
+const _ROTULO_MUDOU = () => ({ descricao: t('eqDescricao'), marca: t('eqMarca'), modelo: t('eqModelo'), serie: t('eqSerie'), setor: t('eqSetor'),
+  compraData: t('eqDataCompra'), compraValor: t('eqValorPago'), fornecedor: t('eqFornecedor'), garantiaAte: t('eqGarantiaAte'),
+  precoNovo: t('eqPrecoNovo'), notas: t('eqNotas') })
+function _valorMudou(campo, v) {
+  if (v == null || v === '') return '—'
+  if (['compraData', 'garantiaAte'].includes(campo)) return formatDate(v)
+  if (['compraValor', 'precoNovo'].includes(campo)) return formatCurrency(v)
+  return esc(String(v))
+}
+function _mudou(h) {
+  const campos = Object.keys(h.depois || {})
+  if (!campos.length) return ''
+  const rot = _ROTULO_MUDOU()
+  // A mesma lista da Auditoria (Administração): campo, antes riscado, depois
+  return `<ul class="aud-mudancas">${campos.map(c => `<li><span class="aud-campo">${esc(rot[c] || c)}</span>
+    <span class="aud-antes">${_valorMudou(c, h.antes?.[c])}</span><span class="aud-seta" aria-label="${t('audPara')}">→</span>
+    <span class="aud-depois">${_valorMudou(c, h.depois[c])}</span></li>`).join('')}</ul>`
+}
+
 function _registro() {
   if (!F.historico.length) return ''
   return `
@@ -243,7 +264,7 @@ function _registro() {
       <div class="dt-card-head"><h2 class="dt-secao">${t('svRegistro')}</h2></div>
       <ol class="sv-registro">${[...F.historico].reverse().map(h => `
         <li><span class="sv-reg-quando">${esc(_dt(h.criadoEm))}</span>
-          <span class="sv-reg-o-que"><strong>${esc(h.autorNome || '')}</strong> ${esc(t(`eqEv_${h.tipo}`))}${h.texto ? ` — ${esc(h.texto)}` : ''}</span></li>`).join('')}</ol>
+          <span class="sv-reg-o-que"><strong>${esc(h.autorNome || '')}</strong> ${esc(t(`eqEv_${h.tipo}`))}${h.texto ? ` — ${esc(h.texto)}` : ''}</span>${_mudou(h)}</li>`).join('')}</ol>
     </section>`
 }
 

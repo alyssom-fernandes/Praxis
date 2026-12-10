@@ -2078,6 +2078,8 @@ th.sortable .sort-ico.ativo { opacity: 1; color: var(--gold); }
 .lanc-revisao p { font-size: var(--t-corpo); color: var(--text); }
 .lanc-revisao-acoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--esp-100); }
 .dt-nota { overflow-wrap: anywhere; }
+/* O arquivo da nota, ao lado do número (10/12) */
+.dt-nota-arquivo { display: inline-block; margin-left: var(--esp-100); font-size: var(--t-pequeno); white-space: nowrap; }
 
 /* Cotação: o lugar que não tinha o produto e a cotação única */
 .cot-sem-produto-op { display: flex; align-items: flex-start; gap: var(--esp-100); cursor: pointer; }
@@ -3374,11 +3376,13 @@ input::placeholder, textarea::placeholder { opacity: 1; color: var(--text3); }
    (a mesma linguagem do quadro e dos medalhões da entrada), o painel de
    decisão com a ação que faz o pedido andar e, abaixo, seções abertas sob
    um fio de tinta, sem caixas em volta. */
+/* Na largura da tela, como as listas (10/12: com 1240 px de limite, sobravam
+   336 px vazios à direita num monitor de 1920). O texto longo da descrição
+   tem a medida própria (74ch) */
 .detalhe-layout {
   display: flex;
   flex-direction: column;
   gap: var(--esp-400);
-  max-width: 1240px;
 }
 .detalhe-layout .mono { font-family: var(--mono); font-size: 0.9em; }
 .dt-numeral {
@@ -4378,6 +4382,16 @@ html:not(.light) .alc-empresa { background: var(--card2); }
 }
 .cfg-linha-interruptor .cfg-rotulo-campo { margin-bottom: var(--esp-025); color: var(--text); }
 .cfg-linha-desc { font-size: var(--t-pequeno); color: var(--text3); }
+/* Histórico de alterações: o link fica à esquerda do rodapé da janela; a
+   lista mostra quem, quando e o que mudou (js/config-auditoria.js) */
+.modal-footer .cfg-historico { margin-right: auto; }
+.modal-footer .cfg-historico + .cfg-acao-esquerda { margin-right: 0; }
+.hist-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.hist-item { padding: var(--esp-150) 0; border-bottom: 1px solid var(--line); }
+.hist-item:last-child { border-bottom: 0; }
+.hist-cab { margin: 0 0 var(--esp-075); font-size: var(--t-corpo); color: var(--text2); }
+.hist-quem { color: var(--text); font-weight: 600; }
+.hist-vazio { margin: 0; color: var(--text2); }
 #emp-ativa-grupo[hidden] { display: none; }
 /* Usuários: o interruptor de acesso some no convite, e o filtro de convites só aparece quando há algum */
 #usr-ativo-grupo[hidden],
@@ -4919,6 +4933,12 @@ html:not(.light) .alc-empresa { background: var(--card2); }
 .emp-opcoes { border: 1px solid var(--border); border-radius: var(--radius-card); padding: var(--esp-150) var(--esp-200); margin: 0; display: flex; flex-direction: column; gap: var(--esp-200); }
 .emp-opcoes legend { padding: 0 var(--esp-075); }
 .emp-opcao { display: flex; flex-direction: column; gap: var(--esp-075); }
+/* O "?" fica logo depois do nome da opção (js/ui.js, ajuda) */
+/* Rótulo + "?": a margem de baixo do rótulo passa para a linha, senão o "?"
+   fica abaixo do centro do texto */
+.emp-opcao-cab { display: flex; align-items: center; flex-wrap: wrap; margin-bottom: var(--esp-075); }
+.emp-opcao-cab > label, .emp-opcao-cab > .cfg-rotulo-campo { margin-bottom: 0; }
+.cfg-linha-interruptor .emp-opcao-cab { margin-bottom: var(--esp-025); }
 .emp-opcao-check { display: inline-flex; align-items: center; gap: var(--esp-100); font-weight: 600; cursor: pointer; min-height: 32px; }
 .emp-opcao-check input { width: 18px; height: 18px; accent-color: var(--gold-fill); }
 /* Acesso sem e-mail: a escolha vem antes do campo que ela muda (e-mail ou usuário) */

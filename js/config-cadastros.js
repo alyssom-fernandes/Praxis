@@ -5,6 +5,7 @@ import {
 import { renderTopbar, initTopbarEvents, renderFooter, atualizarLateral } from './app.js'
 import { sessao } from './estado.js'
 import { prxToast, prxConfirm, mostrarSpinner, esconderSpinner, abrirModal, fecharModal } from './ui.js'
+import { ajuda } from './ajuda.js'
 import { renderNotificacoes } from './notificacoes.js'
 import { CATEGORIAS_PADRAO, TONS_CATEGORIA, CORES_CATEGORIA, corCategoria, tomDaCor, PERFIS, STATUS, t } from './constants.js'
 import { formatCNPJ, debounce, normalizarTexto, empresasDoUsuario, parseMoeda, formatCurrency } from './utils.js'
@@ -15,7 +16,7 @@ import {
   numero, moedaCurta, moeda,
   marcarErro, limparErro, limparErros, focarPrimeiroErro,
   mascararCNPJ, ligarMascaraCNPJ, cnpjValido, ligarInterruptor, definirInterruptor,
-  revelarItemLateral, linhasComMais,
+  revelarItemLateral, linhasComMais, botaoHistorico, prepararHistorico,
 } from './config-comum.js'
 
 // Cadastros: cada um é uma tela própria (?tela=config-cadastros&aba=…), aberta
@@ -160,31 +161,27 @@ function _modalEmpresa() {
             <fieldset class="form-group col-span-2 emp-opcoes" data-campo="emp-opcoes">
               <legend class="cfg-rotulo-campo">${t('cfgOpcoesCompra')}</legend>
               <div class="emp-opcao">
-                <label class="emp-opcao-check"><input type="checkbox" id="emp-req"> <span>${t('cfgRequisicao')}</span></label>
-                <p class="cfg-linha-desc">${t('cfgRequisicaoDesc')}</p>
+                <div class="emp-opcao-cab"><label class="emp-opcao-check"><input type="checkbox" id="emp-req"> <span>${t('cfgRequisicao')}</span></label>${ajuda(t('cfgRequisicaoDesc'), t('cfgRequisicao'))}</div>
                 <div class="emp-opcao-limite" data-campo="emp-req-limite">
                   <label for="emp-req-limite">${t('cfgLimite')} <span class="np-opcional">${t('cfgLimiteVazio')}</span></label>
                   <input type="text" id="emp-req-limite" inputmode="decimal" placeholder="R$ 0,00" autocomplete="off" disabled>
                 </div>
               </div>
               <div class="emp-opcao">
-                <label class="emp-opcao-check"><input type="checkbox" id="emp-auto"> <span>${t('cfgAutoAprovacao')}</span></label>
-                <p class="cfg-linha-desc">${t('cfgAutoAprovacaoDesc')}</p>
+                <div class="emp-opcao-cab"><label class="emp-opcao-check"><input type="checkbox" id="emp-auto"> <span>${t('cfgAutoAprovacao')}</span></label>${ajuda(t('cfgAutoAprovacaoDesc'), t('cfgAutoAprovacao'))}</div>
                 <div class="emp-opcao-limite" data-campo="emp-auto-limite">
                   <label for="emp-auto-limite">${t('cfgLimite')} <span class="np-opcional">${t('cfgLimiteVazio')}</span></label>
                   <input type="text" id="emp-auto-limite" inputmode="decimal" placeholder="R$ 0,00" autocomplete="off" disabled>
                 </div>
               </div>
               <div class="emp-opcao">
-                <label class="emp-opcao-check"><input type="checkbox" id="emp-fatura"> <span>${t('cfgFaturaMensal')}</span></label>
-                <p class="cfg-linha-desc">${t('cfgFaturaMensalDesc')}</p>
+                <div class="emp-opcao-cab"><label class="emp-opcao-check"><input type="checkbox" id="emp-fatura"> <span>${t('cfgFaturaMensal')}</span></label>${ajuda(t('cfgFaturaMensalDesc'), t('cfgFaturaMensal'))}</div>
               </div>
             </fieldset>
             <div class="form-group col-span-2" id="emp-ativa-grupo">
               <div class="cfg-linha-interruptor">
                 <div>
-                  <span class="cfg-rotulo-campo" id="emp-ativa-rotulo">${t('cfgColStatus')}</span>
-                  <p class="cfg-linha-desc" id="emp-ativa-desc">${t('cfgEmpresaAtivaDesc')}</p>
+                  <div class="emp-opcao-cab"><span class="cfg-rotulo-campo" id="emp-ativa-rotulo">${t('cfgColStatus')}</span>${ajuda(t('cfgEmpresaAtivaDesc'), t('cfgColStatus'))}</div>
                 </div>
                 <div class="toggle-wrap cfg-interruptor" id="emp-ativa-wrap" role="switch" tabindex="0" aria-checked="true" aria-labelledby="emp-ativa-rotulo emp-ativa-label">
                   <span class="toggle-label" id="emp-ativa-label">${t('cfgAtiva')}</span>
@@ -195,6 +192,7 @@ function _modalEmpresa() {
           </div>
         </div>
         <div class="modal-footer">
+          ${botaoHistorico()}
           <button class="btn-secondary" id="cancel-modal-empresa">${t('btnCancelar')}</button>
           <button class="btn-primary" id="salvar-empresa">${t('salvarLabel')}</button>
         </div>
@@ -233,6 +231,7 @@ function _modalCategoria() {
           </div>
         </div>
         <div class="modal-footer">
+          ${botaoHistorico()}
           <button class="btn-secondary" id="cancel-modal-cat">${t('btnCancelar')}</button>
           <button class="btn-primary" id="salvar-categoria">${t('salvarLabel')}</button>
         </div>
@@ -523,6 +522,7 @@ function _abrirModalEmpresa(emp = null) {
   // Empresa nova nasce ativa; o interruptor só aparece na edição
   document.getElementById('emp-ativa-grupo').hidden = !emp
   _definirAtiva(emp ? emp.ativa !== false : true)
+  prepararHistorico('modal-empresa', 'empresa', emp?.id, emp?.nome)
   abrirModal('modal-empresa')
 }
 
@@ -553,6 +553,7 @@ function _abrirModalCategoria(cat = null) {
   document.getElementById('cat-nome').value = cat?.nome || ''
   _definirCor(cat?.cor || CORES_CATEGORIA[0])
   _atualizarPrevia()
+  prepararHistorico('modal-categoria', 'categoria', cat?.id, cat?.nome)
   abrirModal('modal-categoria')
 }
 
@@ -589,12 +590,14 @@ function _editarFornecedor(forn) {
         </div>
       </div>
       <div class="modal-footer">
+        ${botaoHistorico()}
         <button class="btn-secondary" id="cancel-forn-modal">${t('btnCancelar')}</button>
         <button class="btn-primary" id="salvar-forn-modal">${t('salvarLabel')}</button>
       </div>
     </div>
   `
   document.body.appendChild(overlay)
+  prepararHistorico(overlay, 'fornecedor', forn?.id, forn?.nomeExibicao || forn?.nome)
   abrirModal(MODAL_ID)
   const _fechar = () => { fecharModal(MODAL_ID); setTimeout(() => overlay.remove(), 250) }
   overlay.addEventListener('click', e => { if (e.target === overlay) _fechar() })

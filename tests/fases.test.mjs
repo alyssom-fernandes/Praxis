@@ -182,6 +182,33 @@ test('fatura do fornecedor: o financeiro paga de uma vez as compras entregues do
   assert.deepEqual(erros, [])
 })
 
+test('nota fiscal: depois de lançada a compra, o arquivo da nota entra com o número', async () => {
+  const base = (await banco.collection('pedidos').where('status', '==', 'entregue').get()).docs[0].data()
+  const ref = banco.collection('pedidos').doc()
+  const { notaFiscal: _semNota, ...semNota } = base
+  const orbix = (await banco.collection('empresas').get()).docs.find(e => /orbix/i.test(e.data().nome))
+  await ref.set({ ...semNota, empresaId: orbix.id, titulo: `Compra já feita ${MARCA}`, numeroPedido: `PRX-8${MARCA.slice(-3)}` })
+  const fin = await entrar('financeiro@praxis.app')
+  await noQuadro(fin)
+  await abrirPedido(fin, ref.id, '#btn-mais-acoes')
+  await fin.click('#btn-mais-acoes')
+  await fin.click('#btn-informar-nota')
+  await fin.fill('#nota-numero', '004512')
+  await fin.setInputFiles('#nota-arquivo', { name: 'nota-004512.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n%teste\n') })
+  assert.equal(await fin.textContent('#nota-arquivo-nome'), 'nota-004512.pdf')
+  await fin.click('#salvar-nota')
+  // O número e o anexo marcado como a nota, no mesmo lote
+  await esperar(async () => (await ref.get()).data()?.notaFiscal === '004512', 'o número da nota foi gravado')
+  const anexos = (await ref.collection('anexos').get()).docs.map(d => d.data())
+  assert.equal(anexos.length, 1)
+  assert.equal(anexos[0].nota, true)
+  assert.equal(anexos[0].nome, 'nota-004512.pdf')
+  // A linha da nota nos dados do pedido leva ao arquivo
+  await fin.waitForSelector('.dt-nota-arquivo')
+  await fin.context().close()
+  assert.deepEqual(erros, [])
+})
+
 test('acesso sem e-mail: o gestor cria usuário e senha, e a pessoa troca a senha no primeiro acesso', async () => {
   const login = `teste.${MARCA}`
   const ges = await entrar('gestor@praxis.app')

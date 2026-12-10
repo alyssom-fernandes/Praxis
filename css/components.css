@@ -470,6 +470,30 @@ body.com-demo .lateral { top: var(--faixa-demo-h); height: calc(100dvh - var(--f
 }
 
 /* ── Tooltips (2.19) ─────────────────────────────────── */
+/* ── Ajuda "?" (toggletip, js/ajuda.js) ──────────────────── */
+/* Um "?" discreto ao lado do título; a explicação abre numa bolha ao tocar.
+   O botão tem 24 px (o mínimo do alvo); o círculo desenhado, 18 px, por
+   dentro; as margens negativas não mudam a altura da linha */
+.ajuda {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: 24px; height: 24px; min-height: 0; margin: calc(-1 * var(--esp-050)) 0 calc(-1 * var(--esp-050)) var(--esp-025); padding: 0; vertical-align: middle;
+  border: 0; border-radius: 50%; background: none;
+  color: var(--text3); font-family: var(--font); font-size: var(--t-pequeno); font-weight: 700; line-height: 1; cursor: help;
+}
+.ajuda::before { content: ''; position: absolute; inset: 3px; border: 1px solid var(--border-strong); border-radius: 50%; }
+.ajuda:hover, .ajuda[aria-expanded="true"] { color: var(--text); }
+.ajuda:hover::before, .ajuda[aria-expanded="true"]::before { border-color: var(--text3); }
+.ajuda:focus-visible { outline: 2px solid var(--foco); outline-offset: 0; }
+/* Área de toque: 44 px no toque, sem mudar o desenho */
+@media (pointer: coarse) { .ajuda::after { content: ''; position: absolute; inset: -10px; } }
+.ajuda-bolha {
+  position: fixed; z-index: var(--z-dica); top: var(--ajuda-topo, 0); left: var(--ajuda-esq, 12px); width: var(--ajuda-larg, 300px);
+  padding: var(--esp-150) var(--esp-200); border: 1px solid var(--border-strong); border-radius: var(--radius-card);
+  background: var(--card3, var(--card2)); color: var(--text); box-shadow: var(--shadow-md);
+  font-size: var(--t-corpo); font-weight: 400; line-height: 1.5; text-align: left; text-transform: none; letter-spacing: 0;
+}
+.ajuda-bolha[hidden] { display: none; }
+
 [data-tooltip] {
   position: relative;
 }

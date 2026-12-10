@@ -33,7 +33,7 @@ import {
 import { _montarOverlay } from './detalhe-acoes.js'
 import {
   _podeAssumir, _podeDecidir, _podeLiberar, _podeAnexarCotacao, _podePagarParcela, _tsMs,
-  _renderAnexos, _renderSLATimeline,
+  _renderAnexos, _renderSLATimeline, _uploadAnexo,
 } from './detalhe-dados.js'
 import { D } from './detalhe-estado.js'
 import { icone } from './icones.js'
@@ -549,7 +549,9 @@ export function _renderDetalhe() {
   if (p.condicaoPagamento) dados.push([t('condicaoPagLabel'), esc(CONDICAO_PAGAMENTO[p.condicaoPagamento] || p.condicaoPagamento)])
   if (p.dataCompra)  dados.push([t('metaDataCompra'), `<span class="dt-numeral">${formatDate(p.dataCompra)}</span>`])
   if (p.dataEntrega) dados.push([t('metaDataEntrega'), `<span class="dt-numeral">${formatDate(p.dataEntrega)}</span>`])
-  if (p.notaFiscal)  dados.push([t('dtNotaFiscal'), `<span class="mono dt-nota">${esc(formatarNota(p.notaFiscal))}</span>`])
+  const arquivoDaNota = D.anexos.find(a => a.nota && urlSegura(a.url))
+  if (p.notaFiscal)  dados.push([t('dtNotaFiscal'), `<span class="mono dt-nota">${esc(formatarNota(p.notaFiscal))}</span>${arquivoDaNota
+    ? ` <a class="dt-nota-arquivo" href="${esc(urlSegura(arquivoDaNota.url))}" target="_blank" rel="noopener">${t('dtNotaVerArquivo')}</a>` : ''}`])
   if (p.linkCompra && urlSegura(p.linkCompra)) dados.push([t('dtLinkCompra'), `<a href="${esc(urlSegura(p.linkCompra))}" target="_blank" rel="noopener">${t('dtVerAnuncio')}</a>`])
 
   // Na compra já feita, as linhas vazias (categoria, necessário até, centro de
@@ -899,15 +901,29 @@ export function _podeInformarNota() {
     p.solicitanteId === u.id || u.perfil === PERFIS.FINANCEIRO
 }
 
+// O número da nota e, quando dá para enviar arquivos, o arquivo dela (PDF ou
+// foto), que entra nos anexos marcado como a nota
 export function _informarNota() {
+  const comArquivo = _enviaArquivos()
+  const jaAnexada = D.anexos.find(a => a.nota)
   const { overlay, fechar } = _montarOverlay('modal-nota', `
     <div class="modal" data-estilo="max-width:440px" role="dialog" aria-modal="true" aria-labelledby="modal-nota-titulo">
       ${_cabModal('modal-nota-titulo', t('dtNotaTitulo'), 'data-fechar')}
-      <div class="modal-body">
+      <div class="modal-body form-grid">
         <div class="form-group">
           <label for="nota-numero">${t('lancNota')}</label>
           <input type="text" id="nota-numero" inputmode="numeric" maxlength="60" placeholder="${t('lancNotaPlaceholder')}" value="${esc(D.pedido.notaFiscal || '')}" autocomplete="off">
         </div>
+        ${comArquivo ? `
+        <div class="form-group">
+          <span class="form-label-falso">${t('dtNotaArquivo')} <span class="np-opcional">${t('opcional')}</span></span>
+          <label class="dropzone" for="nota-arquivo">
+            ${ICO.clipe}
+            <span id="nota-arquivo-nome">${t('cotSelecionarArquivo')}</span>
+            <input type="file" id="nota-arquivo" accept=".pdf,.jpg,.jpeg,.png,.webp" class="sr-only">
+          </label>
+          ${jaAnexada ? `<span class="form-hint">${t('dtNotaJaAnexada')}: <a href="${esc(urlSegura(jaAnexada.url))}" target="_blank" rel="noopener">${esc(jaAnexada.nome)}</a></span>` : ''}
+        </div>` : ''}
       </div>
       <div class="modal-footer">
         <button class="btn-secondary" data-fechar>${t('btnCancelar')}</button>
@@ -915,15 +931,19 @@ export function _informarNota() {
       </div>
     </div>`)
   prepararCampoNota(overlay.querySelector('#nota-numero'))
+  overlay.querySelector('#nota-arquivo')?.addEventListener('change', e => {
+    overlay.querySelector('#nota-arquivo-nome').textContent = e.target.files?.[0]?.name || t('cotSelecionarArquivo')
+  })
   overlay.querySelector('#salvar-nota')?.addEventListener('click', async () => {
     const nota = overlay.querySelector('#nota-numero')?.value.trim()
+    const arquivo = overlay.querySelector('#nota-arquivo')?.files?.[0] || null
     if (!nota) { avisoNoFormulario(overlay, t('erroCamposObrigatorios')); return }
     const r = conferirNota(nota)
     if (r === 'digito' || r === 'tamanho') { prxToast(t(r === 'digito' ? 'notaDigitoErrado' : 'notaTamanhoErrado'), 'warning'); return }
-    if (!exigirConexao()) return
-    mostrarSpinner()
-    try {
-      const lote = writeBatch(db)
+    const mudouNumero = nota !== (D.pedido.notaFiscal || '')
+    if (!mudouNumero && !arquivo) { fechar(); return }
+    // O número, com a entrada do histórico, no lote que quem grava monta
+    const gravarNumero = lote => {
       const entrada = doc(collection(db, 'pedidos', D.pedidoId, 'historico'))
       lote.update(doc(db, 'pedidos', D.pedidoId), { notaFiscal: nota, ultimaEdicaoId: entrada.id, atualizadoEm: serverTimestamp() })
       lote.set(entrada, {
@@ -931,6 +951,17 @@ export function _informarNota() {
         autorId: sessao.usuario.id, autorNome: sessao.usuario.nome || '',
         criadoEm: serverTimestamp(),
       })
+    }
+    // Com o arquivo: o envio dos anexos, com o número no mesmo lote
+    if (arquivo) {
+      if (await _uploadAnexo(arquivo, { nota: true, junto: mudouNumero ? gravarNumero : null })) fechar()
+      return
+    }
+    if (!exigirConexao()) return
+    mostrarSpinner()
+    try {
+      const lote = writeBatch(db)
+      gravarNumero(lote)
       await lote.commit()
       fechar()
       prxToast(t('notaInformada'), 'success')

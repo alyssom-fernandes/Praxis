@@ -16,6 +16,7 @@ import { gravarAuditado } from './auditoria.js'
 import {
   tf, plural, cabecalho, resumoCarregando, botaoNovo, linhaVazia, linhasEsqueleto,
   marcarErro, limparErro, limparErros, focarPrimeiroErro, ligarInterruptor, definirInterruptor, revelarItemLateral,
+  botaoHistorico, prepararHistorico,
 } from './config-comum.js'
 import { consultaUnidades } from './modulos-dados.js'
 import { svgQR, matrizQR } from './qr.js'
@@ -116,6 +117,7 @@ function _modalUnidade() {
           </div>
         </div>
         <div class="modal-footer">
+          ${botaoHistorico()}
           <button class="btn-secondary" data-close-modal>${t('btnCancelar')}</button>
           <button class="btn-primary" id="un-salvar">${t('salvarLabel')}</button>
         </div>
@@ -219,6 +221,7 @@ function _abrir(u) {
   document.getElementById('un-ativa-label').textContent = (u ? u.ativa !== false : true) ? t('unAtiva') : t('unInativa')
   document.getElementById('un-ativa-grupo').hidden = !u
   _mostrarLocal()
+  prepararHistorico('modal-unidade', 'unidade', u?.id, u?.nome)
   abrirModal('modal-unidade')
 }
 

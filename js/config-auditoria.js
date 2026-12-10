@@ -1,5 +1,6 @@
-// Administração › Auditoria: quem mudou usuário, convite, empresa, categoria e
-// fornecedor, quando, e o que mudou (antes → depois). Os registros nascem com
+// Administração › Auditoria: quem mudou usuário, convite, empresa, categoria,
+// fornecedor, alçada, unidade e, no Almoxarifado, o item e o ponto de apoio,
+// quando, e o que mudou (antes → depois). Os registros nascem com
 // cada mudança (js/auditoria.js) e não mudam nem somem (firestore.rules).
 //
 // O supremo lê todos; o gestor, os que tocam as empresas dele (a consulta
@@ -9,7 +10,8 @@
 import { db, collection, getDocs, query, where, consulta, eContaDemo } from './firebase.js'
 import { renderTopbar, initTopbarEvents, renderFooter } from './app.js'
 import { sessao } from './estado.js'
-import { prxToast } from './ui.js'
+import { prxToast, abrirModal, initModal } from './ui.js'
+import { icone } from './icones.js'
 import { renderNotificacoes } from './notificacoes.js'
 import { PERFIS, PERFIS_LABEL, t } from './constants.js'
 import { dataEHora, empresasDoUsuario, hojeISO, baixarCSV, formatCurrency } from './utils.js'
@@ -23,8 +25,9 @@ let _empresas = {}
 let _filtro = { pessoa: '', entidade: '', periodo: '90' }
 
 const _ENTIDADE_ROTULO = () => ({
-  usuario: t('audUsuario'), convite: t('audConvite'), empresa: t('audEmpresa'),
+  usuario: t('audUsuario'), convite: t('audConvite'), empresa: t('audEmpresa'), unidade: t('unColUnidade'),
   categoria: t('audCategoria'), fornecedor: t('audFornecedor'), alcada: t('audAlcada'),
+  item: t('audItemAlmox'), ponto: t('audPontoApoio'),
 })
 const _ACAO_ROTULO = () => ({ criar: t('audCriou'), editar: t('audEditou'), apagar: t('audApagou') })
 const _CAMPO_ROTULO = () => ({
@@ -32,6 +35,9 @@ const _CAMPO_ROTULO = () => ({
   ativo: t('audAtivo'), ativa: t('audAtivo'), cnpj: 'CNPJ', segmento: t('audSegmento'), centrosCusto: t('cfgCentrosCusto'),
   requisicao: t('cfgRequisicao'), autoAprovacao: t('cfgAutoAprovacao'), faturaMensal: t('cfgFaturaMensal'), cor: t('audCor'),
   expiraEm: t('audExpira'), tipo: t('audTipo'), faixas: t('alcFaixas'),
+  // Item do Almoxarifado
+  categoria: t('alCategoria'), unidade: t('alUnidade'), codigo: t('alCodigo'), local: t('alLocal'), embalagem: t('alEmbalagem'),
+  porEmbalagem: t('alPorEmbalagem'), minimo: t('alMinimo'), prazo: t('alPrazoCompra'), nivelApoio: t('audNivelApoio'),
 })
 // Campos que repetem outro no registro (o fornecedor guarda o nome em três formas)
 const _CAMPOS_OCULTOS = new Set(['nomeOriginal', 'nomeExibicao'])
@@ -50,6 +56,9 @@ function _valor(campo, v) {
     return !v.ativa ? t('nao') : v.limite != null ? `${t('sim')}, ${t('cfgAteValor', { valor: formatCurrency(v.limite) })}` : `${t('sim')}, ${t('cfgSemLimite')}`
   }
   if (campo === 'centrosCusto' && Array.isArray(v)) return v.join(', ') || '—'
+  // Item do Almoxarifado: a categoria e o nível em cada ponto (pelo nome)
+  if (campo === 'categoria' && typeof v === 'string') return t(`alCat_${v}`)
+  if (campo === 'nivelApoio' && typeof v === 'object') return Object.entries(v).filter(([, n]) => n != null).map(([p, n]) => `${p}: ${n}`).join(', ') || '—'
   if (campo === 'expiraEm' || (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(v))) return dataEHora(v)
   if (typeof v === 'object') return JSON.stringify(v)
   return String(v)
@@ -209,4 +218,59 @@ function _exportar() {
     [t('audColQuando'), t('audColQuem'), t('audFiltroEntidade'), t('cfgNome'), t('audColAcao'), t('audColCampo'), t('audColAntes'), t('audColDepois')],
     linhas)
   prxToast(lista.length === 1 ? t('audExportadoUm') : tf('audExportadoN', { n: lista.length }), 'success')
+}
+
+// ── Histórico de um cadastro (10/12/2026) ─────────────────────
+// O botão "Histórico de alterações" da janela de cada cadastro (js/config-
+// comum.js) abre os registros só daquele item: quem, quando e o que mudou.
+// A consulta é a mesma da tela (o supremo e a demo leem tudo; o gestor, o que
+// toca as empresas dele), filtrada aqui pelo item, sem índice novo
+export async function abrirHistorico({ entidade, id, nome }) {
+  const ID = 'modal-historico'
+  document.getElementById(ID)?.remove()
+  const ov = document.createElement('div')
+  ov.className = 'modal-overlay'
+  ov.id = ID
+  ov.setAttribute('role', 'dialog')
+  ov.setAttribute('aria-modal', 'true')
+  ov.setAttribute('aria-labelledby', 'hist-titulo')
+  ov.innerHTML = `
+    <div class="modal cfg-modal hist-modal">
+      <div class="modal-header">
+        <div><h2 id="hist-titulo">${t('histAlteracoes')}</h2><p class="cfg-modal-sub">${esc(nome || '')}</p></div>
+        <button class="btn-icon" data-close-modal aria-label="${t('fechar')}">${icone('x', 16)}</button>
+      </div>
+      <div class="modal-body" id="hist-corpo" aria-busy="true"><div class="skeleton cfg-esq"></div></div>
+    </div>`
+  document.body.appendChild(ov)
+  initModal(ID)
+  abrirModal(ID)
+  const corpo = ov.querySelector('#hist-corpo')
+  try {
+    const u = sessao.usuario
+    const ref = collection(db, 'auditoria')
+    const empresas = empresasDoUsuario(u).slice(0, 30)
+    const q = eContaDemo() || u.perfil === PERFIS.SUPREMO ? consulta(ref, where('entidadeId', '==', id))
+      : empresas.length ? query(ref, where('empresaIds', 'array-contains-any', empresas)) : null
+    const [snap, empSnap] = await Promise.all([q ? getDocs(q) : Promise.resolve({ docs: [] }), getDocs(consulta(collection(db, 'empresas')))])
+    _empresas = Object.fromEntries(empSnap.docs.map(d => [d.id, d.data().nome || d.id]))
+    const lista = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+      .filter(r => r.entidadeId === id && r.entidade === entidade)
+      .sort((a, b) => _ms(b.em) - _ms(a.em))
+    const acao = _ACAO_ROTULO()
+    corpo.innerHTML = !lista.length ? `<p class="hist-vazio">${t('histVazio')}</p>` : `<ol class="hist-lista">${lista.map(r => {
+      const mud = _mudancas(r)
+      return `<li class="hist-item">
+        <p class="hist-cab"><span class="hist-quando">${r.em ? dataEHora(r.em) : '—'}</span> · <span class="hist-quem">${esc(r.autorNome || '—')}</span> <span class="hist-acao">${(acao[r.acao] || esc(r.acao)).toLowerCase()}</span></p>
+        ${r.acao === 'apagar' ? '' : mud.length ? `<ul class="aud-mudancas">${mud.map(([campo, antes, depois]) => `
+          <li><span class="aud-campo">${esc(campo)}</span>${r.acao === 'criar'
+            ? `<span class="aud-depois">${esc(depois)}</span>`
+            : `<span class="aud-antes">${esc(antes)}</span><span class="aud-seta" aria-label="${t('audPara')}">→</span><span class="aud-depois">${esc(depois)}</span>`}</li>`).join('')}</ul>` : ''}
+      </li>`
+    }).join('')}</ol>`
+  } catch (err) {
+    console.error(err)
+    corpo.innerHTML = `<p class="hist-vazio">${t('audErroTitulo')}. ${t('verificarConexao')}</p>`
+  }
+  corpo.removeAttribute('aria-busy')
 }

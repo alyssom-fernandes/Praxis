@@ -535,7 +535,10 @@ export function _formatarTamanho(bytes) {
   return (bytes / (1024 * 1024)).toFixed(1) + ' MB'
 }
 
-export async function _uploadAnexo(file) {
+// nota: o arquivo é a nota fiscal (a linha da nota nos dados do pedido leva a
+// ele). junto(lote): o que vai no mesmo lote (o número da nota). Devolve
+// true quando gravou
+export async function _uploadAnexo(file, { nota = false, junto = null } = {}) {
   const TIPOS = [
     'application/pdf',
     'image/jpeg', 'image/png', 'image/webp',
@@ -544,13 +547,13 @@ export async function _uploadAnexo(file) {
   ]
   if (!TIPOS.includes(file.type)) {
     prxToast(t('tipoNaoPermitido'), 'error')
-    return
+    return false
   }
   if (file.size > 10 * 1024 * 1024) {
     prxToast(`"${file.name}" ${t('arquivoMuitoGrande')}`, 'error')
-    return
+    return false
   }
-  if (!exigirConexao()) return
+  if (!exigirConexao()) return false
   mostrarSpinner()
   try {
     const storagePath = STORAGE_PATHS.anexo(D.pedidoId) + '/' + Date.now() + '_' + file.name
@@ -567,10 +570,12 @@ export async function _uploadAnexo(file) {
           tipo: file.type,
           url,
           storagePath,
+          ...(nota ? { nota: true } : {}),
           autorId: sessao.usuario.id,
           autorNome: sessao.usuario.nome || '',
           criadoEm: serverTimestamp(),
         })
+        if (junto) junto(lote)
         lote.set(doc(db, 'pedidos', D.pedidoId, 'historico', anexoRef.id), {
           tipo: 'anexo',
           nomeArquivo: file.name,
@@ -583,9 +588,11 @@ export async function _uploadAnexo(file) {
     const snap = await getDocs(collection(db, 'pedidos', D.pedidoId, 'anexos'))
     D.anexos = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(a => !ocultos.has(a.id)).sort((a, b) => _tsMs(a.criadoEm) - _tsMs(b.criadoEm))
     _renderDetalhe()
-    prxToast(`${t('anexoAdicionado')} ${file.name}`, 'success')
+    prxToast(nota ? t('notaAnexada') : `${t('anexoAdicionado')} ${file.name}`, 'success')
+    return true
   } catch (err) {
     prxToast(arquivoIndisponivel(err) ? t('arquivosIndisponiveis') : t('erroEnviarAnexo') + file.name, 'error')
+    return false
   } finally {
     esconderSpinner()
   }

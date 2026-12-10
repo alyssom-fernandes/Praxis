@@ -189,8 +189,20 @@ test('almoxarifado: estorno desfaz uma vez, no mês do original, e marca o origi
 
 test('almoxarifado: o cadastro muda sem mexer na quantidade; desativar é do gestor', async () => {
   await criar('u-alm', 'e1', 'i1', 20)
-  const editar = (uid, dados) => updateDoc(doc(db(uid), 'almox/e1/itens/i1'), { ...dados, atualizadoEm: serverTimestamp() })
+  // A edição do cadastro e o ponto de apoio vêm com o registro da auditoria
+  // no mesmo lote (js/auditoria.js)
+  const auditado = (uid, caminho, entidade, dados, { criar = false, empresa = 'e1', registro = true } = {}) => {
+    const f = db(uid), aid = `aud-${++_seq}`, lote = writeBatch(f), id = caminho.split('/').pop()
+    if (registro) lote.set(doc(f, `auditoria/${aid}`), { autorId: uid, autorNome: 'T', em: serverTimestamp(), entidade, entidadeId: id, acao: criar ? 'criar' : 'editar', antes: null, depois: null, empresaIds: [empresa] })
+    if (criar) lote.set(doc(f, caminho), { ...dados, auditoriaId: aid })
+    else lote.update(doc(f, caminho), { ...dados, auditoriaId: aid })
+    return lote.commit()
+  }
+  const editar = (uid, dados, opc) => auditado(uid, 'almox/e1/itens/i1', 'item', { ...dados, atualizadoEm: serverTimestamp() }, opc)
   await assertSucceeds(editar('u-alm', { minimo: 15, prazo: 7, local: 'Armário 1', embalagem: 'cx', porEmbalagem: 50 }))
+  await assertFails(updateDoc(doc(db('u-alm'), 'almox/e1/itens/i1'), { minimo: 16, atualizadoEm: serverTimestamp() }), 'edição sem registro')
+  await assertFails(editar('u-alm', { minimo: 16 }, { registro: false }), 'registro que não existe')
+  await assertFails(editar('u-alm', { minimo: 16 }, { empresa: 'e2' }), 'registro de outra empresa')
   await assertFails(editar('u-alm', { ativo: false }), 'almoxarife não desativa')
   await assertSucceeds(editar('u-ges', { ativo: false }))
   await assertFails(editar('u-alm', { minimo: -1 }))
@@ -198,8 +210,11 @@ test('almoxarifado: o cadastro muda sem mexer na quantidade; desativar é do ges
   await assertFails(editar('u-alm', { minimo: 15, central: 50 }), 'quantidade pela edição')
   await assertFails(editar('u-con', { minimo: 1 }))
   // Pontos de apoio e as sugestões de setor
-  await assertSucceeds(setDoc(doc(db('u-alm'), 'almox/e1/pontos/p1'), { nome: 'Gaveta da recepção', local: '', ativo: true, criadoEm: serverTimestamp(), atualizadoEm: serverTimestamp() }))
-  await assertFails(setDoc(doc(db('u-con'), 'almox/e1/pontos/p2'), { nome: 'X', ativo: true, atualizadoEm: serverTimestamp() }))
+  const ponto = { nome: 'Gaveta da recepção', local: '', ativo: true, criadoEm: serverTimestamp(), atualizadoEm: serverTimestamp() }
+  await assertFails(setDoc(doc(db('u-alm'), 'almox/e1/pontos/p1'), ponto), 'ponto sem registro')
+  await assertSucceeds(auditado('u-alm', 'almox/e1/pontos/p1', 'ponto', ponto, { criar: true }))
+  await assertSucceeds(auditado('u-alm', 'almox/e1/pontos/p1', 'ponto', { local: 'Recepção', atualizadoEm: serverTimestamp() }))
+  await assertFails(auditado('u-con', 'almox/e1/pontos/p2', 'ponto', { nome: 'X', ativo: true, atualizadoEm: serverTimestamp() }, { criar: true }))
   await assertSucceeds(setDoc(doc(db('u-alm'), 'almox/e1'), { setores: ['RH'], pessoas: [{ nome: 'Ana', setor: 'RH' }], atualizadoEm: serverTimestamp() }))
   await assertFails(setDoc(doc(db('u-alm'), 'almox/e1'), { outra: 1 }))
 })

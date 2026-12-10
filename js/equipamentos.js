@@ -18,7 +18,7 @@ import { papelEquip, administra } from './modulos.js'
 import { TIPOS_EQUIP, ST_EQUIP, prefixoDoTipo, etiquetaDe, precisaAtencao, TROCA_PADRAO } from './equip-regras.js'
 import { consultaEquipamentos, consultaUnidades, proximoNumeroEtiqueta, gravarComEvento, novoId } from './modulos-dados.js'
 import { matrizQR } from './qr.js'
-import { gravarAuditado } from './auditoria.js'
+import { gravarAuditado, diferenca } from './auditoria.js'
 
 const E = { lista: [], unidades: [], empresas: [], aba: 'todos', busca: '', unidade: '', tipo: '', editando: null, sugestao: null }
 
@@ -317,7 +317,13 @@ async function _salvar() {
       const dados = { descricao: f.descricao, marca: f.marca, modelo: f.modelo, serie: f.serie, setor: f.setor,
         aquisicao: { ...(antes.aquisicao || {}), ...f.aquisicao }, garantiaAte: f.garantiaAte, notas: f.notas,
         ...(papelEquip(sessao.usuario) === 'gestor' ? { precoNovo: f.precoNovo } : {}) }
-      await gravarComEvento(doc(db, 'equipamentos', id), dados, { tipo: 'editado', texto: '' })
+      // O registro da ficha guarda o que mudou, campo a campo (a compra
+      // aberta em data, valor e fornecedor)
+      const plano = x => ({ descricao: x.descricao, marca: x.marca, modelo: x.modelo, serie: x.serie, setor: x.setor,
+        compraData: x.aquisicao?.data, compraValor: x.aquisicao?.valor, fornecedor: x.aquisicao?.fornecedorNome,
+        garantiaAte: x.garantiaAte, precoNovo: x.precoNovo, notas: x.notas })
+      const mudou = diferenca(plano(antes), plano({ ...antes, ...dados }))
+      await gravarComEvento(doc(db, 'equipamentos', id), dados, { tipo: 'editado', texto: '', ...mudou })
     } else {
       const un = E.unidades.find(u => u.id === f.unidadeId)
       if (!un) { avisoNoFormulario(modal, t('eqEscolhaUnidade')); return }

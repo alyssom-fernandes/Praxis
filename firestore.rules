@@ -186,7 +186,7 @@ service cloud.firestore {
         return d.keys().hasOnly(['autorId', 'autorNome', 'em', 'entidade', 'entidadeId', 'nome', 'acao',
             'antes', 'depois', 'empresaIds', 'isDemo']) &&
           d.autorId == eu() && d.em is timestamp && (!horaDoServidor || d.em == request.time) &&
-          d.entidade in ['usuario', 'convite', 'empresa', 'categoria', 'fornecedor', 'alcada', 'unidade'] &&
+          d.entidade in ['usuario', 'convite', 'empresa', 'categoria', 'fornecedor', 'alcada', 'unidade', 'item', 'ponto'] &&
           d.entidadeId is string && d.acao in ['criar', 'editar', 'apagar'] &&
           d.empresaIds is list && d.empresaIds.size() <= 30 &&
           (!registroId.matches('apagou-.*') ||
@@ -198,11 +198,14 @@ service cloud.firestore {
           (eGestor() && resource.data.empresaIds.hasAny(empresasDoUsuario())))) ||
         (eDemo() && marcadoDemo(resource.data));
       // Os módulos: quem cuida das unidades registra a unidade; o gestor de
-      // Serviços, a ficha da prestadora; a conta da prestadora, os técnicos dela
+      // Serviços, a ficha da prestadora; a conta da prestadora, os técnicos
+      // dela; quem mexe no Almoxarifado, o item e o ponto de apoio
       function registraModulo(entidade) {
         let a = acesso();
         return (entidade == 'unidade' && (a.perfil in ['supremo', 'gestor'] || a.serv == 'gestor' || a.equip == 'gestor')) ||
-          (entidade == 'fornecedor' && a.serv == 'gestor') || (entidade == 'usuario' && a.padm);
+          (entidade == 'fornecedor' && a.serv == 'gestor') || (entidade == 'usuario' && a.padm) ||
+          (entidade in ['item', 'ponto'] && a.almox in ['almoxarife', 'gestor'] &&
+            request.resource.data.empresaIds.size() == 1 && alcanca(a, request.resource.data.empresaIds[0]));
       }
       allow create: if
         (temPerfil() && eGestor() && !marcadoDemo(request.resource.data) && registroValido(true)) ||
@@ -1423,7 +1426,7 @@ service cloud.firestore {
         function chavesDoItem(d) {
           return d.keys().hasOnly(['nome', 'categoria', 'unidade', 'codigo', 'local', 'embalagem', 'porEmbalagem', 'minimo',
             'prazo', 'central', 'apoioTotal', 'apoio', 'nivelApoio', 'consumoMes', 'custoMedio', 'ativo', 'criadoEm',
-            'atualizadoEm', 'ultimoMovId']);
+            'atualizadoEm', 'ultimoMovId', 'auditoriaId']);
         }
         function cadastroValido(d) {
           return d.nome is string && d.nome.size() > 0 && d.nome.size() <= 80 &&
@@ -1443,13 +1446,14 @@ service cloud.firestore {
             d.apoioTotal == 0 && d.apoio == {} && d.consumoMes == {} && d.get('custoMedio', null) == null &&
             m.itemId == itemId && m.tipo == 'inicial' && d.central == m.q;
         }
-        // Só o cadastro (nome, mínimo, prazo…); desativar é do gestor
+        // Só o cadastro (nome, mínimo, prazo…), com o registro da auditoria
+        // no mesmo lote; desativar é do gestor
         function edicao(a) {
           let d = request.resource.data;
           return chavesDoItem(d) && cadastroValido(d) && d.atualizadoEm == request.time &&
             mudouSo(['nome', 'categoria', 'unidade', 'codigo', 'local', 'embalagem', 'porEmbalagem', 'minimo', 'prazo',
-              'nivelApoio', 'ativo', 'atualizadoEm']) &&
-            (d.ativo == resource.data.ativo || a.almox == 'gestor');
+              'nivelApoio', 'ativo', 'atualizadoEm', 'auditoriaId']) &&
+            (d.ativo == resource.data.ativo || a.almox == 'gestor') && auditada('item', itemId);
         }
         // Um movimento: a conta do item fecha com o movimento novo do lote
         function movimento() {
@@ -1538,12 +1542,13 @@ service cloud.firestore {
       match /pontos/{pontoId} {
         function pontoValido() {
           let d = request.resource.data;
-          return d.keys().hasOnly(['nome', 'local', 'ativo', 'criadoEm', 'atualizadoEm']) &&
+          return d.keys().hasOnly(['nome', 'local', 'ativo', 'criadoEm', 'atualizadoEm', 'auditoriaId']) &&
             d.nome is string && d.nome.size() > 0 && d.nome.size() <= 60 && textoOpc(d, 'local', 60) &&
             d.ativo is bool && d.atualizadoEm == request.time;
         }
         allow read: if demoAlmox() || veAlmox();
-        allow create, update: if demoAlmox() || (mexeAlmox(acesso()) && pontoValido());
+        // Com o registro da auditoria no mesmo lote
+        allow create, update: if demoAlmox() || (mexeAlmox(acesso()) && pontoValido() && auditada('ponto', pontoId));
         allow delete: if demoAlmox();
       }
     }

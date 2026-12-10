@@ -14,6 +14,7 @@ import {
 import { sessao } from './estado.js'
 import { empresasDoUsuario } from './utils.js'
 import { efeitoDoMovimento, efeitoDoEstorno, mesDe } from './almox-regras.js'
+import { gravarAuditado } from './auditoria.js'
 
 export const almoxRef = e => doc(db, 'almox', e)
 export const itensRef = e => collection(db, 'almox', e, 'itens')
@@ -86,13 +87,19 @@ export async function criarItem(e, dados, qInicial = 0) {
   return itemRef.id
 }
 
-// Cadastro (sem mexer em quantidade)
+// Cadastro (sem mexer em quantidade), com o registro da auditoria no mesmo
+// lote (as regras exigem). antes: o item como estava; nomesDosPontos: {id:
+// nome}, para o registro mostrar "Gaveta da recepção: 10" e não o ID
 const _CAMPOS_DO_CADASTRO = ['nome', 'categoria', 'unidade', 'codigo', 'local', 'embalagem', 'porEmbalagem', 'minimo', 'prazo', 'nivelApoio', 'ativo']
-export async function editarItem(e, itemId, dados) {
-  const lote = writeBatch(db)
+export async function editarItem(e, itemId, dados, antes = {}, nomesDosPontos = {}) {
   const campos = Object.fromEntries(_CAMPOS_DO_CADASTRO.filter(k => k in dados).map(k => [k, dados[k] ?? null]))
-  lote.update(doc(itensRef(e), itemId), { ...campos, atualizadoEm: serverTimestamp() })
-  await lote.commit()
+  const comNomes = d => d && d.nivelApoio
+    ? { ...d, nivelApoio: Object.fromEntries(Object.entries(d.nivelApoio).map(([p, n]) => [nomesDosPontos[p] || p, n])) }
+    : d
+  await gravarAuditado({
+    ref: doc(itensRef(e), itemId), entidade: 'item', tipo: 'editar', antes, nome: campos.nome || antes?.nome,
+    dados: { ...campos, atualizadoEm: serverTimestamp() }, empresaIds: [e], registro: comNomes,
+  })
 }
 
 // Um movimento num item. `extra`: quem recebeu, setor, preço, pedido,
@@ -144,13 +151,16 @@ export async function estornar(e, item, original, motivo) {
 }
 
 // ── Pontos de apoio ────────────────────────────────────────────────
+// Com o registro da auditoria no mesmo lote. Para editar, ponto.antes é o
+// ponto como estava
 export async function salvarPonto(e, ponto) {
   const id = ponto.id || _idNovo(pontosRef(e))
-  const lote = writeBatch(db)
   const dados = { nome: ponto.nome, local: ponto.local || '', ativo: ponto.ativo !== false, atualizadoEm: serverTimestamp() }
   if (!ponto.id) dados.criadoEm = serverTimestamp()
-  lote.set(doc(pontosRef(e), id), dados, { merge: true })
-  await lote.commit()
+  await gravarAuditado({
+    ref: doc(pontosRef(e), id), entidade: 'ponto', tipo: ponto.id ? 'editar' : 'criar', antes: ponto.antes || {},
+    dados, nome: ponto.nome, empresaIds: [e],
+  })
   return id
 }
 
