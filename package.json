@@ -24,12 +24,12 @@
     "@firebase/rules-unit-testing": "6.0.0",
     "axe-core": "4.14.1",
     "esbuild": "0.28.2",
-    "eslint": "^10.14.0",
-    "firebase": "13.3.0",
-    "firebase-tools": "^15.36.0",
-    "globals": "^17.14.0",
-    "lighthouse": "13.6.0",
-    "playwright": "1.65.0",
-    "typescript": "7.0.2"
+    "eslint": "^10.17.0",
+    "firebase": "13.5.1",
+    "firebase-tools": "^15.40.0",
+    "globals": "^17.15.1",
+    "lighthouse": "13.9.1",
+    "playwright": "1.66.1",
+    "typescript": "7.1.2"
   }
 }
